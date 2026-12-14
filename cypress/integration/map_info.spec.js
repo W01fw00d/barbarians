@@ -5,7 +5,6 @@ import { start, click, canSeeSoldierInfo } from "../utils/ui.js";
 context("User can display more info about map units", () => {
   beforeEach(() => start());
 
-  //TODO: repeat this test for all faction/types units on game
   it("Open and close player/roman soldier UI", () => {
     cy.get("#info").should("not.be.visible");
     cy.get("#soldier_info").should("not.be.visible");
