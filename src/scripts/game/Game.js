@@ -1,3 +1,4 @@
+// TODO: this file does too many things, extract sub-modules
 function Game(startingMapLevel, muteNarration, enableAnimations, enableModals) {
   //TODO why define vars on this?
   this.browserUtils = new BrowserUtils(enableModals);

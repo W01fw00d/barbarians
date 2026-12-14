@@ -27,21 +27,20 @@ index.html?level=12&muteNarration&disableAnimations&disableModals
 
 # How to test
 
-To launch the Jasmine unit tests, just open `SpecRunner.html` (please check that all tests are green before launching a pull request 😀).
-
-- Note: some Jasmine tests are currently disabled after a refactor.
-- Note 2: Cypress runs the jasmine tests in one of its specs.
-
-* Launch Cypress (Functional Tests)
+Run the unit tests with Vitest:
 
 ```
-npm run test
+npm run vitest
 ```
 
-Launch with ui
+Run the Cypress end-to-end tests:
 
 ```
-npm run test-ui
+npm run cytest
 ```
 
-- This project code has been formatted by default prettier
+Launch Cypress with the UI:
+
+```
+npm run cytest:ui
+```

@@ -1,12 +1,55 @@
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const encounterSource = readFileSync(
+  new URL("../Encounter.js", import.meta.url),
+  "utf8"
+);
+const encounterContext = {
+  $: () => ({ html: () => {} }),
+  Math,
+};
+// TODO: remove this when global replaceAt is refactored
+runInNewContext(
+  "String.prototype.replaceAt = function (index, character) { return this.substr(0, index) + character + this.substr(index + character.length); };",
+  encounterContext
+);
+const Encounter = runInNewContext(
+  `${encounterSource}\nEncounter`,
+  encounterContext
+);
+
+const createPlayer = () => ({
+  gold: 0,
+  units: { mobs: [], towns: [] },
+  setGold(gold) {
+    this.gold = gold;
+  },
+});
+
+const setAdjacentCell = (map, cellId) => {
+  map.getCellId.mockImplementation((cell) =>
+    cell === "#cell10" ? cellId : undefined
+  );
+};
+
 describe("Encounter", () => {
-  let iconTemplates, namesManager, soundManager, encounter, players;
+  let iconTemplates, namesManager, soundManager, encounter, map, mapPainter;
+  let players, enemyCell;
 
   beforeEach(() => {
-    iconTemplates = new IconTemplates();
-    namesManager = new NamesManager();
-    soundManager = new SoundManager();
-    map = new Map();
-    mapPainter = new MapPainter();
+    iconTemplates = {
+      getAIMob: vi.fn(),
+      getHumanMob: vi.fn(),
+      getUsedHumanMob: vi.fn(),
+    };
+    namesManager = { getRandomName: vi.fn(() => "Captured town") };
+    soundManager = {
+      narrate: vi.fn(() => ({ dead: vi.fn(), conquered: vi.fn() })),
+    };
+    map = { getCellId: vi.fn() };
+    mapPainter = { repaintTown: vi.fn() };
 
     encounter = new Encounter(
       iconTemplates,
@@ -16,53 +59,24 @@ describe("Encounter", () => {
       mapPainter
     );
 
-    const human = new Player();
-    human.setGold(0);
-    human.units = {
-      mobs: [],
-      towns: [],
-    };
-
-    const ai = new Player();
-    ai.setGold(0);
-    ai.units = {
-      mobs: [],
-      towns: [],
-    };
-
-    const neutral = new Player();
-    neutral.units = {
-      mobs: [],
-      towns: [],
-    };
-
     players = {
-      human: human,
-      ai: ai,
-      neutral: neutral,
+      human: createPlayer(),
+      ai: createPlayer(),
+      neutral: createPlayer(),
     };
+  });
 
-    //spyOn(soundManager, 'narrate');
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   describe("when unit strength is at least 2 points higher than adversary", () => {
     it("unit shall always kill adversary and gain gold", () => {
-      spyOn(iconTemplates, "getUsedHumanMob");
+      vi.spyOn(iconTemplates, "getUsedHumanMob");
 
       enemyCell = "icon10e";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -95,22 +109,11 @@ describe("Encounter", () => {
     });
 
     it("unit shall always kill neutral adversary", () => {
-      spyOn(iconTemplates, "getUsedHumanMob");
+      vi.spyOn(iconTemplates, "getUsedHumanMob");
 
       enemyCell = "icon10n";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -141,22 +144,11 @@ describe("Encounter", () => {
 
   describe("when unit strength is at least 2 points lower that adversary", () => {
     it("unit shall always be killed by adversary", () => {
-      spyOn(iconTemplates, "getAIMob");
+      vi.spyOn(iconTemplates, "getAIMob");
 
       enemyCell = "icon10a";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.human.units.mobs.push({
         cell: enemyCell,
@@ -189,22 +181,11 @@ describe("Encounter", () => {
 
   describe("when unit strength is equal to adversary strength", () => {
     it("a random number shall be generated", () => {
-      spyOn(Math, "random");
+      vi.spyOn(Math, "random");
 
       enemyCell = "icon10e";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -232,22 +213,11 @@ describe("Encounter", () => {
 
   describe("when unit strength is exactly one point higher that adversary strength", () => {
     it("a random number shall be generated", () => {
-      spyOn(Math, "random");
+      vi.spyOn(Math, "random");
 
       enemyCell = "icon10e";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -275,22 +245,11 @@ describe("Encounter", () => {
 
   describe("when unit strength is exactly one point lower that adversary strength", () => {
     it("a random number shall be generated", () => {
-      spyOn(Math, "random");
+      vi.spyOn(Math, "random");
 
       enemyCell = "icon10e";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -319,19 +278,7 @@ describe("Encounter", () => {
   // changeIcon
   describe("when human unit have movements left and haven´t fought", () => {
     it("HumanMob template shall be used", () => {
-      spyOn(iconTemplates, "getHumanMob");
-
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-        .withArgs("#cell10")
-        .and.returnValue(undefined)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      vi.spyOn(iconTemplates, "getHumanMob");
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -351,19 +298,7 @@ describe("Encounter", () => {
 
   describe("when human unit have NO movements left", () => {
     it("UsedHumanMob template shall be used", () => {
-      spyOn(iconTemplates, "getUsedHumanMob");
-
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-        .withArgs("#cell10")
-        .and.returnValue(undefined)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      vi.spyOn(iconTemplates, "getUsedHumanMob");
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -383,24 +318,13 @@ describe("Encounter", () => {
 
   describe("When human unit is nearby AI town", () => {
     it("AI Town will become human town", () => {
-      spyOn(iconTemplates, "getUsedHumanMob");
-      spyOn(mapPainter, "repaintTown");
-      spyOn(namesManager, "getRandomName");
+      vi.spyOn(iconTemplates, "getUsedHumanMob");
+      vi.spyOn(mapPainter, "repaintTown");
+      vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10E";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -431,30 +355,19 @@ describe("Encounter", () => {
 
       expect(mapPainter.repaintTown).toHaveBeenCalled();
 
-      // TODO cuando se captura una ciudad, se deberían perder los movimientos restantes
+      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
   });
 
   describe("When human unit is nearby a Neutral town", () => {
     it("Neutral Town will become human town", () => {
-      spyOn(iconTemplates, "getUsedHumanMob");
-      spyOn(mapPainter, "repaintTown");
-      spyOn(namesManager, "getRandomName");
+      vi.spyOn(iconTemplates, "getUsedHumanMob");
+      vi.spyOn(mapPainter, "repaintTown");
+      vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10N";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -484,29 +397,18 @@ describe("Encounter", () => {
       expect(players.human.units.towns.length).toBe(1);
 
       expect(mapPainter.repaintTown).toHaveBeenCalled();
-      // TODO cuando se captura una ciudad, se deberían perder los movimientos restantes
+      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
   });
 
   describe("When AI unit is nearby Human town", () => {
     it("Human Town will become AI town", () => {
-      spyOn(mapPainter, "repaintTown");
-      spyOn(namesManager, "getRandomName");
+      vi.spyOn(mapPainter, "repaintTown");
+      vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10A";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell0-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell-10")
-        .and.returnValue(undefined)
-        .withArgs("#cell-01")
-        .and.returnValue(undefined)
-
-        .withArgs("#cell10")
-        .and.returnValue(enemyCell)
-        .withArgs("#cell01")
-        .and.returnValue(undefined);
+      setAdjacentCell(map, enemyCell);
 
       players.ai.units.mobs.push({
         cell: "icon00e",
@@ -536,7 +438,7 @@ describe("Encounter", () => {
       expect(players.human.units.towns.length).toBe(0);
 
       expect(mapPainter.repaintTown).toHaveBeenCalled();
-      // TODO cuando se captura una ciudad, se deberían perder los movimientos restantes
+      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
   });
 });

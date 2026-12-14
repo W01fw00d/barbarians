@@ -5,7 +5,6 @@ import { start, click, canSeeSoldierInfo } from "../utils/ui.js";
 context("User can display more info about map units", () => {
   beforeEach(() => start());
 
-  //TODO: repeat this test for all faction/types units on game
   it("Open and close player/roman soldier UI", () => {
     cy.get("#info").should("not.be.visible");
     cy.get("#soldier_info").should("not.be.visible");
@@ -23,10 +22,11 @@ context("User can display more info about map units", () => {
     cy.get("#soldier_info").should("not.be.visible");
   });
 
-  /* it('Hover soldier to get tooltip', () => {
-    //TODO: test tooltips when hovering units
-    cy.get('#tooltip32a').trigger('mouseover');
-
-    cy.get('#map').should('contain', /.*Moves\: \[2\]\, Strength\: \[1\]/);
-  }) */
+  it("Hovering over a soldier shows its movement and strength tooltip", () => {
+    cy.get("#tooltip32a")
+      .trigger("mouseover")
+      .invoke("attr", "title")
+      .should("include", "Moves: [2]")
+      .and("include", "Strength: [1]");
+  });
 });
