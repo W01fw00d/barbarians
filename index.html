@@ -1,153 +1,216 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Barbarians!</title>
     <link rel="shortcut icon" type="image/png" href="src/images/favicon.ico" />
-</head>
+  </head>
 
-<body>
+  <body>
     <div id="modal" class="modal" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div id="modal-content" class="modal-body"></div>
-                <div class="modal-footer">
-                    <button id="modal-ok" type="button" class="btn btn-secondary" data-dismiss="modal">
-                        Ok
-                    </button>
-                </div>
-            </div>
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div id="modal-content" class="modal-body"></div>
+          <div class="modal-footer">
+            <button
+              id="modal-ok"
+              type="button"
+              class="btn btn-secondary"
+              data-dismiss="modal"
+            >
+              Ok
+            </button>
+          </div>
         </div>
+      </div>
     </div>
     <div class="container">
-        <div class="control-bar padding-sm margin-top-md row">
-            <div class="control-bar-col col-sm-2">
-                <span class="gold-label">💰: </span>
-                <input id="gold" class="gold-marker" value="1" type="text" readonly disabled></input>
-            </div>
-            <button type="button" id="end_turn" class="control-bar-col col-sm-2"> <b>⏩ End turn</b> (+3 💰) </button>
-            <button type="button" id="reset_map" class="control-bar-col col-sm-3"> ⏮ Reset map </button>
-            <button type="button" id="toggle-options" class="control-bar-col col-sm-2">🔽 Open Options ⚙</button>
+      <div class="control-bar padding-sm margin-top-md row">
+        <div class="control-bar-col col-sm-2">
+          <span class="gold-label">💰: </span>
+          <input
+            id="gold"
+            class="gold-marker"
+            value="1"
+            type="text"
+            readonly
+            disabled
+          />
+        </div>
+        <button type="button" id="end_turn" class="control-bar-col col-sm-2">
+          <b>⏩ End turn</b> (+3 💰)
+        </button>
+        <button type="button" id="reset_map" class="control-bar-col col-sm-3">
+          ⏮ Reset map
+        </button>
+        <button
+          type="button"
+          id="toggle-options"
+          class="control-bar-col col-sm-2"
+        >
+          🔽 Open Options ⚙
+        </button>
+      </div>
+
+      <div class="control-board margin-top-md row">
+        <div class="col-sm-6">
+          <table id="map"></table>
         </div>
 
-        <div class="control-board margin-top-md row">
-            <div class="col-sm-6">
-                <table id="map"></table>
+        <div class="col-sm-1"></div>
+
+        <div class="col-sm-4">
+          <div id="info" class="info">
+            <form class="padding-top-md">
+              Faction:
+              <br /><input id="player" type="text" readonly disabled />
+              <br /><br />
+              Unit:
+              <br /><input id="type" type="text" readonly disabled />
+              <br /><br />
+              <span id="name_descriptor">Name: </span>
+              <br /><input id="name" type="text" readonly disabled />
+              <br /><br /><br />
+            </form>
+            <form id="town_info" class="hidden-div">
+              <div id="prod" type="text" readonly></div>
+              <br />
+              <button type="button" id="improve_quantity">
+                👥 Improve Quantity (-1 💰)
+              </button>
+              <br /><br />
+              <button type="button" id="improve_quality">
+                💪 Improve Quality (-1 💰)
+              </button>
+              <br /><br />
+            </form>
+            <form id="soldier_info" class="hidden-div">
+              <div id="movement" type="text" readonly></div>
+              <br />
+              <div id="strength" type="text" readonly></div>
+              <br />
+              <button type="button" id="improve_strength">
+                💪 Improve Strength (-1 💰)
+              </button>
+              <br />
+              <button type="button" id="destroy" class="hidden-div">
+                💀 Destroy
+              </button>
+              <br /><br />
+            </form>
+
+            <button type="button" id="close" class="close-button">
+              ❌ Close
+            </button>
+          </div>
+          <div id="options" class="info hidden-div">
+            <div class="padding-top-md padding-bottom-md">
+              <div class="custom-row">
+                <div class="custom-col-1 custom-col-checkbox">
+                  <input
+                    type="checkbox"
+                    value=""
+                    id="enable_narration"
+                    checked
+                  />
+                </div>
+                <div class="custom-col-2 custom-col-label">
+                  <label for="enable_narration"> 🔊 Narration </label>
+                </div>
+              </div>
+
+              <div class="custom-row">
+                <div class="custom-col-1 custom-col-checkbox">
+                  <input
+                    type="checkbox"
+                    value=""
+                    id="enable_animations"
+                    checked
+                  />
+                </div>
+                <div class="custom-col-2 custom-col-label">
+                  <label for="enable_animations"> 👁‍🗨 Animations </label>
+                </div>
+              </div>
+
+              <div class="custom-row">
+                <div class="custom-col-1 custom-col-checkbox">
+                  <input type="checkbox" value="" id="enable_modals" checked />
+                </div>
+                <div class="custom-col-2 custom-col-label">
+                  <label for="enable_modals"> 💬 Modals </label>
+                </div>
+              </div>
             </div>
 
-            <div class="col-sm-1"></div>
-
-            <div class="col-sm-4">
-                <div id="info" class="info">
-                    <form class="padding-top-md">
-                        Faction:
-                        <br><input id="player" type="text" readonly disabled></input>
-                        <br><br>
-                        Unit:
-                        <br><input id="type" type="text" readonly disabled></input>
-                        <br><br>
-                        <span id="name_descriptor">Name: </span>
-                        <br><input id="name" type="text" readonly disabled></input>
-                        <br><br><br>
-                    </form>
-                    <form id="town_info" class="hidden-div">
-                        <div id="prod" type="text" readonly></div>
-                        <br>
-                        <button type="button" id="improve_quantity">👥 Improve Quantity (-1 💰)</button>
-                        <br><br>
-                        <button type="button" id="improve_quality">💪 Improve Quality (-1 💰)</button>
-                        <br><br>
-                    </form>
-                    <form id="soldier_info" class="hidden-div">
-                        <div id="movement" type="text" readonly></div>
-                        <br>
-                        <div id="strength" type="text" readonly></div>
-                        <br>
-                        <button type="button" id="improve_strength">💪 Improve Strength (-1 💰)</button>
-                        <br>
-                        <button type="button" id="destroy" class="hidden-div">💀 Destroy</button>
-                        <br><br>
-                    </form>
-
-                    <button type="button" id="close" class="close-button">❌ Close</button>
-                </div>
-                <div id="options" class="info hidden-div">
-                    <div class="padding-top-md padding-bottom-md">
-                        <div class="custom-row">
-                            <div class="custom-col-1 custom-col-checkbox">
-                                <input type="checkbox" value="" id="enable_narration" checked>
-                            </div>
-                            <div class="custom-col-2 custom-col-label">
-                                <label for="enable_narration">
-                                    🔊 Narration
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="custom-row">
-                            <div class="custom-col-1 custom-col-checkbox">
-                                <input type="checkbox" value="" id="enable_animations" checked>
-                            </div>
-                            <div class="custom-col-2 custom-col-label">
-                                <label for="enable_animations">
-                                    👁‍🗨 Animations
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="custom-row">
-                            <div class="custom-col-1 custom-col-checkbox">
-                                <input type="checkbox" value="" id="enable_modals" checked>
-                            </div>
-                            <div class="custom-col-2 custom-col-label">
-                                <label for="enable_modals">
-                                    💬 Modals
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="button" id="close-options" class="close-button">❌ Close</button>
-                </div>
-            </div>
+            <button type="button" id="close-options" class="close-button">
+              ❌ Close
+            </button>
+          </div>
         </div>
+      </div>
     </div>
-</body>
+  </body>
 
-<link rel="stylesheet" type="text/css" href="lib/bootstrap.min.css" />
-<link rel="stylesheet" type="text/css" href="src/stylesheets/main.css" />
-<script type="text/javascript" src="lib/jquery-2.1.4.js"></script>
-<script type="text/javascript" src="lib/bootstrap.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="lib/bootstrap.min.css" />
+  <link rel="stylesheet" type="text/css" href="src/stylesheets/main.css" />
+  <script type="text/javascript" src="lib/jquery-2.1.4.js"></script>
+  <script type="text/javascript" src="lib/bootstrap.min.js"></script>
 
-<!--//TODO extract this 'dependencies' to a common script to be used by SpecRunner too -->
-<script type="text/javascript" src="src/scripts/browser/BrowserUtils.js"></script>
-<script type="text/javascript" src="src/scripts/browser/MapPainter.js"></script>
-<script type="text/javascript" src="src/scripts/browser/DetailsPanelPainter.js"></script>
+  <!--//TODO extract this 'dependencies' to a common script to be used by SpecRunner too -->
+  <script
+    type="text/javascript"
+    src="src/scripts/browser/BrowserUtils.js"
+  ></script>
+  <script
+    type="text/javascript"
+    src="src/scripts/browser/MapPainter.js"
+  ></script>
+  <script
+    type="text/javascript"
+    src="src/scripts/browser/DetailsPanelPainter.js"
+  ></script>
 
-<script type="text/javascript" src="src/scripts/map/MapDesign.js"></script>
-<script type="text/javascript" src="src/scripts/map/Map.js"></script>
-<script type="text/javascript" src="src/scripts/map/LevelManager.js"></script>
-<script type="text/javascript" src="src/scripts/map/randomMapGenerator.js"></script>
+  <script type="text/javascript" src="src/scripts/map/MapDesign.js"></script>
+  <script type="text/javascript" src="src/scripts/map/Map.js"></script>
+  <script type="text/javascript" src="src/scripts/map/LevelManager.js"></script>
+  <script
+    type="text/javascript"
+    src="src/scripts/map/randomMapGenerator.js"
+  ></script>
 
-<script type="text/javascript" src="src/scripts/game/Game.js"></script>
-<script type="text/javascript" src="src/scripts/game/InfoLayer.js"></script>
-<script type="text/javascript" src="src/scripts/game/Encounter.js"></script>
-<script type="text/javascript" src="src/scripts/game/TurnManager.js"></script>
-<script type="text/javascript" src="src/scripts/game/DiaryGenerator.js"></script>
-<script type="text/javascript" src="src/scripts/game/SoundManager.js"></script>
-<script type="text/javascript" src="src/scripts/game/AnimationManager.js"></script>
+  <script type="text/javascript" src="src/scripts/game/Game.js"></script>
+  <script type="text/javascript" src="src/scripts/game/InfoLayer.js"></script>
+  <script type="text/javascript" src="src/scripts/game/Encounter.js"></script>
+  <script type="text/javascript" src="src/scripts/game/TurnManager.js"></script>
+  <script
+    type="text/javascript"
+    src="src/scripts/game/DiaryGenerator.js"
+  ></script>
+  <script
+    type="text/javascript"
+    src="src/scripts/game/SoundManager.js"
+  ></script>
+  <script
+    type="text/javascript"
+    src="src/scripts/game/AnimationManager.js"
+  ></script>
 
-<script type="text/javascript" src="src/scripts/players/Faction.js"></script>
-<script type="text/javascript" src="src/scripts/players/Player.js"></script>
-<script type="text/javascript" src="src/scripts/players/AI.js"></script>
-<script type="text/javascript" src="src/scripts/players/Human.js"></script>
-<script type="text/javascript" src="src/scripts/players/Neutral.js"></script>
+  <script type="text/javascript" src="src/scripts/players/Faction.js"></script>
+  <script type="text/javascript" src="src/scripts/players/Player.js"></script>
+  <script type="text/javascript" src="src/scripts/players/AI.js"></script>
+  <script type="text/javascript" src="src/scripts/players/Human.js"></script>
+  <script type="text/javascript" src="src/scripts/players/Neutral.js"></script>
 
-<script type="text/javascript" src="src/scripts/units/UnitNames.js"></script>
-<script type="text/javascript" src="src/scripts/units/NamesManager.js"></script>
-<script type="text/javascript" src="src/scripts/units/IconTemplates.js"></script>
+  <script type="text/javascript" src="src/scripts/units/UnitNames.js"></script>
+  <script
+    type="text/javascript"
+    src="src/scripts/units/NamesManager.js"
+  ></script>
+  <script
+    type="text/javascript"
+    src="src/scripts/units/IconTemplates.js"
+  ></script>
 
-<script type="text/javascript" src="src/scripts/main.js"></script>
-
+  <script type="text/javascript" src="src/scripts/main.js"></script>
 </html>
