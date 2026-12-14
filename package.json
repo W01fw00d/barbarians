@@ -1,15 +1,14 @@
 {
   "name": "barbarians",
   "version": "1.4.0",
-  "description": "![alt text](https://github.com/W01fw00d/barbarians/blob/master/src/images/gifs/barbarians_demo.gif \"\")",
+  "description": "A little web-browser turn-based strategy game",
   "main": "index.html",
   "directories": {
     "lib": "lib"
   },
-  "dependencies": {},
   "scripts": {
-    "f-test": "cypress run",
-    "f-test-ui": "cypress open"
+    "test": "cypress run",
+    "test:ui": "cypress open"
   },
   "repository": {
     "type": "git",
@@ -22,7 +21,6 @@
   },
   "homepage": "https://github.com/W01fw00d/barbarians#readme",
   "devDependencies": {
-    "@4tw/cypress-drag-drop": "^1.6.0",
-    "cypress": "^8.4.1"
+    "cypress": "^16.5.1"
   }
 }
