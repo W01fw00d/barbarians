@@ -16,5 +16,25 @@
 // Import commands.js using ES2015 syntax:
 import "./commands";
 
+// Replace browser speech synthesis with a silent mock in E2E tests.
+Cypress.on("window:before:load", (win) => {
+  let speaking = false;
+
+  Object.defineProperty(win, "speechSynthesis", {
+    configurable: true,
+    value: {
+      get speaking() {
+        return speaking;
+      },
+      speak() {
+        speaking = true;
+      },
+      cancel() {
+        speaking = false;
+      },
+    },
+  });
+});
+
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
