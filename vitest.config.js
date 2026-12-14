@@ -8,6 +8,7 @@ module.exports = defineConfig({
       "src/scripts/game/tests/EncounterTest.js",
       "src/scripts/game/tests/InfoLayerTest.js",
       "src/scripts/players/tests/PlayerTest.js",
+      "src/scripts/map/tests/LevelManagerTest.js",
     ],
   },
 });

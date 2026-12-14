@@ -1,26 +1,35 @@
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPlayersFixture } from "./fixtures/players.js";
 
+const mapDesignSource = readFileSync(
+  new URL("../MapDesign.js", import.meta.url),
+  "utf8"
+);
+const MapDesign = runInNewContext(`${mapDesignSource}\nMapDesign`);
+const levelManagerSource = readFileSync(
+  new URL("../LevelManager.js", import.meta.url),
+  "utf8"
+);
+const LevelManager = runInNewContext(`${levelManagerSource}\nLevelManager`);
+
 describe("LevelManager", () => {
-  let currentMapLevel,
-    browserUtils,
-    levelManager,
-    soundManager,
-    mapDesign,
-    players;
+  let currentMapLevel, browserUtils, levelManager, mapDesign, players;
 
   beforeEach(() => {
     currentMapLevel = 1;
-
-    browserUtils = new BrowserUtils();
+    browserUtils = {
+      navigateToDefaultMap: vi.fn(),
+      showMessage: vi.fn(),
+    };
     mapDesign = new MapDesign();
-    soundManager = new SoundManager();
+    const soundManager = {
+      narrate: vi.fn(() => ({ read: vi.fn() })),
+    };
     levelManager = new LevelManager(browserUtils, mapDesign, soundManager);
-
+    browserUtils.showMessage.mockClear();
     players = createPlayersFixture();
-
-    spyOn(browserUtils, "navigateToDefaultMap");
-    spyOn(browserUtils, "showMessage");
-    //spyOn(soundManager, 'narrate');
   });
 
   describe("when there are roman units and barbarian soldiers", () => {
@@ -30,13 +39,11 @@ describe("LevelManager", () => {
         type: "Soldier",
         name: "Mock Name",
       });
-
       players.human.units.towns.push({
         player: "human",
         type: "Town",
         name: "Mock Name",
       });
-
       players.ai.units.mobs.push({
         player: "ai",
         type: "Soldier",
@@ -45,7 +52,7 @@ describe("LevelManager", () => {
     });
 
     it("end of game shall not happen, no message shall be shown", () => {
-      const callback = jasmine.createSpy("callback");
+      const callback = vi.fn();
 
       levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
 
@@ -61,7 +68,6 @@ describe("LevelManager", () => {
         type: "Town",
         name: "Mock Name",
       });
-
       players.ai.units.mobs.push({
         player: "ai",
         type: "Soldier",
@@ -71,17 +77,17 @@ describe("LevelManager", () => {
 
     it("shows the defeat message and reports the current level", () => {
       const defeatMessage = "The Barbarians are everywhere! Rome will fall...";
-      const callback = jasmine.createSpy("callback");
+      const callback = vi.fn();
 
       levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
 
       expect(browserUtils.showMessage).toHaveBeenCalledWith(
         defeatMessage,
-        jasmine.any(Function)
+        expect.any(Function)
       );
       expect(callback).not.toHaveBeenCalled();
 
-      browserUtils.showMessage.calls.mostRecent().args[1]();
+      browserUtils.showMessage.mock.calls[0][1]();
 
       expect(callback).toHaveBeenCalledWith(currentMapLevel);
     });
@@ -94,7 +100,6 @@ describe("LevelManager", () => {
         type: "Soldier",
         name: "Mock Name",
       });
-
       players.human.units.towns.push({
         player: "human",
         type: "Town",
@@ -106,16 +111,16 @@ describe("LevelManager", () => {
       const victoryMessage = "Victory! The area is safe again.";
       const nextLevelMessage =
         "Even little mountain towns have the right to be protected against the sadistic Barbarians!";
-      const callback = jasmine.createSpy("callback");
+      const callback = vi.fn();
 
       levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
 
       expect(browserUtils.showMessage).toHaveBeenCalledWith(
         victoryMessage,
-        jasmine.any(Function)
+        expect.any(Function)
       );
 
-      browserUtils.showMessage.calls.mostRecent().args[1]();
+      browserUtils.showMessage.mock.calls[0][1]();
 
       expect(browserUtils.showMessage).toHaveBeenCalledWith(nextLevelMessage);
       expect(callback).toHaveBeenCalledWith(currentMapLevel + 1);
@@ -129,7 +134,6 @@ describe("LevelManager", () => {
         type: "Soldier",
         name: "Mock Name",
       });
-
       players.human.units.towns.push({
         player: "human",
         type: "Town",
@@ -140,20 +144,20 @@ describe("LevelManager", () => {
     it("shows the completion message and resets the game", () => {
       const completionMessage =
         "Congratulations, you completed the game! Those Barbarians won't be a threat for our beloved Rome anymore... right?";
-      const currentMapLevel = mapDesign.blueprints.length - 1;
-      const callback = jasmine.createSpy("callback");
+      const lastMapLevel = mapDesign.blueprints.length - 1;
+      const callback = vi.fn();
 
-      levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
+      levelManager.checkEndOfLevelCondition(lastMapLevel, players, callback);
 
-      browserUtils.showMessage.calls.mostRecent().args[1]();
+      browserUtils.showMessage.mock.calls[0][1]();
 
       expect(browserUtils.showMessage).toHaveBeenCalledWith(
         completionMessage,
-        jasmine.any(Function)
+        expect.any(Function)
       );
       expect(callback).toHaveBeenCalledWith(mapDesign.blueprints.length);
 
-      browserUtils.showMessage.calls.mostRecent().args[1]();
+      browserUtils.showMessage.mock.calls[1][1]();
 
       expect(browserUtils.navigateToDefaultMap).toHaveBeenCalled();
     });
