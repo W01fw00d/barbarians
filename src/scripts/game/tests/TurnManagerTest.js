@@ -1,32 +1,36 @@
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const turnManagerSource = readFileSync(
+  new URL("../TurnManager.js", import.meta.url),
+  "utf8"
+);
+const TurnManager = runInNewContext(`${turnManagerSource}\nTurnManager`, {
+  $: vi.fn(() => ({ html: vi.fn() })),
+});
+
 const flushAsyncCallbacks = () =>
   new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("TurnManager", () => {
+  let currentMapLevel, encounter, levelManager, namesManager;
+  let iconTemplates, map, mapPainter, animationManager, turnManager, players;
+
   beforeEach(() => {
     currentMapLevel = 1;
-    browserUtils = {
-      navigateToDefaultMap: jasmine.createSpy("navigateToDefaultMap"),
-      showMessage: jasmine.createSpy("showMessage"),
+    encounter = { check: vi.fn() };
+    levelManager = { checkEndOfLevelCondition: vi.fn() };
+    namesManager = { getRandomName: vi.fn(() => "Mock Name") };
+    iconTemplates = {
+      getHumanMob: vi.fn(() => "Human Mob"),
+      getAIMob: vi.fn(() => "AI Mob"),
     };
-    mapDesign = new MapDesign();
-    soundManager = {
-      narrate: () => ({ read: jasmine.createSpy("read") }),
-    };
-    encounter = new Encounter();
-    levelManager = new LevelManager(
-      browserUtils,
-      mapDesign,
-      soundManager,
-      currentMapLevel
-    );
-    namesManager = new NamesManager();
-    iconTemplates = new IconTemplates();
-    map = new Map();
-    mapPainter = new MapPainter();
-    spyOn(mapPainter, "paint");
+    map = { getCellId: vi.fn() };
+    mapPainter = { paint: vi.fn() };
     animationManager = {
       enableAnimations: false,
-      sleepHalfStep: () => Promise.resolve(),
+      sleepHalfStep: vi.fn(() => Promise.resolve()),
     };
 
     turnManager = new TurnManager(
@@ -39,44 +43,27 @@ describe("TurnManager", () => {
       animationManager
     );
 
-    const human = new Human();
-    human.name = "human";
-    human.setGold(1);
-    human.units = {
-      mobs: [],
-      towns: [],
+    const human = {
+      name: "human",
+      gold: 1,
+      setGold: vi.fn(),
+      units: { mobs: [], towns: [] },
     };
-
-    const ai = new AI();
-    ai.name = "ai";
-    ai.setGold(1);
-    ai.units = {
-      mobs: [],
-      towns: [],
+    const ai = {
+      name: "ai",
+      gold: 1,
+      units: { mobs: [], towns: [] },
     };
-
-    players = {
-      human: human,
-      ai: ai,
-    };
-
-    spyOn(namesManager, "getRandomName");
-    spyOn(players.ai, "performTurn").and.callFake(
-      (endAITurn, checkEncounter) => {
-        players.ai.units.mobs.forEach(checkEncounter);
-        endAITurn();
-      }
-    );
-    spyOn(players.human, "setGold");
-    spyOn(levelManager, "checkEndOfLevelCondition");
+    players = { human, ai };
+    players.ai.performTurn = vi.fn((endAITurn, checkEncounter) => {
+      players.ai.units.mobs.forEach(checkEncounter);
+      endAITurn();
+    });
   });
 
   //endTurn
   describe("When turn is finished and a Human Town has empty space", () => {
     it("A new Human Soldier will be created", async () => {
-      spyOn(iconTemplates, "getHumanMob");
-      spyOn(encounter, "check");
-
       const unitCell = "icon10A";
 
       players.human.units.towns.push({
@@ -98,21 +85,15 @@ describe("TurnManager", () => {
 
   describe("When turn is finished and a Town has no empty spaces", () => {
     it("A new Soldier will NOT be created on out-of-bottom-bounds", async () => {
-      spyOn(iconTemplates, "getHumanMob");
-      spyOn(encounter, "check");
-
       const unitCell = "icon73A";
       const occupied = "icon00N";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell83")
-        .and.returnValue(undefined)
-        .withArgs("#cell63")
-        .and.returnValue(occupied)
-        .withArgs("#cell72")
-        .and.returnValue(occupied)
-        .withArgs("#cell74")
-        .and.returnValue(occupied);
+      map.getCellId.mockImplementation((cell) => {
+        if (["#cell63", "#cell72", "#cell74"].includes(cell)) {
+          return occupied;
+        }
+        return undefined;
+      });
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -131,21 +112,15 @@ describe("TurnManager", () => {
     });
 
     it("A new Soldier will NOT be created on out-of-top-bounds", async () => {
-      spyOn(iconTemplates, "getHumanMob");
-      spyOn(encounter, "check");
-
       const unitCell = "icon03A";
       const occupied = "icon00N";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell-13")
-        .and.returnValue(undefined)
-        .withArgs("#cell13")
-        .and.returnValue(occupied)
-        .withArgs("#cell02")
-        .and.returnValue(occupied)
-        .withArgs("#cell04")
-        .and.returnValue(occupied);
+      map.getCellId.mockImplementation((cell) => {
+        if (["#cell13", "#cell02", "#cell04"].includes(cell)) {
+          return occupied;
+        }
+        return undefined;
+      });
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -164,21 +139,15 @@ describe("TurnManager", () => {
     });
 
     it("A new Soldier will NOT be created on out-of-right-bounds", async () => {
-      spyOn(iconTemplates, "getHumanMob");
-      spyOn(encounter, "check");
-
       const unitCell = "icon37A";
       const occupied = "icon00N";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell38")
-        .and.returnValue(undefined)
-        .withArgs("#cell36")
-        .and.returnValue(occupied)
-        .withArgs("#cell27")
-        .and.returnValue(occupied)
-        .withArgs("#cell47")
-        .and.returnValue(occupied);
+      map.getCellId.mockImplementation((cell) => {
+        if (["#cell36", "#cell27", "#cell47"].includes(cell)) {
+          return occupied;
+        }
+        return undefined;
+      });
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -197,21 +166,15 @@ describe("TurnManager", () => {
     });
 
     it("A new Soldier will NOT be created on out-of-left-bounds", async () => {
-      spyOn(iconTemplates, "getHumanMob");
-      spyOn(encounter, "check");
-
       const unitCell = "icon30A";
       const occupied = "icon00N";
 
-      spyOn(map, "getCellId")
-        .withArgs("#cell3-1")
-        .and.returnValue(undefined)
-        .withArgs("#cell31")
-        .and.returnValue(occupied)
-        .withArgs("#cell20")
-        .and.returnValue(occupied)
-        .withArgs("#cell40")
-        .and.returnValue(occupied);
+      map.getCellId.mockImplementation((cell) => {
+        if (["#cell31", "#cell20", "#cell40"].includes(cell)) {
+          return occupied;
+        }
+        return undefined;
+      });
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -232,9 +195,6 @@ describe("TurnManager", () => {
 
   describe("When turn is finished and Town has empty spaces but only 1 quantity", () => {
     it("Only 1 new Soldier will be created", async () => {
-      spyOn(iconTemplates, "getHumanMob");
-      spyOn(encounter, "check");
-
       const unitCell = "icon10A";
 
       players.human.units.towns.push({
@@ -256,9 +216,6 @@ describe("TurnManager", () => {
 
   describe("When turn is finished and an AI Town has empty space", () => {
     it("A new AI Soldier will be created", async () => {
-      spyOn(iconTemplates, "getAIMob");
-      spyOn(encounter, "check");
-
       const unitCell = "icon10E";
 
       players.ai.units.towns.push({
@@ -279,8 +236,6 @@ describe("TurnManager", () => {
   });
   describe("When turn is finished and the level has not ended", () => {
     it("Human and AI will gain 3 gold", () => {
-      spyOn(encounter, "check");
-
       turnManager.endTurn(currentMapLevel, players);
 
       expect(players.ai.gold).toBe(4);
@@ -288,8 +243,6 @@ describe("TurnManager", () => {
     });
 
     it("The End of Level Condition is checked", () => {
-      spyOn(encounter, "check");
-
       turnManager.endTurn(currentMapLevel, players);
 
       expect(levelManager.checkEndOfLevelCondition).toHaveBeenCalled();
@@ -297,9 +250,6 @@ describe("TurnManager", () => {
   });
   describe("When turn is finished and a Human Soldier exists", () => {
     it("They recover all their movements and are painted as active", () => {
-      spyOn(iconTemplates, "getHumanMob");
-      spyOn(encounter, "check");
-
       const totalMovements = 3;
       const id = "00a";
       const name = "name";
@@ -328,9 +278,6 @@ describe("TurnManager", () => {
 
   describe("When turn is finished and an AI Soldier exists", () => {
     it("They recover all their movements", () => {
-      spyOn(iconTemplates, "getHumanMob");
-      spyOn(encounter, "check");
-
       const totalMovements = 3;
 
       players.ai.units.mobs.push({
