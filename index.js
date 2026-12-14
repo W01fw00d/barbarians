@@ -1,5 +1,4 @@
 const scripts = [
-  "lib/jquery-2.1.4.js",
   "src/scripts/browser/BrowserUtils.js",
   "src/scripts/browser/MapPainter.js",
   "src/scripts/browser/DetailsPanelPainter.js",

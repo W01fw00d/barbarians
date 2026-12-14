@@ -6,8 +6,16 @@ const encounterSource = readFileSync(
   new URL("../Encounter.js", import.meta.url),
   "utf8"
 );
+const encounterCells = new Map();
 const encounterContext = {
-  $: () => ({ html: () => {} }),
+  document: {
+    getElementById: (id) => {
+      if (!encounterCells.has(id)) {
+        encounterCells.set(id, { innerHTML: "" });
+      }
+      return encounterCells.get(id);
+    },
+  },
   Math,
 };
 // TODO: remove this when global replaceAt is refactored
@@ -39,6 +47,7 @@ describe("Encounter", () => {
   let players, enemyCell;
 
   beforeEach(() => {
+    encounterCells.clear();
     iconTemplates = {
       getAIMob: vi.fn(),
       getHumanMob: vi.fn(),
@@ -72,7 +81,9 @@ describe("Encounter", () => {
 
   describe("when unit strength is at least 2 points higher than adversary", () => {
     it("unit shall always kill adversary and gain gold", () => {
-      vi.spyOn(iconTemplates, "getUsedHumanMob");
+      vi.spyOn(iconTemplates, "getUsedHumanMob").mockReturnValue(
+        "Active Human Mob"
+      );
 
       enemyCell = "icon10e";
 
@@ -103,6 +114,8 @@ describe("Encounter", () => {
       expect(players.ai.units.mobs.length).toBe(0);
 
       expect(iconTemplates.getUsedHumanMob).toHaveBeenCalled();
+      expect(encounterCells.get("cell00").innerHTML).toBe("Active Human Mob");
+      expect(encounterCells.get("cell10").innerHTML).toBe("");
 
       expect(players.ai.gold).toBe(0);
       expect(players.human.gold).toBe(1);

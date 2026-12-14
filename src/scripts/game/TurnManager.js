@@ -94,7 +94,7 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
         id = "icon" + emptyCell[0] + emptyCell[1] + annotation;
 
         this.mapPainter.paint(
-          iteration[iterationsIndex],
+          iteration,
           mobTemplate.apply(this.iconTemplates, [
             id,
             randomName,
@@ -179,14 +179,16 @@ TurnManager.prototype.endTurn = function (
         id = mob.cell.replace("icon", "");
 
         // If it's a Roman Soldier, colour it in order to indicate that it can move again
-        $("#cell" + id[0] + id[1]).html(
-          this.iconTemplates.getHumanMob(
-            id,
-            mob.name,
-            mob.movements,
-            mob.strength
-          )
+        const humanMob = this.iconTemplates.getHumanMob(
+          id,
+          mob.name,
+          mob.movements,
+          mob.strength
         );
+        const cell = document.getElementById("cell" + id[0] + id[1]);
+        if (cell) {
+          cell.innerHTML = humanMob;
+        }
       });
 
       this.levelManager.checkEndOfLevelCondition(

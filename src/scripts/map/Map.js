@@ -171,7 +171,8 @@ function Map(
 
   //TODO create a Map object which stores all possible position on map and what is there, to be able to refactor those functions
   this.getCellId = function (cell) {
-    return $(cell + " img").attr("id");
+    const image = document.querySelector(cell + " img");
+    return image ? image.id : undefined;
   };
 
   this.getIcon = function (id) {

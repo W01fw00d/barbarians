@@ -66,9 +66,8 @@ Player.prototype.upgradeMode = function (unit, upgrade) {
   let cell;
 
   const updateTownHtml = () => {
-    $("#prod").html(
-      `Producing [${unit.stats.quantity}] soldiers with [${unit.stats.quality}] strength each turn.`
-    );
+    document.getElementById("prod").innerHTML =
+      `Producing [${unit.stats.quantity}] soldiers with [${unit.stats.quality}] strength each turn.`;
 
     cell = unit.cell.replace("icon", "#cell");
     cell = cell.substring(0, cell.length - 1);
@@ -93,9 +92,8 @@ Player.prototype.upgradeMode = function (unit, upgrade) {
       updateTownHtml();
 
       //TODO refactor: move all this DOM acceses to DetailsPanelPainter
-      $("#improve_quantity").html(
-        `👥 Improve Quantity (-${unit.stats.quantityUpgradePrice} 💰)`
-      );
+      document.getElementById("improve_quantity").innerHTML =
+        `👥 Improve Quantity (-${unit.stats.quantityUpgradePrice} 💰)`;
     } else {
       this.browserUtils.showMessage(errorMessage);
     }
@@ -106,9 +104,8 @@ Player.prototype.upgradeMode = function (unit, upgrade) {
       unit.stats.quality++;
 
       updateTownHtml();
-      $("#improve_quality").html(
-        `💪 Improve Quality (-${unit.stats.qualityUpgradePrice} 💰)`
-      );
+      document.getElementById("improve_quality").innerHTML =
+        `💪 Improve Quality (-${unit.stats.qualityUpgradePrice} 💰)`;
     } else {
       this.browserUtils.showMessage(errorMessage);
     }
@@ -119,8 +116,10 @@ Player.prototype.upgradeMode = function (unit, upgrade) {
       this.setGold(this.gold - unit.strength);
       unit.strength += unit.strength;
 
-      $("#strength").html("Combat strength: [" + unit.strength + "].");
-      $("#improve_strength").html(`💪 Improve Strength (-${unit.strength} 💰)`);
+      document.getElementById("strength").innerHTML =
+        "Combat strength: [" + unit.strength + "].";
+      document.getElementById("improve_strength").innerHTML =
+        `💪 Improve Strength (-${unit.strength} 💰)`;
 
       cell = unit.cell.replace("icon", "#cell");
       cell = cell.substring(0, cell.length - 1);

@@ -8,14 +8,13 @@ function Encounter(iconTemplates, namesManager, soundManager, map, mapPainter) {
 
   //TODO refactor this, currently is being used by this Encounter and by the destroy button too
   this.destroyUnit = function (unit, players) {
-    $(
-      "#cell" +
-        unit.cell
-          .replace("icon", "")
-          .replace("a", "")
-          .replace("e", "")
-          .replace("n", "")
-    ).html("");
+    const cellCoordinates = unit.cell
+      .replace("icon", "")
+      .replace("a", "")
+      .replace("e", "")
+      .replace("n", "");
+    const cellId = `cell${cellCoordinates}`;
+    document.getElementById(cellId).innerHTML = "";
 
     units = players[unit.player].units.mobs;
     units.splice(units.indexOf(unit), 1);
@@ -280,6 +279,9 @@ function Encounter(iconTemplates, namesManager, soundManager, map, mapPainter) {
         html = "";
     }
 
-    $(`#cell${unitCell[0]}${unitCell[1]}`).html(html);
+    const cell = document.getElementById(`cell${unitCell[0]}${unitCell[1]}`);
+    if (cell) {
+      cell.innerHTML = html;
+    }
   };
 }

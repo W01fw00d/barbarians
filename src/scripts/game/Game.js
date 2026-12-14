@@ -145,12 +145,14 @@ Game.prototype.onCellClick = function (event, unit) {
 
 // Allows soldier to move while movements left
 Game.prototype.moveMode = function (unit) {
-  $(".cell").one("click", (event) => {
-    this.onCellClick.call(this, event, unit);
+  document.querySelectorAll(".cell").forEach((cell) => {
+    cell.onclick = (event) => {
+      cell.onclick = null;
+      this.onCellClick.call(this, event, unit);
+    };
   });
 
-  $("#destroy").off();
-  $("#destroy").click(() => {
+  document.getElementById("destroy").onclick = () => {
     if (confirm("Do you want to destroy current soldier?")) {
       this.encounter.destroyUnit(unit, this.players);
       this.levelManager.checkEndOfLevelCondition(
@@ -167,12 +169,11 @@ Game.prototype.moveMode = function (unit) {
         }
       );
     }
-  });
+  };
 
-  $("#improve_strength").off();
-  $("#improve_strength").click(() => {
+  document.getElementById("improve_strength").onclick = () => {
     this.encounter.improveUnitStrength(unit, this.players);
-  });
+  };
 };
 
 Game.prototype.bindDrag = function () {
@@ -241,17 +242,20 @@ Game.prototype.bindDrag = function () {
 };
 
 Game.prototype.bindIconClick = function () {
-  $(".icon").one("click", (event) => {
-    event.stopPropagation();
+  document.querySelectorAll(".icon").forEach((icon) => {
+    icon.onclick = (event) => {
+      icon.onclick = null;
+      event.stopPropagation();
 
-    this.resetOptionsButton();
-    let modeToActivate = this.infoLayer.checkUnitInfo(event, this.players);
+      this.resetOptionsButton();
+      let modeToActivate = this.infoLayer.checkUnitInfo(event, this.players);
 
-    if (modeToActivate.mode === "move") {
-      this.moveMode.call(this, modeToActivate.unit);
-    } else {
-      this.bindIconClick();
-    }
+      if (modeToActivate.mode === "move") {
+        this.moveMode.call(this, modeToActivate.unit);
+      } else {
+        this.bindIconClick();
+      }
+    };
   });
 
   Array.from(document.getElementsByClassName("icon-wrapper")).forEach(
@@ -266,22 +270,26 @@ Game.prototype.bindIconClick = function () {
 };
 
 Game.prototype.resetBoardBindings = function () {
-  $(".cell").off();
-  $(".icon").off();
+  document.querySelectorAll(".cell, .icon").forEach((node) => {
+    node.onclick = null;
+  });
   this.bindIconClick();
-  $("#info").hide();
+  document.getElementById("info").classList.add("hidden-div");
 };
 
 Game.prototype.bindAll = function () {
-  $("#close").click(() => {
+  document.getElementById("close").addEventListener("click", () => {
     this.resetBoardBindings.call(this);
   });
 
-  $("#close-options").click(this.resetOptionsButton.bind(this));
+  document
+    .getElementById("close-options")
+    .addEventListener("click", this.resetOptionsButton.bind(this));
 
-  $("#toggle-options").click(
+  document.getElementById("toggle-options").addEventListener(
+    "click",
     function () {
-      $("#info").hide();
+      document.getElementById("info").classList.add("hidden-div");
 
       const optionsComponent = document.getElementById("options");
 
@@ -295,7 +303,7 @@ Game.prototype.bindAll = function () {
     }.bind(this)
   );
 
-  $("#reset_map").click(() => {
+  document.getElementById("reset_map").addEventListener("click", () => {
     if (confirm("⏮ Reset current map?")) {
       this.map.generate(this.currentMapLevel, this.players);
       this.bindIconClick();
@@ -303,7 +311,7 @@ Game.prototype.bindAll = function () {
     }
   });
 
-  $("#end_turn").click(() => {
+  document.getElementById("end_turn").addEventListener("click", () => {
     const startHumanTurn = (newMapLevel) => {
       if (newMapLevel) {
         this.currentMapLevel = newMapLevel;
@@ -311,23 +319,25 @@ Game.prototype.bindAll = function () {
         this.bindDrag();
       }
 
-      $("#end_turn").html("<b>⏩ End turn</b> (+3 💰)");
-      $("#end_turn").prop("disabled", false);
-      $("#reset_map").prop("disabled", false);
-      $("#toggle-options").prop("disabled", false);
+      document.getElementById("end_turn").innerHTML =
+        "<b>⏩ End turn</b> (+3 💰)";
+      document.getElementById("end_turn").disabled = false;
+      document.getElementById("reset_map").disabled = false;
+      document.getElementById("toggle-options").disabled = false;
 
-      $("#enable_animations").prop("disabled", false);
+      document.getElementById("enable_animations").disabled = false;
       this.bindIconClick();
     };
 
-    $("#end_turn").html("🤖 AI Turn...");
-    $("#end_turn").prop("disabled", true);
-    $("#reset_map").prop("disabled", true);
-    $("#toggle-options").prop("disabled", true);
-    $("#enable_animations").prop("disabled", true);
-    $(".cell").off();
-    $(".icon").off();
-    $("#info").hide();
+    document.getElementById("end_turn").innerHTML = "🤖 AI Turn...";
+    document.getElementById("end_turn").disabled = true;
+    document.getElementById("reset_map").disabled = true;
+    document.getElementById("toggle-options").disabled = true;
+    document.getElementById("enable_animations").disabled = true;
+    document.querySelectorAll(".cell, .icon").forEach((node) => {
+      node.onclick = null;
+    });
+    document.getElementById("info").classList.add("hidden-div");
     this.resetOptionsButton();
 
     this.turnManager.endTurn.call(
