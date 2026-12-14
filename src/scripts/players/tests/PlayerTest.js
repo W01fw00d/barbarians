@@ -1,48 +1,47 @@
 describe("Player", () => {
-  // let currentMapLevel,
-  //   browserUtils,
-  //   levelManager,
-  //   soundManager,
-  //   players;
+  let currentMapLevel,
+    browserUtils,
+    levelManager,
+    soundManager,
+    mapDesign,
+    players;
+  let map, mapPainter, player;
 
   beforeEach(() => {
-    // currentMapLevel = 1;
+    currentMapLevel = 1;
     map = new Map();
     mapPainter = new MapPainter();
     player = new Player(map, mapPainter);
-    // mapDesign = new MapDesign();
-    // soundManager = new SoundManager();
-    // levelManager = new LevelManager(browserUtils, mapDesign, soundManager);
-
-    //TODO: use createPlayersFixture(); instead
-    // players = {
-    //   human: {
-    //     units: {
-    //       mobs: [],
-    //       towns: []
-    //     }
-    //   },
-    //   ai: {
-    //     units: {
-    //       mobs: [],
-    //       towns: []
-    //     }
-    //   }
-    // };
-    //
-    // spyOn(browserUtils, 'navigateToDefaultMap');
-    // spyOn(browserUtils, 'showMessage');
+    browserUtils = {
+      navigateToDefaultMap: jasmine.createSpy("navigateToDefaultMap"),
+      showMessage: jasmine.createSpy("showMessage"),
+    };
+    mapDesign = new MapDesign();
+    soundManager = {
+      narrate: () => ({ read: jasmine.createSpy("read") }),
+    };
+    levelManager = new LevelManager(
+      browserUtils,
+      mapDesign,
+      soundManager,
+      currentMapLevel
+    );
+    browserUtils.showMessage.calls.reset();
+    players = {
+      human: { units: { mobs: [], towns: [] } },
+      ai: { units: { mobs: [], towns: [] } },
+    };
   });
 
-  //moveSoldier
+  // moveSoldier
   describe("When player tries to move soldier to a nearby cell", () => {
     it("Soldier will be moved, and it will loose the used movements", () => {
       spyOn(map, "getIcon").and.returnValue(null);
       spyOn(mapPainter, "clearCell");
 
-      unit = { cell: "icon00a", player: "human", movements: 2 };
+      const unit = { cell: "icon00a", player: "human", movements: 2 };
 
-      target = "cell02";
+      const target = "cell02";
 
       const result = player.moveSoldier(unit, target);
 
@@ -52,100 +51,100 @@ describe("Player", () => {
     });
   });
 
-  // describe("when there are roman units and barbarian soldiers", ()=> {
-  //   beforeEach(()=> {
-  //     players.human.units.mobs.push(
-  //       {player: 'human', type: 'Soldier', name: 'Mock Name'}
-  //     );
-  //
-  //     players.human.units.towns.push(
-  //       {player: 'human', type: 'Town', name: 'Mock Name'}
-  //     );
-  //
-  //     players.ai.units.mobs.push(
-  //       {player: 'ai', type: 'Soldier', name: 'Mock Name'}
-  //     );
-  //   });
-  //
-  //   it("end of game shall not happen, no message shall be shown", ()=> {
-  //     const currentMapLevelResult =
-  //       levelManager.checkEndOfLevelCondition(currentMapLevel, players);
-  //
-  //     expect(browserUtils.showMessage).not.toHaveBeenCalled();
-  //     expect(currentMapLevelResult).toBe(null);
-  //   });
-  // });
-  //
-  // //  checkEndOfLevelCondition
-  // describe("when there aren't any roman soldiers", ()=> {
-  //   beforeEach(()=> {
-  //     players.ai.units.mobs.push(
-  //       {player: 'ai', type: 'Soldier', name: 'Mock Name'}
-  //     );
-  //   });
-  //
-  //   it("reset map and defeat message shall appear", ()=> {
-  //     const defeat_message_eng =
-  //       'The Barbarians are everywhere! Rome will fall...';
-  //
-  //     const currentMapLevelResult =
-  //       levelManager.checkEndOfLevelCondition(currentMapLevel, players);
-  //
-  //     expect(browserUtils.showMessage).toHaveBeenCalledWith(defeat_message_eng);
-  //     expect(currentMapLevelResult).toBe(currentMapLevel);
-  //   });
-  // });
-  //
-  // describe("when there aren't any barbarian units", ()=> {
-  //   beforeEach(()=> {
-  //     players.human.units.mobs.push(
-  //       {player: 'human', type: 'Soldier', name: 'Mock Name'}
-  //     );
-  //
-  //     players.human.units.towns.push(
-  //       {player: 'human', type: 'Town', name: 'Mock Name'}
-  //     );
-  //   });
-  //
-  //   it("next map shall be shown and victory message shall appear", ()=> {
-  //     const victory_message_eng = 'Victory! The area is safe again.';
-  //     const level_2_message_eng =
-  //       'Even little mountain towns have the right to be protected against the sadistic Barbarians!';
-  //
-  //     const currentMapLevelResult = levelManager.checkEndOfLevelCondition(
-  //       currentMapLevel, players
-  //     );
-  //
-  //     expect(browserUtils.showMessage).toHaveBeenCalledWith(victory_message_eng);
-  //     expect(browserUtils.showMessage).toHaveBeenCalledWith(level_2_message_eng);
-  //     expect(currentMapLevelResult).toBe(currentMapLevel + 1);
-  //   });
-  // });
-  //
-  // describe(
-  //   "when there aren't any barbarian units and there are no more levels left",
-  //   ()=> {
-  //     beforeEach(()=> {
-  //       players.human.units.mobs.push(
-  //         {player: 'human', type: 'Soldier', name: 'Mock Name'}
-  //       );
-  //
-  //       players.human.units.towns.push(
-  //         {player: 'human', type: 'Town', name: 'Mock Name'}
-  //       );
-  //     });
-  //
-  //     it("next map shall be shown and victory message shall appear", ()=> {
-  //       const win_message_eng =
-  //         'Congratulations, you completed the game! Those Barbarians won\'t be a threat for our beloved Rome anymore... right?';
-  //       const currentMapLevel = mapDesign.blueprints.length - 1;
-  //
-  //       const currentMapLevelResult = levelManager.checkEndOfLevelCondition(
-  //         currentMapLevel, players
-  //       );
-  //
-  //       expect(browserUtils.showMessage).toHaveBeenCalledWith(win_message_eng);
-  //       expect(browserUtils.navigateToDefaultMap).toHaveBeenCalled();
-  //     });
-  // });
+  describe("when there are roman units and barbarian soldiers", () => {
+    beforeEach(() => {
+      players.human.units.mobs.push({ player: "human", type: "Soldier" });
+      players.human.units.towns.push({ player: "human", type: "Town" });
+      players.ai.units.mobs.push({ player: "ai", type: "Soldier" });
+    });
+
+    it("does not end the level or show a message", () => {
+      const callback = jasmine.createSpy("callback");
+
+      levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
+
+      expect(browserUtils.showMessage).not.toHaveBeenCalled();
+      expect(callback).toHaveBeenCalledWith(null);
+    });
+  });
+
+  describe("when there aren't any roman soldiers", () => {
+    beforeEach(() => {
+      players.human.units.towns.push({ player: "human", type: "Town" });
+      players.ai.units.mobs.push({ player: "ai", type: "Soldier" });
+    });
+
+    it("shows the defeat message and reports the current level", () => {
+      const defeatMessage = "The Barbarians are everywhere! Rome will fall...";
+      const callback = jasmine.createSpy("callback");
+
+      levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
+
+      expect(browserUtils.showMessage).toHaveBeenCalledWith(
+        defeatMessage,
+        jasmine.any(Function)
+      );
+      expect(callback).not.toHaveBeenCalled();
+
+      browserUtils.showMessage.calls.mostRecent().args[1]();
+
+      expect(callback).toHaveBeenCalledWith(currentMapLevel);
+    });
+  });
+
+  describe("when there aren't any barbarian units", () => {
+    beforeEach(() => {
+      players.human.units.mobs.push({ player: "human", type: "Soldier" });
+      players.human.units.towns.push({ player: "human", type: "Town" });
+    });
+
+    it("shows the next map and reports the incremented level", () => {
+      const victoryMessage = "Victory! The area is safe again.";
+      const nextLevelMessage =
+        "Even little mountain towns have the right to be protected against the sadistic Barbarians!";
+      const callback = jasmine.createSpy("callback");
+
+      levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
+
+      expect(browserUtils.showMessage).toHaveBeenCalledWith(
+        victoryMessage,
+        jasmine.any(Function)
+      );
+      browserUtils.showMessage.calls.mostRecent().args[1]();
+
+      expect(browserUtils.showMessage).toHaveBeenCalledWith(nextLevelMessage);
+      expect(callback).toHaveBeenCalledWith(currentMapLevel + 1);
+    });
+  });
+
+  describe("when there aren't any barbarian units and there are no more levels left", () => {
+    beforeEach(() => {
+      players.human.units.mobs.push({ player: "human", type: "Soldier" });
+      players.human.units.towns.push({ player: "human", type: "Town" });
+    });
+
+    it("shows the completion message and resets the map after acknowledgement", () => {
+      const victoryMessage = "Victory! The area is safe again.";
+      const completionMessage =
+        "Congratulations, you completed the game! Those Barbarians won't be a threat for our beloved Rome anymore... right?";
+      const callback = jasmine.createSpy("callback");
+      currentMapLevel = mapDesign.blueprints.length - 1;
+
+      levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
+      expect(browserUtils.showMessage).toHaveBeenCalledWith(
+        victoryMessage,
+        jasmine.any(Function)
+      );
+      browserUtils.showMessage.calls.mostRecent().args[1]();
+
+      expect(browserUtils.showMessage).toHaveBeenCalledWith(
+        completionMessage,
+        jasmine.any(Function)
+      );
+      browserUtils.showMessage.calls.mostRecent().args[1]();
+
+      expect(callback).toHaveBeenCalledWith(mapDesign.blueprints.length);
+      expect(browserUtils.navigateToDefaultMap).toHaveBeenCalled();
+    });
+  });
 });
