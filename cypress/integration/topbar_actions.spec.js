@@ -4,23 +4,39 @@ import { start, click, endTurn } from "../utils/ui.js";
 import { barbariansMapOneFirstTurn } from "../utils/barbarians.js";
 
 context("Topbar actions", () => {
-  beforeEach(() => start());
+  it("When narration is enabled, speech plays and can then be muted again", () => {
+    start(24);
 
-  it.skip("When user clicks on unmute Narration button, Narration gets unmuted and then, it can me muted again", () => {
-    // Try to mute sound in browser, so no sound will really be heard when launching this test with ui
-    // TODO: addapt to checkbox: cy.get("#enable_narration").should("contain", "Unmute Narration");
-
-    click("#enable_narration");
-
-    // TODO: addapt to checkbox: cy.get("#enable_narration").should("contain", "Mute Narration");
-    //TODO: demonstrate that sound is actually emited
+    click("#toggle-options");
+    cy.get("#enable_narration").should("not.be.checked");
 
     click("#enable_narration");
+    cy.get("#enable_narration").should("be.checked");
 
-    // TODO: addapt to checkbox: cy.get("#enable_narration").should("contain", "Unmute Narration");
+    click("#toggle-options");
+    cy.window().then(({ speechSynthesis }) => {
+      expect(speechSynthesis.speaking).to.be.false;
+    });
+
+    endTurn().then(() => {
+      cy.window().then(({ speechSynthesis }) => {
+        expect(speechSynthesis.speaking).to.be.true;
+      });
+    });
+
+    cy.get("#end_turn").should("be.enabled");
+    click("#toggle-options");
+    cy.get("#enable_narration").should("be.checked");
+
+    click("#enable_narration");
+    cy.get("#enable_narration").should("not.be.checked");
+    cy.window().then(({ speechSynthesis }) => {
+      expect(speechSynthesis.speaking).to.be.false;
+    });
   });
 
   it("When user clicks next turn, a new player and AI unit should spawn and player gains 3 gold", () => {
+    start();
     cy.get("#gold").should("have.value", 1);
     cy.get("#map")
       .find('img[src="./src/images/board/mob/roman/1.png"]')
