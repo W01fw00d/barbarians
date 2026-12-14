@@ -14,7 +14,7 @@ describe("Player", () => {
     // soundManager = new SoundManager();
     // levelManager = new LevelManager(browserUtils, mapDesign, soundManager);
 
-    //TODO repeated structure 'units'
+    //TODO: use createPlayersFixture(); instead
     // players = {
     //   human: {
     //     units: {
