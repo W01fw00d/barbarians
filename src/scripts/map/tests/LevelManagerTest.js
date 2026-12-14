@@ -1,5 +1,12 @@
+import { createPlayersFixture } from "./fixtures/players.js";
+
 describe("LevelManager", () => {
-  let currentMapLevel, browserUtils, levelManager, soundManager, players;
+  let currentMapLevel,
+    browserUtils,
+    levelManager,
+    soundManager,
+    mapDesign,
+    players;
 
   beforeEach(() => {
     currentMapLevel = 1;
@@ -9,21 +16,7 @@ describe("LevelManager", () => {
     soundManager = new SoundManager();
     levelManager = new LevelManager(browserUtils, mapDesign, soundManager);
 
-    //TODO: use createPlayersFixture(); instead
-    players = {
-      human: {
-        units: {
-          mobs: [],
-          towns: [],
-        },
-      },
-      ai: {
-        units: {
-          mobs: [],
-          towns: [],
-        },
-      },
-    };
+    players = createPlayersFixture();
 
     spyOn(browserUtils, "navigateToDefaultMap");
     spyOn(browserUtils, "showMessage");
@@ -77,8 +70,7 @@ describe("LevelManager", () => {
     });
 
     it("shows the defeat message and reports the current level", () => {
-      const defeatMessage =
-        "The Barbarians are everywhere! Rome will fall...";
+      const defeatMessage = "The Barbarians are everywhere! Rome will fall...";
       const callback = jasmine.createSpy("callback");
 
       levelManager.checkEndOfLevelCondition(currentMapLevel, players, callback);
