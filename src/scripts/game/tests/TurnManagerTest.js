@@ -1,13 +1,33 @@
-// TODO: currently fully disabled
+const flushAsyncCallbacks = () =>
+  new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("TurnManager", () => {
   beforeEach(() => {
+    currentMapLevel = 1;
+    browserUtils = {
+      navigateToDefaultMap: jasmine.createSpy("navigateToDefaultMap"),
+      showMessage: jasmine.createSpy("showMessage"),
+    };
+    mapDesign = new MapDesign();
+    soundManager = {
+      narrate: () => ({ read: jasmine.createSpy("read") }),
+    };
     encounter = new Encounter();
-    levelManager = new LevelManager();
+    levelManager = new LevelManager(
+      browserUtils,
+      mapDesign,
+      soundManager,
+      currentMapLevel
+    );
     namesManager = new NamesManager();
     iconTemplates = new IconTemplates();
     map = new Map();
     mapPainter = new MapPainter();
+    spyOn(mapPainter, "paint");
+    animationManager = {
+      enableAnimations: false,
+      sleepHalfStep: () => Promise.resolve(),
+    };
 
     turnManager = new TurnManager(
       encounter,
@@ -15,10 +35,9 @@ describe("TurnManager", () => {
       namesManager,
       iconTemplates,
       map,
-      mapPainter
+      mapPainter,
+      animationManager
     );
-
-    currentMapLevel = 1;
 
     const human = new Human();
     human.name = "human";
@@ -42,18 +61,23 @@ describe("TurnManager", () => {
     };
 
     spyOn(namesManager, "getRandomName");
-    spyOn(players.ai, "performTurn");
+    spyOn(players.ai, "performTurn").and.callFake(
+      (endAITurn, checkEncounter) => {
+        players.ai.units.mobs.forEach(checkEncounter);
+        endAITurn();
+      }
+    );
     spyOn(players.human, "setGold");
     spyOn(levelManager, "checkEndOfLevelCondition");
   });
 
   //endTurn
-  /*   describe("When turn is finished and a Human Town has empty space", ()=> {
-    it("A new Human Soldier will be created", ()=> {
-      spyOn(iconTemplates, 'getHumanMob');
-      spyOn(encounter, 'check');
+  describe("When turn is finished and a Human Town has empty space", () => {
+    it("A new Human Soldier will be created", async () => {
+      spyOn(iconTemplates, "getHumanMob");
+      spyOn(encounter, "check");
 
-      unitCell = 'icon10A';
+      const unitCell = "icon10A";
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -64,15 +88,16 @@ describe("TurnManager", () => {
       });
 
       turnManager.endTurn(currentMapLevel, players);
+      await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).toHaveBeenCalled();
       expect(encounter.check).toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(1);
     });
-  }); */
+  });
 
-  /*  describe("When turn is finished and a Town has no empty spaces", () => {
-    it("A new Soldier will NOT be created on out-of-bottom-bounds", () => {
+  describe("When turn is finished and a Town has no empty spaces", () => {
+    it("A new Soldier will NOT be created on out-of-bottom-bounds", async () => {
       spyOn(iconTemplates, "getHumanMob");
       spyOn(encounter, "check");
 
@@ -98,13 +123,14 @@ describe("TurnManager", () => {
       });
 
       turnManager.endTurn(currentMapLevel, players);
+      await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).not.toHaveBeenCalled();
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
 
-    it("A new Soldier will NOT be created on out-of-top-bounds", () => {
+    it("A new Soldier will NOT be created on out-of-top-bounds", async () => {
       spyOn(iconTemplates, "getHumanMob");
       spyOn(encounter, "check");
 
@@ -130,13 +156,14 @@ describe("TurnManager", () => {
       });
 
       turnManager.endTurn(currentMapLevel, players);
+      await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).not.toHaveBeenCalled();
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
 
-    it("A new Soldier will NOT be created on out-of-right-bounds", () => {
+    it("A new Soldier will NOT be created on out-of-right-bounds", async () => {
       spyOn(iconTemplates, "getHumanMob");
       spyOn(encounter, "check");
 
@@ -162,13 +189,14 @@ describe("TurnManager", () => {
       });
 
       turnManager.endTurn(currentMapLevel, players);
+      await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).not.toHaveBeenCalled();
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
 
-    it("A new Soldier will NOT be created on out-of-left-bounds", () => {
+    it("A new Soldier will NOT be created on out-of-left-bounds", async () => {
       spyOn(iconTemplates, "getHumanMob");
       spyOn(encounter, "check");
 
@@ -194,19 +222,20 @@ describe("TurnManager", () => {
       });
 
       turnManager.endTurn(currentMapLevel, players);
+      await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).not.toHaveBeenCalled();
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
-  }); */
+  });
 
-  /*   describe("When turn is finished and Town has empty spaces but only 1 quantity", () => {
-    it("Only 1 new Soldier will be created", () => {
+  describe("When turn is finished and Town has empty spaces but only 1 quantity", () => {
+    it("Only 1 new Soldier will be created", async () => {
       spyOn(iconTemplates, "getHumanMob");
       spyOn(encounter, "check");
 
-      unitCell = "icon10A";
+      const unitCell = "icon10A";
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -217,20 +246,20 @@ describe("TurnManager", () => {
       });
 
       turnManager.endTurn(currentMapLevel, players);
+      await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).toHaveBeenCalled();
       expect(encounter.check).toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(1);
     });
-  }); */
+  });
 
-  /* describe("When turn is finished and an AI Town has empty space", ()=> {
-    it("A new AI Soldier will be created", ()=> {
-      // TODO: given the refactor that uses callbacks now, this should be tested differently to work
-      spyOn(iconTemplates, 'getAIMob');
-      spyOn(encounter, 'check');
+  describe("When turn is finished and an AI Town has empty space", () => {
+    it("A new AI Soldier will be created", async () => {
+      spyOn(iconTemplates, "getAIMob");
+      spyOn(encounter, "check");
 
-      unitCell = 'icon10E';
+      const unitCell = "icon10E";
 
       players.ai.units.towns.push({
         cell: unitCell,
@@ -241,19 +270,16 @@ describe("TurnManager", () => {
       });
 
       turnManager.endTurn(currentMapLevel, players);
+      await flushAsyncCallbacks();
 
       expect(iconTemplates.getAIMob).toHaveBeenCalled();
       expect(encounter.check).toHaveBeenCalled();
       expect(players.ai.units.mobs.length).toBe(1);
     });
-  }); */
-  //TODO implement on Class and improve test as:
-  // When turn is finished [and Level is not Ended]
-  // Turn should finish after ai.performTurn if conditions are met
-  /* describe("When turn is finished and Level is not Ended", ()=> {
-    // TODO: given the refactor that uses callbacks now, this should be tested differently to work
-    it("Human and AI will gain 3 gold", ()=> {
-      spyOn(encounter, 'check');
+  });
+  describe("When turn is finished and the level has not ended", () => {
+    it("Human and AI will gain 3 gold", () => {
+      spyOn(encounter, "check");
 
       turnManager.endTurn(currentMapLevel, players);
 
@@ -261,29 +287,27 @@ describe("TurnManager", () => {
       expect(players.human.setGold).toHaveBeenCalledWith(4);
     });
 
-    it("The End of Level Condition is checked", ()=> {
-      spyOn(encounter, 'check');
+    it("The End of Level Condition is checked", () => {
+      spyOn(encounter, "check");
 
       turnManager.endTurn(currentMapLevel, players);
 
       expect(levelManager.checkEndOfLevelCondition).toHaveBeenCalled();
     });
-  }); */
-  // TODO same as prevous test, no need to paint and recover movements if level is finished
-  /* describe("When turn is finished and a Human Soldier exists", ()=> {
-    it("They recover all their movements and they are painted as active", ()=> {
-      // TODO: given the refactor that uses callbacks now, this should be tested differently to work
-      spyOn(iconTemplates, 'getHumanMob');
-      spyOn(encounter, 'check');
+  });
+  describe("When turn is finished and a Human Soldier exists", () => {
+    it("They recover all their movements and are painted as active", () => {
+      spyOn(iconTemplates, "getHumanMob");
+      spyOn(encounter, "check");
 
-      const totalMovements = 3,
-        id = '00a',
-        name = 'name',
-        strength = 1,
-        movements = 1;
+      const totalMovements = 3;
+      const id = "00a";
+      const name = "name";
+      const strength = 1;
+      const movements = 1;
 
       players.human.units.mobs.push({
-        cell: 'icon' + id,
+        cell: "icon" + id,
         name: name,
         strength: strength,
         movements: movements,
@@ -292,7 +316,7 @@ describe("TurnManager", () => {
 
       turnManager.endTurn(currentMapLevel, players);
 
-      //expect(players.human.units.mobs[0].movements).toBe(totalMovements); //AI mobs recover movements in AI.endTurn now
+      expect(players.human.units.mobs[0].movements).toBe(totalMovements);
       expect(iconTemplates.getHumanMob).toHaveBeenCalledWith(
         id,
         name,
@@ -300,26 +324,24 @@ describe("TurnManager", () => {
         strength
       );
     });
-  }); */
+  });
 
-  /* describe("When turn is finished and an AI Soldier exists", ()=> {
-    //TODO: now movements are recovered in AI.performTurn
-    it("They recover all their movements", ()=> {
-      spyOn(iconTemplates, 'getHumanMob');
-      spyOn(encounter, 'check');
+  describe("When turn is finished and an AI Soldier exists", () => {
+    it("They recover all their movements", () => {
+      spyOn(iconTemplates, "getHumanMob");
+      spyOn(encounter, "check");
 
       const totalMovements = 3;
 
       players.ai.units.mobs.push({
-        cell: 'icon00e',
+        cell: "icon00e",
         movements: 1,
         totalMovements: totalMovements,
       });
 
       turnManager.endTurn(currentMapLevel, players);
 
-      expect(players.ai.units.mobs[0].movements)
-        .toBe(totalMovements);
+      expect(players.ai.units.mobs[0].movements).toBe(totalMovements);
     });
-  }); */
+  });
 });
