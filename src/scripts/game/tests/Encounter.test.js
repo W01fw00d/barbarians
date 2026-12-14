@@ -355,7 +355,7 @@ describe("Encounter", () => {
 
       expect(mapPainter.repaintTown).toHaveBeenCalled();
 
-      // TODO: test/bugfix: cuando se captura una ciudad, se deberían perder los movimientos restantes
+      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
   });
 
@@ -397,7 +397,7 @@ describe("Encounter", () => {
       expect(players.human.units.towns.length).toBe(1);
 
       expect(mapPainter.repaintTown).toHaveBeenCalled();
-      // TODO: test/bugfix: cuando se captura una ciudad, se deberían perder los movimientos restantes
+      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
   });
 
@@ -438,7 +438,7 @@ describe("Encounter", () => {
       expect(players.human.units.towns.length).toBe(0);
 
       expect(mapPainter.repaintTown).toHaveBeenCalled();
-      // TODO: test/bugfix: cuando se captura una ciudad, se deberían perder los movimientos restantes
+      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
   });
 });
