@@ -1,5 +1,10 @@
 const { defineConfig } = require("vitest/config");
 
 module.exports = defineConfig({
-  test: { include: ["src/scripts/map/tests/MapTest.js"] },
+  test: {
+    include: [
+      "src/scripts/map/tests/MapTest.js",
+      "src/scripts/game/tests/EncounterTest.js",
+    ],
+  },
 });
