@@ -14,7 +14,7 @@
 //
 //
 // -- This is a child command --
-// Cypress.Commands.add("drag", { prevSubject: 'element'}, (subject, options) => { ... })
+// Cypress.Commands.add("drag", { prevSubject: 'element'}, (subject, target, options) => { ... })
 //
 //
 // -- This is a dual command --
@@ -24,4 +24,32 @@
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite("visit", (originalFn, url, options) => { ... })
 
-require("@4tw/cypress-drag-drop");
+Cypress.Commands.add(
+  "drag",
+  { prevSubject: "element" },
+  (subject, target, options = {}) => {
+    const dataTransfer = new DataTransfer();
+
+    return cy
+      .wrap(subject)
+      .trigger("dragstart", {
+        dataTransfer,
+        eventConstructor: "DragEvent",
+        ...options,
+      })
+      .then(() =>
+        cy
+          .get(target)
+          .trigger("dragover", {
+            dataTransfer,
+            eventConstructor: "DragEvent",
+            ...options,
+          })
+          .trigger("drop", {
+            dataTransfer,
+            eventConstructor: "DragEvent",
+            ...options,
+          })
+      );
+  }
+);
