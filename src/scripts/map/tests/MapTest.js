@@ -6,24 +6,12 @@ import { createPlayersFixture } from "./fixtures/players.js";
 const mapSource = readFileSync(new URL("../Map.js", import.meta.url), "utf8");
 
 describe("Map", () => {
-  let mapPainter,
-    detailsPanelPainter,
-    mapDesign,
-    namesManager,
-    iconTemplates,
-    map,
-    mapContext,
-    id,
-    cell,
-    name,
-    player,
-    players,
-    resultObject;
+  let namesManager, iconTemplates, map, players;
 
   beforeEach(() => {
-    mapPainter = { paintCell: vi.fn() };
-    detailsPanelPainter = {};
-    mapDesign = {};
+    const mapPainter = { paintCell: vi.fn() };
+    const detailsPanelPainter = {};
+    const mapDesign = {};
     namesManager = { getRandomName: vi.fn() };
     iconTemplates = {
       getNeutralTown: vi.fn(),
@@ -34,7 +22,7 @@ describe("Map", () => {
       getStarterAIMob: vi.fn(),
     };
 
-    mapContext = {};
+    const mapContext = {};
     runInNewContext(mapSource, mapContext);
     map = new mapContext.Map(
       mapPainter,
@@ -47,12 +35,11 @@ describe("Map", () => {
     players = createPlayersFixture();
   });
 
-  // generateCell
-  describe("when cell is N", () => {
-    beforeEach(() => {
-      cell = "N";
-      id = "11N";
-      resultObject = {
+  describe(".generateCell", () => {
+    it("when cell is N, a Neutral Town shall be created", () => {
+      const cell = "N";
+      const id = "11N";
+      const resultObject = {
         cell: "icon" + id,
         player: "neutral",
         name: "Free Town",
@@ -65,24 +52,20 @@ describe("Map", () => {
           qualityUpgradePrice: 1,
         },
       };
-    });
 
-    it("a Neutral Town shall be created", () => {
       vi.spyOn(iconTemplates, "getNeutralTown");
 
       map.generateCell(players, cell, 1, 1);
       expect(iconTemplates.getNeutralTown).toHaveBeenCalledWith(id);
       expect(players.neutral.units.towns[0]).toEqual(resultObject);
     });
-  });
 
-  describe("when cell is A", () => {
-    beforeEach(() => {
-      cell = "A";
-      id = "11A";
-      name = "Test Human Town";
-      player = "human";
-      resultObject = {
+    it("when cell is A, a Roman Human Town shall be created", () => {
+      const cell = "A";
+      const id = "11A";
+      const name = "Test Human Town";
+      const player = "human";
+      const resultObject = {
         cell: "icon" + id,
         player: player,
         name: name,
@@ -95,9 +78,7 @@ describe("Map", () => {
           qualityUpgradePrice: 1,
         },
       };
-    });
 
-    it("a Roman Human Town shall be created", () => {
       vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
       vi.spyOn(iconTemplates, "getHumanTown");
 
@@ -106,15 +87,13 @@ describe("Map", () => {
       expect(iconTemplates.getHumanTown).toHaveBeenCalledWith(id, name);
       expect(players.human.units.towns[0]).toEqual(resultObject);
     });
-  });
 
-  describe("when cell is E", () => {
-    beforeEach(() => {
-      cell = "E";
-      id = "11E";
-      name = "Test Barbarian Town";
-      player = "ai";
-      resultObject = {
+    it("when cell is E, a Barbarian AI Town shall be created", () => {
+      const cell = "E";
+      const id = "11E";
+      const name = "Test Barbarian Town";
+      const player = "ai";
+      const resultObject = {
         cell: "icon" + id,
         player: player,
         name: name,
@@ -127,9 +106,7 @@ describe("Map", () => {
           qualityUpgradePrice: 1,
         },
       };
-    });
 
-    it("a Barbarian AI Town shall be created", () => {
       vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
       vi.spyOn(iconTemplates, "getAITown");
 
@@ -138,13 +115,11 @@ describe("Map", () => {
       expect(iconTemplates.getAITown).toHaveBeenCalledWith(id, name);
       expect(players.ai.units.towns[0]).toEqual(resultObject);
     });
-  });
 
-  describe("when cell is n", () => {
-    beforeEach(() => {
-      cell = "n";
-      id = "11n";
-      resultObject = {
+    it("when cell is n, a Neutral Wolf Pack shall be created", () => {
+      const cell = "n";
+      const id = "11n";
+      const resultObject = {
         cell: "icon" + id,
         player: "neutral",
         name: "Wolf",
@@ -154,24 +129,20 @@ describe("Map", () => {
         movements: 0,
         strength: 1,
       };
-    });
 
-    it("a Neutral Wolf Pack shall be created", () => {
       vi.spyOn(iconTemplates, "getNeutralMob");
 
       map.generateCell(players, cell, 1, 1);
       expect(iconTemplates.getNeutralMob).toHaveBeenCalledWith(id);
       expect(players.neutral.units.mobs[0]).toEqual(resultObject);
     });
-  });
 
-  describe("when cell is a", () => {
-    beforeEach(() => {
-      cell = "a";
-      id = "11a";
-      player = "human";
-      name = "Test Human Soldier";
-      resultObject = {
+    it("when cell is a, a Roman Human Soldier shall be created", () => {
+      const cell = "a";
+      const id = "11a";
+      const player = "human";
+      const name = "Test Human Soldier";
+      const resultObject = {
         cell: "icon" + id,
         player: player,
         name: name,
@@ -181,9 +152,7 @@ describe("Map", () => {
         movements: 2,
         strength: 1,
       };
-    });
 
-    it("a Roman Human Soldier shall be created", () => {
       vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
       vi.spyOn(iconTemplates, "getStarterHumanMob");
 
@@ -192,15 +161,13 @@ describe("Map", () => {
       expect(iconTemplates.getStarterHumanMob).toHaveBeenCalledWith(id, name);
       expect(players.human.units.mobs[0]).toEqual(resultObject);
     });
-  });
 
-  describe("when cell is e", () => {
-    beforeEach(() => {
-      cell = "e";
-      id = "11e";
-      player = "ai";
-      name = null;
-      resultObject = {
+    it("when cell is e, a Barbarian AI Soldier shall be created", () => {
+      const cell = "e";
+      const id = "11e";
+      const player = "ai";
+      const name = null;
+      const resultObject = {
         cell: "icon" + id,
         player: player,
         name: name,
@@ -210,9 +177,7 @@ describe("Map", () => {
         movements: 1,
         strength: 1,
       };
-    });
 
-    it("a Barbarian AI Soldier shall be created", () => {
       vi.spyOn(iconTemplates, "getStarterAIMob");
 
       map.generateCell(players, cell, 1, 1);
