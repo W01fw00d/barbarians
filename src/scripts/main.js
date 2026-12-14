@@ -24,6 +24,7 @@ function init() {
   );
 }
 
+// TODO: is there a modern js alternative? If not, move it to an utils file https://github.com/W01fw00d/barbarians/issues/90
 String.prototype.replaceAt = function (index, character) {
   return (
     this.substr(0, index) + character + this.substr(index + character.length)
