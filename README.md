@@ -44,5 +44,3 @@ Launch Cypress with the UI:
 ```
 npm run cytest:ui
 ```
-
-- This project code has been formatted by default prettier
