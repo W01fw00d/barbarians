@@ -7,8 +7,9 @@
     "lib": "lib"
   },
   "scripts": {
-    "test": "cypress run --browser chrome",
-    "test:ui": "cypress open --browser chrome",
+    "vi-test": "vitest run",
+    "cy-test": "cypress run --browser chrome",
+    "cy-test:ui": "cypress open --browser chrome",
     "format": "prettier --write ."
   },
   "repository": {
@@ -23,6 +24,7 @@
   "homepage": "https://github.com/W01fw00d/barbarians#readme",
   "devDependencies": {
     "cypress": "^16.5.1",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "vitest": "^5.1.2"
   }
 }

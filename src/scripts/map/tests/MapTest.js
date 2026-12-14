@@ -1,3 +1,9 @@
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mapSource = readFileSync(new URL("../Map.js", import.meta.url), "utf8");
+
 describe("Map", () => {
   let mapPainter,
     detailsPanelPainter,
@@ -5,19 +11,31 @@ describe("Map", () => {
     namesManager,
     iconTemplates,
     map,
+    mapContext,
     id,
     cell,
     name,
     player,
+    players,
     resultObject;
 
   beforeEach(() => {
-    mapPainter = new MapPainter();
-    detailsPanelPainter = new DetailsPanelPainter();
-    mapDesign = new MapDesign();
-    namesManager = new NamesManager();
-    iconTemplates = new IconTemplates();
-    map = new Map(
+    mapPainter = { paintCell: vi.fn() };
+    detailsPanelPainter = {};
+    mapDesign = {};
+    namesManager = { getRandomName: vi.fn() };
+    iconTemplates = {
+      getNeutralTown: vi.fn(),
+      getHumanTown: vi.fn(),
+      getAITown: vi.fn(),
+      getNeutralMob: vi.fn(),
+      getStarterHumanMob: vi.fn(),
+      getStarterAIMob: vi.fn(),
+    };
+
+    mapContext = {};
+    runInNewContext(mapSource, mapContext);
+    map = new mapContext.Map(
       mapPainter,
       detailsPanelPainter,
       mapDesign,
@@ -70,13 +88,11 @@ describe("Map", () => {
     });
 
     it("a Neutral Town shall be created", () => {
-      spyOn(iconTemplates, "getNeutralTown");
+      vi.spyOn(iconTemplates, "getNeutralTown");
 
       map.generateCell(players, cell, 1, 1);
       expect(iconTemplates.getNeutralTown).toHaveBeenCalledWith(id);
-      expect(JSON.stringify(players.neutral.units.towns[0])).toBe(
-        JSON.stringify(resultObject)
-      );
+      expect(players.neutral.units.towns[0]).toEqual(resultObject);
     });
   });
 
@@ -102,15 +118,13 @@ describe("Map", () => {
     });
 
     it("a Roman Human Town shall be created", () => {
-      spyOn(namesManager, "getRandomName").and.returnValue(name);
-      spyOn(iconTemplates, "getHumanTown");
+      vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
+      vi.spyOn(iconTemplates, "getHumanTown");
 
       map.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("town", player);
       expect(iconTemplates.getHumanTown).toHaveBeenCalledWith(id, name);
-      expect(JSON.stringify(players.human.units.towns[0])).toBe(
-        JSON.stringify(resultObject)
-      );
+      expect(players.human.units.towns[0]).toEqual(resultObject);
     });
   });
 
@@ -136,15 +150,13 @@ describe("Map", () => {
     });
 
     it("a Barbarian AI Town shall be created", () => {
-      spyOn(namesManager, "getRandomName").and.returnValue(name);
-      spyOn(iconTemplates, "getAITown");
+      vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
+      vi.spyOn(iconTemplates, "getAITown");
 
       map.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("town", player);
       expect(iconTemplates.getAITown).toHaveBeenCalledWith(id, name);
-      expect(JSON.stringify(players.ai.units.towns[0])).toBe(
-        JSON.stringify(resultObject)
-      );
+      expect(players.ai.units.towns[0]).toEqual(resultObject);
     });
   });
 
@@ -165,13 +177,11 @@ describe("Map", () => {
     });
 
     it("a Neutral Wolf Pack shall be created", () => {
-      spyOn(iconTemplates, "getNeutralMob");
+      vi.spyOn(iconTemplates, "getNeutralMob");
 
       map.generateCell(players, cell, 1, 1);
       expect(iconTemplates.getNeutralMob).toHaveBeenCalledWith(id);
-      expect(JSON.stringify(players.neutral.units.mobs[0])).toBe(
-        JSON.stringify(resultObject)
-      );
+      expect(players.neutral.units.mobs[0]).toEqual(resultObject);
     });
   });
 
@@ -194,15 +204,13 @@ describe("Map", () => {
     });
 
     it("a Roman Human Soldier shall be created", () => {
-      spyOn(namesManager, "getRandomName").and.returnValue(name);
-      spyOn(iconTemplates, "getStarterHumanMob");
+      vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
+      vi.spyOn(iconTemplates, "getStarterHumanMob");
 
       map.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("mob", player);
       expect(iconTemplates.getStarterHumanMob).toHaveBeenCalledWith(id, name);
-      expect(JSON.stringify(players.human.units.mobs[0])).toBe(
-        JSON.stringify(resultObject)
-      );
+      expect(players.human.units.mobs[0]).toEqual(resultObject);
     });
   });
 
@@ -225,13 +233,11 @@ describe("Map", () => {
     });
 
     it("a Barbarian AI Soldier shall be created", () => {
-      spyOn(iconTemplates, "getStarterAIMob");
+      vi.spyOn(iconTemplates, "getStarterAIMob");
 
       map.generateCell(players, cell, 1, 1);
       expect(iconTemplates.getStarterAIMob).toHaveBeenCalledWith(id, name);
-      expect(JSON.stringify(players.ai.units.mobs[0])).toBe(
-        JSON.stringify(resultObject)
-      );
+      expect(players.ai.units.mobs[0]).toEqual(resultObject);
     });
   });
 });
