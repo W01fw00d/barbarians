@@ -69,11 +69,13 @@ context("Different ways to finish a map or the whole game", () => {
     cy.get("#gold").should("have.value", 1);
 
     click("#cell54").then(() => {
+      cy.get("#modal").should("have.attr", "open");
       cy.get("#modal-content").should(
         "contain",
         "Victory! The area is safe again."
       );
       click("#modal-ok");
+      cy.get("#modal").should("have.attr", "open");
 
       cy.get("#modal-content").should("contain", "A new map awaits you...");
       click("#modal-ok");

@@ -9,23 +9,18 @@
   </head>
 
   <body>
-    <div id="modal" class="modal" tabindex="-1" role="dialog">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content">
-          <div id="modal-content" class="modal-body"></div>
-          <div class="modal-footer">
-            <button
-              id="modal-ok"
-              type="button"
-              class="btn btn-secondary"
-              data-dismiss="modal"
-            >
+    <dialog id="modal" class="message-modal" aria-labelledby="modal-content">
+      <div class="message-modal-content">
+        <div id="modal-content" class="message-modal-body"></div>
+        <div class="message-modal-footer">
+          <form method="dialog">
+            <button id="modal-ok" type="submit" class="btn btn-secondary">
               Ok
             </button>
-          </div>
+          </form>
         </div>
       </div>
-    </div>
+    </dialog>
     <div class="container">
       <div class="control-bar padding-sm margin-top-md row">
         <div class="control-bar-col col-sm-2">
