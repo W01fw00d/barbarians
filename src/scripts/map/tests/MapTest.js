@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createPlayersFixture } from "./fixtures/players.js";
 
 const mapSource = readFileSync(new URL("../Map.js", import.meta.url), "utf8");
 
@@ -43,31 +44,10 @@ describe("Map", () => {
       iconTemplates
     );
 
-    //TODO this "PlayerList" shall be a data class of its own and have a constructor for create empty
-    //TODO repeated structure 'units'
-    players = {
-      human: {
-        units: {
-          mobs: [],
-          towns: [],
-        },
-      },
-      ai: {
-        units: {
-          mobs: [],
-          towns: [],
-        },
-      },
-      neutral: {
-        units: {
-          mobs: [],
-          towns: [],
-        },
-      },
-    };
+    players = createPlayersFixture();
   });
 
-  //  generateCell
+  // generateCell
   describe("when cell is N", () => {
     beforeEach(() => {
       cell = "N";
