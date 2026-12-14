@@ -3,19 +3,31 @@ function MapPainter(iconTemplates) {
   this.iconTemplates = iconTemplates;
 
   this.paint = function (selector, content) {
-    $(selector).html(content);
+    const element = document.querySelector(selector);
+    if (element) {
+      element.innerHTML = content;
+    }
   };
 
   this.clearCell = function (y, x) {
-    $(`#cell${y}${x}`).html("");
+    document.getElementById(`cell${y}${x}`).innerHTML = "";
   };
 
   this.eraseMap = function () {
-    $("#map").html("");
+    document.getElementById("map").innerHTML = "";
   };
 
   this.paintRow = function (rowIndex) {
-    $("#map").append(`<tr id="row${rowIndex}"></tr>`);
+    const row = document.createElement("tr");
+    row.id = `row${rowIndex}`;
+
+    const table = document.getElementById("map");
+    let tableBody = table.tBodies[0];
+    if (!tableBody) {
+      tableBody = document.createElement("tbody");
+      table.appendChild(tableBody);
+    }
+    tableBody.appendChild(row);
   };
 
   this.paintCell = function (
@@ -27,13 +39,17 @@ function MapPainter(iconTemplates) {
     ground,
     display
   ) {
-    $(`#row${rowIndex}`).append(
-      `<th class="cell" id="cell${rowIndex}${columnIndex}">${icon}</th>`
-    );
-    $(`#cell${rowIndex}${columnIndex}`).css({
-      "background-image": `url(${imageRoute}${ground})`,
-    });
-    $(`#icon${id}`).css({ display: display });
+    const cell = document.createElement("th");
+    cell.className = "cell";
+    cell.id = `cell${rowIndex}${columnIndex}`;
+    cell.innerHTML = icon;
+    cell.style.backgroundImage = `url(${imageRoute}${ground})`;
+    document.getElementById(`row${rowIndex}`).appendChild(cell);
+
+    const iconElement = document.getElementById(`icon${id}`);
+    if (iconElement) {
+      iconElement.style.display = display;
+    }
   };
 
   this.repaintTown = function (cell, unit, extraTitle) {
@@ -60,18 +76,19 @@ function MapPainter(iconTemplates) {
         : availableIcons[availableIcons.length - 1];
     };
 
-    const newId = $(cell + " img")
-      .attr("id")
-      .replaceAt($(`${cell} img`).attr("id").length - 1, getAnnotation());
+    const icon = document.querySelector(`${cell} a img`);
+    const newId = icon.id.replaceAt(icon.id.length - 1, getAnnotation());
 
-    $(`${cell} a img`).attr("id", newId);
-    $(`${cell} a img`).attr(
+    icon.id = newId;
+    icon.setAttribute(
       "src",
       `./src/images/board/town/${faction.toLowerCase()}/${getIconByStrength(
         quantity + quality
       )}.png`
     );
-    $(`${cell} a`).attr("title", `[${name}]${extraTitle}`);
+    document
+      .querySelector(`${cell} a`)
+      .setAttribute("title", `[${name}]${extraTitle}`);
   };
 
   this.repaintMob = function (cell, unit, extraTitle) {
@@ -89,18 +106,19 @@ function MapPainter(iconTemplates) {
       return factionsMap[faction || roman] || factionsMap[roman];
     };
 
-    const newId = $(cell + " img")
-      .attr("id")
-      .replaceAt($(`${cell} img`).attr("id").length - 1, getAnnotation());
+    const icon = document.querySelector(`${cell} a img`);
+    const newId = icon.id.replaceAt(icon.id.length - 1, getAnnotation());
 
-    $(`${cell} a img`).attr("id", newId);
-    $(`${cell} a img`).attr(
+    icon.id = newId;
+    icon.setAttribute(
       "src",
       `./src/images/board/mob/${faction.toLowerCase()}/${
         faction === "roman" && movements === 0 ? "grey/" : ""
       }${this.iconTemplates.getSoldierIconByStrength(strength)}.png`
     );
-    $(`${cell} a`).attr("title", `[${name}]${extraTitle}`);
+    document
+      .querySelector(`${cell} a`)
+      .setAttribute("title", `[${name}]${extraTitle}`);
   };
 
   this.selectCell = (cell, faction) => {

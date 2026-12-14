@@ -1,7 +1,11 @@
 //TODO the functions inside this class need some refactoring work
 function DetailsPanelPainter() {
+  const getElement = (id) => document.getElementById(id);
+  const showElement = (id) => getElement(id).classList.remove("hidden-div");
+  const hideElement = (id) => getElement(id).classList.add("hidden-div");
+
   this.hide = function () {
-    $("#info").hide();
+    hideElement("info");
   };
 
   this.showHumanTownPanel = function (
@@ -82,58 +86,58 @@ function DetailsPanelPainter() {
   };
 
   var showPanel = () => {
-    $("#info").show();
+    showElement("info");
   };
 
   var showAdversaryTownPanel = function (faction, type, name) {
     updateDataLabels(faction, type, name);
-    $("#improve_quantity").html("");
-    $("#improve_quality").html("");
-    $("#prod").html("");
-    $("#improve_quantity").hide();
-    $("#improve_quality").hide();
-    $("#prod").hide();
+    getElement("improve_quantity").innerHTML = "";
+    getElement("improve_quality").innerHTML = "";
+    getElement("prod").innerHTML = "";
+    hideElement("improve_quantity");
+    hideElement("improve_quality");
+    hideElement("prod");
   };
 
   var showSoldierDetails = function () {
-    $("#town_info").hide();
-    $("#soldier_info").show();
+    hideElement("town_info");
+    showElement("soldier_info");
   };
 
   var showTownDetails = function () {
-    $("#town_info").show();
-    $("#soldier_info").hide();
+    showElement("town_info");
+    hideElement("soldier_info");
   };
 
   var showDestroyButton = function () {
-    $("#destroy").show();
+    showElement("destroy");
   };
 
   var hideDestroyButton = function () {
-    $("#destroy").hide();
+    hideElement("destroy");
   };
 
   var hideImproveStrengthButton = function () {
-    $("#improve_strength").hide();
+    hideElement("improve_strength");
   };
 
   var updateDataLabels = function (faction, type, name) {
-    $("#player").val(faction);
-    $("#type").val(type);
+    getElement("player").value = faction;
+    getElement("type").value = type;
 
     if (name) {
-      $("#name").val(name);
-      $("#name_descriptor").show();
-      $("#name").show();
+      getElement("name").value = name;
+      showElement("name_descriptor");
+      showElement("name");
     } else {
-      $("#name_descriptor").hide();
-      $("#name").hide();
+      hideElement("name_descriptor");
+      hideElement("name");
     }
   };
 
   var showImproveStrengthButton = function (strength) {
-    $("#improve_strength").val(strength);
-    $("#improve_strength").show();
+    getElement("improve_strength").value = strength;
+    showElement("improve_strength");
   };
 
   var updateHumanTownStats = function (
@@ -144,44 +148,40 @@ function DetailsPanelPainter() {
     quantityUpgradePrice,
     qualityUpgradePrice
   ) {
-    $("#improve_quantity").html(quantityUpgradePrice);
-    $("#improve_quality").html(qualityUpgradePrice);
-    $("#improve_quantity").show();
-    $("#improve_quality").show();
+    getElement("improve_quantity").innerHTML = quantityUpgradePrice;
+    getElement("improve_quality").innerHTML = qualityUpgradePrice;
+    showElement("improve_quantity");
+    showElement("improve_quality");
 
-    $("#improve_quantity").off();
     //TODO pass to this function only the callback function "upgradeMode", not all players
     //TODO Clicking on improve quantity shouldn close the details panel when success
-    $("#improve_quantity").click(function () {
+    getElement("improve_quantity").onclick = function () {
       players.human.upgradeMode(unit, "improve_quantity");
-    });
+    };
 
-    $("#improve_quality").off();
-    $("#improve_quality").click(function () {
+    getElement("improve_quality").onclick = function () {
       players.human.upgradeMode(unit, "improve_quality");
-    });
+    };
 
-    $("#improve_quantity").html(
-      `👥 Improve Quantity (-${quantityUpgradePrice} 💰)`
-    );
-    $("#improve_quality").html(
-      `💪 Improve Quality (-${qualityUpgradePrice} 💰)`
-    );
-    $("#prod").html(
-      `Producing [${quantity}] soldiers with [${quality}] strength each turn.`
-    );
-    $("#prod").show();
+    getElement("improve_quantity").innerHTML =
+      `👥 Improve Quantity (-${quantityUpgradePrice} 💰)`;
+    getElement("improve_quality").innerHTML =
+      `💪 Improve Quality (-${qualityUpgradePrice} 💰)`;
+    getElement("prod").innerHTML =
+      `Producing [${quantity}] soldiers with [${quality}] strength each turn.`;
+    showElement("prod");
   };
 
   var updateHumanSoldierStats = function (movements, strength) {
-    $("#movement").html(`Movements left: [${movements}]`);
-    $("#strength").html(`Combat strength: [${strength}].`);
-    $("#improve_strength").html(`💪 Improve Strength (-${strength} 💰)`);
+    getElement("movement").innerHTML = `Movements left: [${movements}]`;
+    getElement("strength").innerHTML = `Combat strength: [${strength}].`;
+    getElement("improve_strength").innerHTML =
+      `💪 Improve Strength (-${strength} 💰)`;
   };
 
   var updateAISoldierStats = function (strength) {
-    $("#movement").html("");
-    $("#strength").html(`Combat strength: [${strength}].`);
+    getElement("movement").innerHTML = "";
+    getElement("strength").innerHTML = `Combat strength: [${strength}].`;
   };
 
   var updateNeutralSoldierStats = function () {
@@ -191,8 +191,8 @@ function DetailsPanelPainter() {
       strength_message_eng = "Can devour an undertrained human",
       strength_message_spa = "Puede devorar a alguien con poco entrenamiento";
 
-    $("#movement").html(move_message_eng);
-    $("#strength").html(strength_message_eng);
+    getElement("movement").innerHTML = move_message_eng;
+    getElement("strength").innerHTML = strength_message_eng;
   };
 
   var paintBackground = (classes) => {

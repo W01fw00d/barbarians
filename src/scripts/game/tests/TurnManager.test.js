@@ -6,8 +6,16 @@ const turnManagerSource = readFileSync(
   new URL("../TurnManager.js", import.meta.url),
   "utf8"
 );
+const turnManagerCells = new Map();
 const TurnManager = runInNewContext(`${turnManagerSource}\nTurnManager`, {
-  $: vi.fn(() => ({ html: vi.fn() })),
+  document: {
+    getElementById: (id) => {
+      if (!turnManagerCells.has(id)) {
+        turnManagerCells.set(id, { innerHTML: "" });
+      }
+      return turnManagerCells.get(id);
+    },
+  },
 });
 
 const flushAsyncCallbacks = () =>
@@ -18,6 +26,7 @@ describe("TurnManager", () => {
   let iconTemplates, map, mapPainter, animationManager, turnManager, players;
 
   beforeEach(() => {
+    turnManagerCells.clear();
     currentMapLevel = 1;
     encounter = { check: vi.fn() };
     levelManager = { checkEndOfLevelCondition: vi.fn() };
@@ -78,6 +87,7 @@ describe("TurnManager", () => {
       await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).toHaveBeenCalled();
+      expect(mapPainter.paint).toHaveBeenCalledWith("#cell20", "Human Mob");
       expect(encounter.check).toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(1);
     });
@@ -273,6 +283,7 @@ describe("TurnManager", () => {
         totalMovements,
         strength
       );
+      expect(turnManagerCells.get("cell00").innerHTML).toBe("Human Mob");
     });
   });
 

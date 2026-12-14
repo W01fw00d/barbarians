@@ -27,3 +27,32 @@ html {
 .margin-top-md {
   margin-top: 20px;
 }
+
+.message-modal {
+  width: min(600px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+}
+
+.message-modal::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.message-modal-content {
+  background-color: #fff;
+  border: 1px solid rgb(0 0 0 / 20%);
+  border-radius: 6px;
+  box-shadow: 0 3px 9px rgb(0 0 0 / 50%);
+}
+
+.message-modal-body {
+  padding: 15px;
+}
+
+.message-modal-footer {
+  padding: 15px;
+  border-top: 1px solid #e5e5e5;
+  text-align: right;
+}

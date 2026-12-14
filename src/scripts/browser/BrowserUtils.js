@@ -15,13 +15,14 @@ function BrowserUtils(showModals) {
 
   this.showMessage = (message, onClose) => {
     if (this.showModals) {
-      $("#modal-content").html(message);
-      $("#modal").modal("show");
-      onClose &&
-        $("#modal").on("hidden.bs.modal", () => {
-          $("#modal").off();
-          onClose();
-        });
+      const modal = document.getElementById("modal");
+      document.getElementById("modal-content").innerHTML = message;
+      if (onClose) {
+        modal.addEventListener("close", () => onClose(), { once: true });
+      }
+      if (!modal.open) {
+        modal.showModal();
+      }
     } else {
       onClose && onClose();
     }

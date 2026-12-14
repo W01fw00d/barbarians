@@ -3,17 +3,17 @@ function init() {
 
   const muteNarration = urlParams.get("muteNarration") !== null;
   if (muteNarration) {
-    $("#enable_narration").prop("checked", false);
+    document.getElementById("enable_narration").checked = false;
   }
 
   const disableAnimations = urlParams.get("disableAnimations") !== null;
   if (disableAnimations) {
-    $("#enable_animations").prop("checked", false);
+    document.getElementById("enable_animations").checked = false;
   }
 
   const disableModals = urlParams.get("disableModals") !== null;
   if (disableModals) {
-    $("#enable_modals").prop("checked", false);
+    document.getElementById("enable_modals").checked = false;
   }
 
   new Game(
@@ -31,4 +31,4 @@ String.prototype.replaceAt = function (index, character) {
   );
 };
 
-$(document).ready(init);
+document.addEventListener("DOMContentLoaded", init);

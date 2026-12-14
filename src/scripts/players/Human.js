@@ -7,5 +7,5 @@ Human.prototype = Object.create(Player.prototype);
 
 Human.prototype.setGold = function (gold) {
   this.gold = gold;
-  $("#gold").val(this.gold);
+  document.getElementById("gold").value = this.gold;
 };

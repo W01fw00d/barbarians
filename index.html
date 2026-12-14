@@ -4,26 +4,23 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Barbarians!</title>
     <link rel="shortcut icon" type="image/png" href="src/images/favicon.ico" />
+    <link rel="stylesheet" type="text/css" href="lib/bootstrap.min.css" />
+    <link rel="stylesheet" type="text/css" href="src/stylesheets/main.css" />
   </head>
 
   <body>
-    <div id="modal" class="modal" tabindex="-1" role="dialog">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content">
-          <div id="modal-content" class="modal-body"></div>
-          <div class="modal-footer">
-            <button
-              id="modal-ok"
-              type="button"
-              class="btn btn-secondary"
-              data-dismiss="modal"
-            >
+    <dialog id="modal" class="message-modal" aria-labelledby="modal-content">
+      <div class="message-modal-content">
+        <div id="modal-content" class="message-modal-body"></div>
+        <div class="message-modal-footer">
+          <form method="dialog">
+            <button id="modal-ok" type="submit" class="btn btn-secondary">
               Ok
             </button>
-          </div>
+          </form>
         </div>
       </div>
-    </div>
+    </dialog>
     <div class="container">
       <div class="control-bar padding-sm margin-top-md row">
         <div class="control-bar-col col-sm-2">
@@ -150,67 +147,6 @@
         </div>
       </div>
     </div>
+    <script src="index.js"></script>
   </body>
-
-  <link rel="stylesheet" type="text/css" href="lib/bootstrap.min.css" />
-  <link rel="stylesheet" type="text/css" href="src/stylesheets/main.css" />
-  <script type="text/javascript" src="lib/jquery-2.1.4.js"></script>
-  <script type="text/javascript" src="lib/bootstrap.min.js"></script>
-
-  <!--//TODO: extract this 'dependencies' to a common script -->
-  <script
-    type="text/javascript"
-    src="src/scripts/browser/BrowserUtils.js"
-  ></script>
-  <script
-    type="text/javascript"
-    src="src/scripts/browser/MapPainter.js"
-  ></script>
-  <script
-    type="text/javascript"
-    src="src/scripts/browser/DetailsPanelPainter.js"
-  ></script>
-
-  <script type="text/javascript" src="src/scripts/map/MapDesign.js"></script>
-  <script type="text/javascript" src="src/scripts/map/Map.js"></script>
-  <script type="text/javascript" src="src/scripts/map/LevelManager.js"></script>
-  <script
-    type="text/javascript"
-    src="src/scripts/map/randomMapGenerator.js"
-  ></script>
-
-  <script type="text/javascript" src="src/scripts/game/Game.js"></script>
-  <script type="text/javascript" src="src/scripts/game/InfoLayer.js"></script>
-  <script type="text/javascript" src="src/scripts/game/Encounter.js"></script>
-  <script type="text/javascript" src="src/scripts/game/TurnManager.js"></script>
-  <script
-    type="text/javascript"
-    src="src/scripts/game/DiaryGenerator.js"
-  ></script>
-  <script
-    type="text/javascript"
-    src="src/scripts/game/SoundManager.js"
-  ></script>
-  <script
-    type="text/javascript"
-    src="src/scripts/game/AnimationManager.js"
-  ></script>
-
-  <script type="text/javascript" src="src/scripts/players/Faction.js"></script>
-  <script type="text/javascript" src="src/scripts/players/Player.js"></script>
-  <script type="text/javascript" src="src/scripts/players/AI.js"></script>
-  <script type="text/javascript" src="src/scripts/players/Human.js"></script>
-  <script type="text/javascript" src="src/scripts/players/Neutral.js"></script>
-
-  <script type="text/javascript" src="src/scripts/units/UnitNames.js"></script>
-  <script
-    type="text/javascript"
-    src="src/scripts/units/NamesManager.js"
-  ></script>
-  <script
-    type="text/javascript"
-    src="src/scripts/units/IconTemplates.js"
-  ></script>
-
-  <script type="text/javascript" src="src/scripts/main.js"></script>
 </html>
