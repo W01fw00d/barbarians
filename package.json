@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test": "cypress run",
-    "test:ui": "cypress open"
+    "test:ui": "cypress open",
+    "format": "prettier --write ."
   },
   "repository": {
     "type": "git",
@@ -21,6 +22,7 @@
   },
   "homepage": "https://github.com/W01fw00d/barbarians#readme",
   "devDependencies": {
-    "cypress": "^16.5.1"
+    "cypress": "^16.5.1",
+    "prettier": "^3.10.3"
   }
 }
