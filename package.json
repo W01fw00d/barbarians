@@ -7,9 +7,9 @@
     "lib": "lib"
   },
   "scripts": {
-    "vi-test": "vitest run",
-    "cy-test": "cypress run --browser chrome",
-    "cy-test:ui": "cypress open --browser chrome",
+    "vitest": "vitest run",
+    "cytest": "cypress run --browser chrome",
+    "cytest:ui": "cypress open --browser chrome",
     "format": "prettier --write ."
   },
   "repository": {

@@ -1,3 +1,5 @@
+// TODO: currently fully disabled
+
 describe("TurnManager", () => {
   beforeEach(() => {
     encounter = new Encounter();
