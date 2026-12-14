@@ -7,8 +7,8 @@
     "lib": "lib"
   },
   "scripts": {
-    "test": "cypress run",
-    "test:ui": "cypress open",
+    "test": "cypress run --browser chrome",
+    "test:ui": "cypress open --browser chrome",
     "format": "prettier --write ."
   },
   "repository": {
