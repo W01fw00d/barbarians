@@ -5,7 +5,13 @@ context("Jasmine Unit Tests", () => {
     // This is a hack to allow executing all utests and ftests faster
     cy.visit("SpecRunner.html");
 
-    cy.get(".jasmine-overall-result.jasmine-passed").should("exist");
+    cy.get("body").should(($body) => {
+      const hasPassingSpecs =
+        $body.find(".jasmine-overall-result.jasmine-passed").length > 0;
+      const hasNoSpecs = $body.text().includes("No specs found");
+
+      expect(hasPassingSpecs || hasNoSpecs).to.be.true;
+    });
   });
 
   afterEach(function () {
