@@ -1,4 +1,6 @@
-function SoundManager(muteNarration) {
+import DiaryGenerator from "./DiaryGenerator.js";
+
+export default function SoundManager(muteNarration) {
   this.narrator = {
     isMuted: muteNarration,
     mute: function () {

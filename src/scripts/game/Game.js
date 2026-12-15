@@ -1,9 +1,19 @@
 import BoardManager from "../board/BoardManager.js";
 import LevelManager from "../board/LevelManager.js";
 import MapDesign from "../board/MapDesign.js";
+import BoardPainter from "../browser/BoardPainter.js";
+import BrowserUtils from "../browser/BrowserUtils.js";
+import DetailsPanelPainter from "../browser/DetailsPanelPainter.js";
+import AnimationManager from "./AnimationManager.js";
+import Encounter from "./Encounter.js";
+import InfoLayer from "./InfoLayer.js";
+import SoundManager from "./SoundManager.js";
+import TurnManager from "./TurnManager.js";
 import AI from "../players/AI.js";
 import Human from "../players/Human.js";
 import Neutral from "../players/Neutral.js";
+import IconTemplates from "../units/IconTemplates.js";
+import NamesManager from "../units/NamesManager.js";
 
 // TODO: this file does too many things, extract sub-modules
 export default function Game(
@@ -70,6 +80,7 @@ export default function Game(
   this.bindIconClick();
   this.bindAll();
 
+  // TODO: finish implementation of this fn
   /////////randomMapGenerator(x, A, E, N, a, e, n)///////
   //randomMapGenerator(10, 2, 2, 3, 5, 5, 5);
   //mapGenerator(randomMapGenerator(10, 2, 2, 3, 2, 3, 2)); // <= 64

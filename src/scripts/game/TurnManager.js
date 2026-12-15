@@ -1,4 +1,4 @@
-function TurnManager(
+export default function TurnManager(
   encounter,
   levelManager,
   namesManager,
@@ -91,7 +91,7 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
           mobTemplate = this.iconTemplates.getAIMob;
         }
 
-        id = "icon" + emptyCell[0] + emptyCell[1] + annotation;
+        const id = "icon" + emptyCell[0] + emptyCell[1] + annotation;
 
         this.boardPainter.paint(
           iteration,

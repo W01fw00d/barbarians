@@ -1,4 +1,4 @@
-function BoardPainter(iconTemplates) {
+export default function BoardPainter(iconTemplates) {
   this.iconTemplates = iconTemplates;
 
   this.paint = function (selector, content) {

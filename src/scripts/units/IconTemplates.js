@@ -1,5 +1,5 @@
 //TODO all this should probably go into browser/
-function IconTemplates() {}
+export default function IconTemplates() {}
 
 IconTemplates.prototype.getBase = (id, title, img, draggable = false) =>
   `<a id="tooltip${id}" ` +
@@ -25,7 +25,7 @@ IconTemplates.prototype.getStarterAIMob = function (id, name) {
   return this.getAIMob(id, name, null, 1);
 };
 
-IconTemplates.prototype.getAIMob = function (id, _, _, strength) {
+IconTemplates.prototype.getAIMob = function (id, _name, _movements, strength) {
   return this.getMob(
     id,
     "Barbarian",

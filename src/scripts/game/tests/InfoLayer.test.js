@@ -1,12 +1,5 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const infoLayerSource = readFileSync(
-  new URL("../InfoLayer.js", import.meta.url),
-  "utf8"
-);
-const InfoLayer = runInNewContext(`${infoLayerSource}\nInfoLayer`);
+import InfoLayer from "../InfoLayer.js";
 
 describe("InfoLayer", () => {
   let detailsPanelPainter, infoLayer, players;

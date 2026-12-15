@@ -1,34 +1,38 @@
+import UnitNames from "./UnitNames.js";
+
 //TODO move this into literals/
-function NamesManager() {
+export default function NamesManager() {
   this.unitNames = new UnitNames();
+  // Names not used yet, by list
+  this.availableNames = {};
 }
 
 NamesManager.prototype.unitNames;
+NamesManager.prototype.availableNames;
 
-// Returns a name string, chosen randomly from the names array
+// Returns a name string, chosen randomly. Names aren't repeated until all the names of their list have been used
 NamesManager.prototype.getRandomName = function (type, faction) {
-  let names, randomNumber;
+  let listName;
 
   switch (type) {
     case "mob":
-      names =
-        faction === "human"
-          ? this.unitNames.romanSoldierNames
-          : this.unitNames.barbarianSoldierNames;
+      listName =
+        faction === "human" ? "romanSoldierNames" : "barbarianSoldierNames";
 
       break;
 
     case "town":
-      names =
-        faction === "human"
-          ? this.unitNames.romanTownNames
-          : this.unitNames.barbarianTownNames;
+      listName = faction === "human" ? "romanTownNames" : "barbarianTownNames";
 
       break;
   }
 
-  randomNumber = Math.floor(Math.random() * names.length);
-  names.splice(randomNumber, 1);
+  if (!this.availableNames[listName]?.length) {
+    this.availableNames[listName] = [...this.unitNames[listName]];
+  }
 
-  return names[randomNumber];
+  const names = this.availableNames[listName];
+  const randomNumber = Math.floor(Math.random() * names.length);
+
+  return names.splice(randomNumber, 1)[0];
 };
