@@ -1,3 +1,4 @@
+import getNeighbours from "../board/getNeighbours.js";
 import Player from "./Player.js";
 
 export default function AI(
@@ -98,12 +99,9 @@ AI.prototype.moveSoldierRandom = function (unit) {
   let cell = unit.cell.replace("icon", "").split(""),
     movements = unit.movements,
     equals = true,
-    iteration = [
-      "cell" + (parseInt(cell[0]) + 1) + "" + parseInt(cell[1]),
-      "cell" + parseInt(cell[0]) + "" + (parseInt(cell[1]) + 1),
-      "cell" + (parseInt(cell[0]) - 1) + "" + parseInt(cell[1]),
-      "cell" + parseInt(cell[0]) + "" + (parseInt(cell[1]) - 1),
-    ],
+    iteration = getNeighbours(parseInt(cell[0]), parseInt(cell[1])).map(
+      ({ row, column }) => `cell${row}${column}`
+    ),
     randomIndex,
     randomCell,
     randomCell1,
@@ -111,19 +109,6 @@ AI.prototype.moveSoldierRandom = function (unit) {
     nIterations,
     cell_aux,
     iterationLength;
-
-  // Avoid soldiers moving to non-existant cells
-  if (parseInt(cell[0]) === 7) {
-    iteration.splice(0, 1);
-  } else if (parseInt(cell[0]) === 0) {
-    iteration.splice(2, 1);
-  }
-
-  if (parseInt(cell[1]) === 7) {
-    iteration.splice(1, 1);
-  } else if (parseInt(cell[1]) === 0) {
-    iteration.splice(3, 1);
-  }
 
   iterationLength = iteration.length;
 

@@ -1,3 +1,5 @@
+import getNeighbours from "../board/getNeighbours.js";
+
 //TODO EncounterManager
 export default function Encounter(
   iconTemplates,
@@ -31,12 +33,9 @@ export default function Encounter(
     let adversary,
       conquered,
       cell = unit.cell.replace("icon", "").split(""),
-      iteration = [
-        "#cell" + (parseInt(cell[0]) + 1) + "" + parseInt(cell[1]),
-        "#cell" + parseInt(cell[0]) + "" + (parseInt(cell[1]) + 1),
-        "#cell" + (parseInt(cell[0]) - 1) + "" + parseInt(cell[1]),
-        "#cell" + parseInt(cell[0]) + "" + (parseInt(cell[1]) - 1),
-      ],
+      iteration = getNeighbours(parseInt(cell[0]), parseInt(cell[1])).map(
+        ({ row, column }) => `#cell${row}${column}`
+      ),
       iterationLength = iteration.length,
       conqueredUnit,
       units,

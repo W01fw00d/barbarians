@@ -1,3 +1,5 @@
+import getNeighbours from "../board/getNeighbours.js";
+
 export default function TurnManager(
   encounter,
   levelManager,
@@ -42,34 +44,9 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
 
     cell = town.cell.replace("icon", "").split("");
 
-    iterations = [
-      //bottom cell
-      "#cell" + (parseInt(cell[0]) + 1) + "" + parseInt(cell[1]),
-      //right cell
-      "#cell" + parseInt(cell[0]) + "" + (parseInt(cell[1]) + 1),
-      //top cell
-      "#cell" + (parseInt(cell[0]) - 1) + "" + parseInt(cell[1]),
-      //left cell
-      "#cell" + parseInt(cell[0]) + "" + (parseInt(cell[1]) - 1),
-    ];
-
-    // TODO improve this, too complex
-    // Stop soldiers appearing in non-existant cells
-
-    //bottom limit
-    if (parseInt(cell[0]) === 7) {
-      iterations.splice(0, 1);
-      //top limit
-    } else if (parseInt(cell[0]) === 0) {
-      iterations.splice(2, 1);
-    }
-    //right limit
-    if (parseInt(cell[1]) === 7) {
-      iterations.splice(1, 1);
-      //left limit
-    } else if (parseInt(cell[1]) === 0) {
-      iterations.splice(3, 1);
-    }
+    iterations = getNeighbours(parseInt(cell[0]), parseInt(cell[1])).map(
+      ({ row, column }) => `#cell${row}${column}`
+    );
 
     iterations.some((iteration, iterationsIndex) => {
       if (this.boardManager.getCellId(iteration) === undefined) {
