@@ -1,3 +1,4 @@
+import Board from "../board/Board.js";
 import BoardManager from "../board/BoardManager.js";
 import LevelManager from "../board/LevelManager.js";
 import MapDesign from "../board/MapDesign.js";
@@ -31,7 +32,9 @@ export default function Game(
   this.namesManager = new NamesManager();
   this.soundManager = new SoundManager(muteNarration);
   this.animationManager = new AnimationManager(enableAnimations);
+  this.board = new Board();
   this.boardManager = new BoardManager(
+    this.board,
     this.boardPainter,
     this.detailsPanelPainter,
     this.mapDesign,
@@ -43,7 +46,7 @@ export default function Game(
     this.iconTemplates,
     this.namesManager,
     this.soundManager,
-    this.boardManager,
+    this.board,
     this.boardPainter
   );
   this.levelManager = new LevelManager(
@@ -57,15 +60,15 @@ export default function Game(
     this.levelManager,
     this.namesManager,
     this.iconTemplates,
-    this.boardManager,
+    this.board,
     this.boardPainter,
     this.animationManager
   );
 
   this.players = {
-    human: new Human(this.boardManager, this.boardPainter, this.browserUtils),
+    human: new Human(this.board, this.boardPainter, this.browserUtils),
     ai: new AI(
-      this.boardManager,
+      this.board,
       this.boardPainter,
       this.animationManager,
       this.browserUtils
@@ -91,6 +94,7 @@ Game.prototype.currentMapLevel;
 // Classes
 Game.prototype.namesManager;
 Game.prototype.iconTemplates;
+Game.prototype.board;
 Game.prototype.boardManager;
 Game.prototype.levelManager;
 Game.prototype.infoLayer;

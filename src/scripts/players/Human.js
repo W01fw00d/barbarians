@@ -1,7 +1,7 @@
 import Player from "./Player.js";
 
-export default function Human(boardManager, boardPainter, browserUtils) {
-  Player.call(this, boardManager, boardPainter, browserUtils);
+export default function Human(board, boardPainter, browserUtils) {
+  Player.call(this, board, boardPainter, browserUtils);
   this.name = "human";
 }
 

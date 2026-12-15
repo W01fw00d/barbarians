@@ -1,3 +1,4 @@
+import getCoordinates from "../board/getCoordinates.js";
 import getNeighbours from "../board/getNeighbours.js";
 
 //TODO EncounterManager
@@ -5,7 +6,7 @@ export default function Encounter(
   iconTemplates,
   namesManager,
   soundManager,
-  boardManager,
+  board,
   boardPainter
 ) {
   //TODO this class doesnt seem to be the correct place for this functionality
@@ -16,13 +17,9 @@ export default function Encounter(
 
   //TODO refactor this, currently is being used by this Encounter and by the destroy button too
   this.destroyUnit = function (unit, players) {
-    const cellCoordinates = unit.cell
-      .replace("icon", "")
-      .replace("a", "")
-      .replace("e", "")
-      .replace("n", "");
-    const cellId = `cell${cellCoordinates}`;
-    document.getElementById(cellId).innerHTML = "";
+    const { row, column } = getCoordinates(unit.cell);
+    board.removeUnit(unit);
+    boardPainter.clearCell(row, column);
 
     const units = players[unit.player].units.mobs;
     units.splice(units.indexOf(unit), 1);
@@ -30,87 +27,42 @@ export default function Encounter(
 
   // Calculate the encounter result between a soldier and a soldier, or a soldier and a town; return true if unit wins.
   this.check = function (unit, players) {
-    let adversary,
-      conquered,
-      cell = unit.cell.replace("icon", "").split(""),
-      iteration = getNeighbours(parseInt(cell[0]), parseInt(cell[1])).map(
-        ({ row, column }) => `#cell${row}${column}`
-      ),
-      iterationLength = iteration.length,
-      conqueredUnit,
-      units,
-      unitsLength,
-      combatResults = {
-        winner: null,
-        loser: null,
-      },
-      i = 0,
-      j = 0,
-      cellId,
-      typeOfCollindantUnit,
-      mobsAnnotationCorralation = {
-        e: "ai",
-        a: "human",
-        n: "neutral",
-      },
-      townsAnnotationCorralation = {
-        E: "ai",
-        A: "human",
-        N: "neutral",
-      };
+    const { row, column } = getCoordinates(unit.cell);
+    const neighbours = getNeighbours(row, column);
+    const isEnemy = (neighbour) =>
+      neighbour && neighbour.player !== unit.player;
+
+    let combatResults = {
+      winner: null,
+      loser: null,
+    };
 
     // Look for fights with other soldiers next to itself
-    for (i = 0; i < iterationLength; i++) {
-      cellId = boardManager.getCellId(iteration[i]);
+    for (const cell of neighbours) {
+      const adversary = board.getUnit(cell);
 
-      if (cellId !== undefined) {
-        typeOfCollindantUnit = cellId.replace("icon", "").charAt(2);
+      if (isEnemy(adversary) && !isTown(adversary)) {
+        combatResults = compareStrengths(unit, adversary);
+
+        this.destroyUnit(combatResults.loser, players);
+        soundManager.narrate().dead(combatResults.winner, combatResults.loser);
+
+        // Loot for killing soldiers
         if (
-          (typeOfCollindantUnit === "e" && unit.player === "human") ||
-          (typeOfCollindantUnit === "a" && unit.player === "ai") ||
-          typeOfCollindantUnit === "n"
+          combatResults.winner.player === "human" &&
+          combatResults.loser.player === "ai"
         ) {
-          units =
-            players[mobsAnnotationCorralation[typeOfCollindantUnit]].units.mobs;
-          unitsLength = units.length;
+          players.human.setGold(players.human.gold + 1);
+        } else if (
+          combatResults.winner.player === "ai" &&
+          combatResults.loser.player === "human"
+        ) {
+          players.ai.setGold(players.ai.gold + 1);
+        }
 
-          // Find adversary
-          for (j = 0; j < unitsLength; j++) {
-            if (
-              units[j].cell
-                .replace("icon", "")
-                .replace("a", "")
-                .replace("e", "")
-                .replace("n", "") === iteration[i].replace("#cell", "")
-            ) {
-              adversary = units[j];
-              break;
-            }
-          }
-          combatResults = compareStrengths(unit, adversary);
-
-          this.destroyUnit(combatResults.loser, players);
-          soundManager
-            .narrate()
-            .dead(combatResults.winner, combatResults.loser);
-
-          // Loot for killing soldiers
-          if (
-            combatResults.winner.player === "human" &&
-            combatResults.loser.player === "ai"
-          ) {
-            players.human.setGold(players.human.gold + 1);
-          } else if (
-            combatResults.winner.player === "ai" &&
-            combatResults.loser.player === "human"
-          ) {
-            players.ai.setGold(players.ai.gold + 1);
-          }
-
-          // If not dead yet, keep looking for fights
-          if (combatResults.loser === unit) {
-            break;
-          }
+        // If not dead yet, keep looking for fights
+        if (combatResults.loser === unit) {
+          break;
         }
       }
     }
@@ -118,61 +70,39 @@ export default function Encounter(
     // If unit is still alive, it can conquest towns
     if (combatResults.loser !== unit) {
       // A soldier conquest all nearby towns
-      for (i = 0; i < iterationLength; i++) {
-        cellId = boardManager.getCellId(iteration[i]);
+      for (const cell of neighbours) {
+        const conqueredUnit = board.getUnit(cell);
 
-        if (cellId !== undefined) {
-          typeOfCollindantUnit = cellId.replace("icon", "").charAt(2);
+        if (isEnemy(conqueredUnit) && isTown(conqueredUnit)) {
+          const previousOwner = players[conqueredUnit.player];
+          const cellSelector = `#cell${cell.row}${cell.column}`;
+          combatResults.winner = unit;
 
-          if (
-            (typeOfCollindantUnit === "E" && unit.player === "human") ||
-            (typeOfCollindantUnit === "A" && unit.player === "ai") ||
-            typeOfCollindantUnit === "N"
-          ) {
-            units =
-              players[townsAnnotationCorralation[typeOfCollindantUnit]].units
-                .towns;
-            unitsLength = units.length;
+          const newName = namesManager.getRandomName("town", unit.player);
+          soundManager.narrate().conquered(unit, conqueredUnit, newName);
+          conqueredUnit.player = unit.player;
+          conqueredUnit.factionTag = unit.factionTag;
+          conqueredUnit.name = newName;
 
-            // Find target unit in array
-            for (j = 0; j < unitsLength; j++) {
-              if (units[j].cell === boardManager.getCellId(iteration[i])) {
-                conquered = j;
-                combatResults.winner = unit;
-                break;
-              }
-            }
-
-            conqueredUnit = units[conquered];
-            const newName = namesManager.getRandomName("town", unit.player);
-            soundManager.narrate().conquered(unit, conqueredUnit, newName);
-            conqueredUnit.player = unit.player;
-            conqueredUnit.factionTag = unit.factionTag;
-
-            units[conquered].name = newName;
-
-            if (unit.player === "human") {
-              updateConqueredRomanTown(iteration[i], conqueredUnit);
-            } else if (unit.player === "ai") {
-              updateConqueredBarbarianTown(iteration[i], conqueredUnit);
-            }
-
-            // Update units lists
-            players[unit.player].units.towns.push(conqueredUnit);
-            players[
-              townsAnnotationCorralation[typeOfCollindantUnit]
-            ].units.towns = units.filter((unit) => {
-              return (
-                unit.player === townsAnnotationCorralation[typeOfCollindantUnit]
-              );
-            });
+          if (unit.player === "human") {
+            updateConqueredRomanTown(cellSelector, conqueredUnit);
+          } else if (unit.player === "ai") {
+            updateConqueredBarbarianTown(cellSelector, conqueredUnit);
           }
+
+          // Update units lists
+          players[unit.player].units.towns.push(conqueredUnit);
+          previousOwner.units.towns = previousOwner.units.towns.filter(
+            (town) => town !== conqueredUnit
+          );
         }
       }
 
       changeIcon(unit, combatResults.winner);
     }
   };
+
+  var isTown = (unit) => unit.typeTag === "Town";
 
   var compareStrengths = function (unit, adversary) {
     let results = {
@@ -284,9 +214,6 @@ export default function Encounter(
         html = "";
     }
 
-    const cell = document.getElementById(`cell${unitCell[0]}${unitCell[1]}`);
-    if (cell) {
-      cell.innerHTML = html;
-    }
+    boardPainter.paint(`#cell${unitCell[0]}${unitCell[1]}`, html);
   };
 }

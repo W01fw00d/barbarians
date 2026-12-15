@@ -1,12 +1,13 @@
+import getCoordinates from "../board/getCoordinates.js";
 import Faction from "./Faction.js";
 
 const STARTING_GOLD = 1;
 
-export default function Player(boardManager, boardPainter, browserUtils) {
+export default function Player(board, boardPainter, browserUtils) {
   Faction.call(this);
 
   this.gold = STARTING_GOLD;
-  this.boardManager = boardManager;
+  this.board = board;
   this.boardPainter = boardPainter;
   this.browserUtils = browserUtils;
 }
@@ -32,7 +33,8 @@ Player.prototype.moveSoldier = function (unit, target) {
   const initialCell = unit.cell.replace("icon", "").split("");
   const finalCell = target.replace("cell", "").replace("#", "").split("");
 
-  let icon = this.boardManager.getIcon(target);
+  const targetCell = getCoordinates(target);
+  const isTargetEmpty = targetCell !== null && this.board.isEmpty(targetCell);
   let movement;
   let result;
 
@@ -41,9 +43,11 @@ Player.prototype.moveSoldier = function (unit, target) {
     Math.abs(initialCell[0] - finalCell[0]) +
     Math.abs(finalCell[1] - initialCell[1]);
 
-  if (icon === null && movement > 0 && movement <= unit.movements) {
+  if (isTargetEmpty && movement > 0 && movement <= unit.movements) {
     // Move the soldier icon to the selected cell, and calculate movements left
+    this.board.removeUnit(unit);
     unit.cell = "icon" + finalCell[0] + "" + finalCell[1] + initialCell[2];
+    this.board.addUnit(unit);
     unit.movements -= movement;
 
     result = unit;
