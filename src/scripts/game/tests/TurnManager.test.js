@@ -242,6 +242,21 @@ describe("TurnManager", () => {
       expect(players.ai.units.mobs.length).toBe(1);
     });
   });
+  describe("When turn is finished and a Town is in a corner of the board", () => {
+    it.each([
+      ["icon00E", ["icon10e", "icon01e"]],
+      ["icon07E", ["icon17e", "icon06e"]],
+      ["icon70E", ["icon71e", "icon60e"]],
+      ["icon77E", ["icon67e", "icon76e"]],
+    ])("%s only creates Soldiers inside of the board", async (cell, mobs) => {
+      players.ai.units.towns.push({ cell, stats: { quantity: 4, quality: 1 } });
+
+      turnManager.endTurn(currentMapLevel, players);
+      await flushAsyncCallbacks();
+
+      expect(players.ai.units.mobs.map((mob) => mob.cell)).toEqual(mobs);
+    });
+  });
   describe("When turn is finished and the level has not ended", () => {
     it("Human and AI will gain 3 gold", () => {
       turnManager.endTurn(currentMapLevel, players);
