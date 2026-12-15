@@ -1,28 +1,7 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const factionSource = readFileSync(
-  new URL("../Faction.js", import.meta.url),
-  "utf8"
-);
-const playerSource = readFileSync(
-  new URL("../Player.js", import.meta.url),
-  "utf8"
-);
-const { Player } = runInNewContext(
-  `${factionSource}\n${playerSource}\n({ Player })`
-);
-const mapDesignSource = readFileSync(
-  new URL("../../board/MapDesign.js", import.meta.url),
-  "utf8"
-);
-const MapDesign = runInNewContext(`${mapDesignSource}\nMapDesign`);
-const levelManagerSource = readFileSync(
-  new URL("../../board/LevelManager.js", import.meta.url),
-  "utf8"
-);
-const LevelManager = runInNewContext(`${levelManagerSource}\nLevelManager`);
+import LevelManager from "../../board/LevelManager.js";
+import MapDesign from "../../board/MapDesign.js";
+import Player from "../Player.js";
 
 describe("Player", () => {
   let currentMapLevel, browserUtils, levelManager, mapDesign, players;

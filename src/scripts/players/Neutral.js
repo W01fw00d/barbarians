@@ -1,4 +1,6 @@
-function Neutral() {
+import Faction from "./Faction.js";
+
+export default function Neutral() {
   Faction.call(this);
 
   this.name = "neutral";

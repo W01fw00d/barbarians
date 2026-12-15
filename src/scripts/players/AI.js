@@ -1,4 +1,11 @@
-function AI(boardManager, boardPainter, animationManager, browserUtils) {
+import Player from "./Player.js";
+
+export default function AI(
+  boardManager,
+  boardPainter,
+  animationManager,
+  browserUtils
+) {
   Player.call(this, boardManager, boardPainter, browserUtils);
   this.animationManager = animationManager;
 
@@ -99,6 +106,9 @@ AI.prototype.moveSoldierRandom = function (unit) {
     ],
     randomIndex,
     randomCell,
+    randomCell1,
+    randomCell2,
+    nIterations,
     cell_aux,
     iterationLength;
 

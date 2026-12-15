@@ -1,18 +1,7 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import LevelManager from "../LevelManager.js";
+import MapDesign from "../MapDesign.js";
 import { createPlayersFixture } from "./fixtures/players.js";
-
-const mapDesignSource = readFileSync(
-  new URL("../MapDesign.js", import.meta.url),
-  "utf8"
-);
-const MapDesign = runInNewContext(`${mapDesignSource}\nMapDesign`);
-const levelManagerSource = readFileSync(
-  new URL("../LevelManager.js", import.meta.url),
-  "utf8"
-);
-const LevelManager = runInNewContext(`${levelManagerSource}\nLevelManager`);
 
 describe("LevelManager", () => {
   let currentMapLevel, browserUtils, levelManager, mapDesign, players;

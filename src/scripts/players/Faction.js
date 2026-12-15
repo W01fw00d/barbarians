@@ -1,4 +1,4 @@
-function Faction() {
+export default function Faction() {
   this.units = {
     mobs: [],
     towns: [],

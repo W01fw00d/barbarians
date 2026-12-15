@@ -1,6 +1,8 @@
+import Faction from "./Faction.js";
+
 const STARTING_GOLD = 1;
 
-function Player(boardManager, boardPainter, browserUtils) {
+export default function Player(boardManager, boardPainter, browserUtils) {
   Faction.call(this);
 
   this.gold = STARTING_GOLD;
