@@ -1,9 +1,6 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import Map from "../Map.js";
 import { createPlayersFixture } from "./fixtures/players.js";
-
-const mapSource = readFileSync(new URL("../Map.js", import.meta.url), "utf8");
 
 describe("Map", () => {
   let namesManager, iconTemplates, map, players;
@@ -22,9 +19,7 @@ describe("Map", () => {
       getStarterAIMob: vi.fn(),
     };
 
-    const mapContext = {};
-    runInNewContext(mapSource, mapContext);
-    map = new mapContext.Map(
+    map = new Map(
       mapPainter,
       detailsPanelPainter,
       mapDesign,

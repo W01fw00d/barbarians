@@ -4,7 +4,22 @@ A little web-browser turn-based strategy game.
 
 # How to play
 
-Just open the `index.html` file with your browser of choice 👍.
+The game loads its scripts as ES modules, which browsers won't load from a
+`file://` URL, so serve the folder over HTTP and open it in your browser of
+choice 👍. For example, from the project folder:
+
+```
+npx serve .
+```
+
+or
+
+```
+python -m http.server
+```
+
+and then open the address it prints (for example `http://localhost:3000` or
+`http://localhost:8000`).
 
 ## Features details:
 

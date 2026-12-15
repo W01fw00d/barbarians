@@ -1,5 +1,12 @@
+import Map from "../map/Map.js";
+
 // TODO: this file does too many things, extract sub-modules
-function Game(startingMapLevel, muteNarration, enableAnimations, enableModals) {
+export default function Game(
+  startingMapLevel,
+  muteNarration,
+  enableAnimations,
+  enableModals
+) {
   //TODO why define vars on this?
   this.browserUtils = new BrowserUtils(enableModals);
   this.iconTemplates = new IconTemplates();
@@ -92,7 +99,7 @@ Game.prototype.getUnit = function (icon) {
     ];
   let unitsLength = units.length;
 
-  for (i = 0; i < unitsLength; i++) {
+  for (let i = 0; i < unitsLength; i++) {
     if (units[i].cell == icon) {
       return units[i];
     }
@@ -121,7 +128,7 @@ Game.prototype.onCellClick = function (event, unit) {
     unit.movements > 0 &&
     unit.cell.replace("icon", "").substring(0, 2) !== target.replace("cell", "")
   ) {
-    result = this.players.human.moveSoldier(unit, target);
+    const result = this.players.human.moveSoldier(unit, target);
 
     if (result) {
       this.encounter.check(unit, this.players);
@@ -192,7 +199,7 @@ Game.prototype.bindDrag = function () {
             target.replace("cell", "")
         ) {
           const dataElement = document.getElementById(data);
-          result = this.players.human.moveSoldier(unit, target);
+          const result = this.players.human.moveSoldier(unit, target);
 
           if (result) {
             event.target.appendChild(dataElement);

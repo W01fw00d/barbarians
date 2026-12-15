@@ -1,6 +1,6 @@
 // TODO disengage all functionality related to html tags, wrap it so browser characteristics are hidden
 //TODO Named it MapManager, as Map is the logic information about the Browser/Board
-function Map(
+export default function Map(
   mapPainter,
   detailsPanelPainter,
   mapDesign,
@@ -42,7 +42,8 @@ function Map(
 
     let display = "block",
       icon = '<img id="obstacle' + id + '" src="' + imageRoute,
-      randomName;
+      randomName,
+      units;
 
     //TODO use a map structure or similar to map character to function
     switch (cell) {
