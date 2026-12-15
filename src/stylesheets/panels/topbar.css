@@ -1,11 +1,16 @@
 .control-bar {
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
   background-color: var(--lightBlack);
 }
 
-.control-bar-col {
-  display: inline-block;
-  vertical-align: middle;
-  float: none;
+/* Below the grid breakpoint, size top-bar items to their content and let
+   them wrap, instead of stacking them full width. */
+@media (max-width: 767px) {
+  .control-bar-col {
+    flex: 0 1 auto;
+  }
 }
 
 .music-control-bar {

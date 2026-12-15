@@ -3,9 +3,6 @@
   "version": "1.4.0",
   "description": "A little web-browser turn-based strategy game",
   "main": "index.html",
-  "directories": {
-    "lib": "lib"
-  },
   "scripts": {
     "vitest": "vitest run",
     "cytest": "cypress run --browser chrome",

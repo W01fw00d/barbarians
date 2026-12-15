@@ -5,7 +5,6 @@ IconTemplates.prototype.getBase = (id, title, img, draggable = false) =>
   `<a id="tooltip${id}" ` +
   `class="icon-wrapper" ` +
   `href="#" ` +
-  `data-toggle="tooltip" ` +
   `title="${title}"${draggable ? ' draggable="true"' : ""}>` +
   `<img class="icon" id="icon${id}" src="./src/images/board/${img}.png"/>` +
   `</a>`;

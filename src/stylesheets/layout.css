@@ -8,8 +8,88 @@ html {
   height: 100%;
 }
 
+/*
+ * Page container and 12-column flexbox grid (replaces Bootstrap 3's
+ * .container, .row and .col-sm-*). Columns take the full width below
+ * 768px and sit side by side from 768px up, as Bootstrap's did.
+ */
 .container {
+  display: flow-root; /* keeps child margins inside, like Bootstrap's clearfix */
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+  margin-right: auto;
+  margin-left: auto;
   text-align: center;
+}
+
+@media (min-width: 768px) {
+  .container {
+    width: 750px;
+  }
+}
+
+@media (min-width: 992px) {
+  .container {
+    width: 970px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    width: 1170px;
+  }
+}
+
+.grid-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-right: -15px;
+  margin-left: -15px;
+}
+
+.grid-col-sm-1,
+.grid-col-sm-2,
+.grid-col-sm-3,
+.grid-col-sm-4,
+.grid-col-sm-6 {
+  box-sizing: border-box;
+  position: relative;
+  flex: 0 0 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 1px;
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+@media (min-width: 768px) {
+  .grid-col-sm-1 {
+    flex-basis: 8.33333333%;
+    max-width: 8.33333333%;
+  }
+
+  .grid-col-sm-2 {
+    flex-basis: 16.66666667%;
+    max-width: 16.66666667%;
+  }
+
+  .grid-col-sm-3 {
+    flex-basis: 25%;
+    max-width: 25%;
+  }
+
+  .grid-col-sm-4 {
+    flex-basis: 33.33333333%;
+    max-width: 33.33333333%;
+  }
+
+  .grid-col-sm-6 {
+    flex-basis: 50%;
+    max-width: 50%;
+  }
 }
 
 .padding-sm {
@@ -55,4 +135,38 @@ html {
   padding: 15px;
   border-top: 1px solid #e5e5e5;
   text-align: right;
+}
+
+.modal-button {
+  display: inline-block;
+  padding: 6px 12px;
+  margin-bottom: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.42857143;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  touch-action: manipulation;
+  cursor: pointer;
+  user-select: none;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.modal-button:hover,
+.modal-button:focus {
+  color: #333;
+  text-decoration: none;
+}
+
+.modal-button:focus-visible {
+  outline: 5px auto -webkit-focus-ring-color;
+  outline-offset: -2px;
+}
+
+.modal-button:active {
+  outline: 0;
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 12.5%);
 }

@@ -4,7 +4,6 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Barbarians!</title>
     <link rel="shortcut icon" type="image/png" href="src/images/favicon.ico" />
-    <link rel="stylesheet" type="text/css" href="lib/bootstrap.min.css" />
     <link rel="stylesheet" type="text/css" href="src/stylesheets/main.css" />
   </head>
 
@@ -14,16 +13,14 @@
         <div id="modal-content" class="message-modal-body"></div>
         <div class="message-modal-footer">
           <form method="dialog">
-            <button id="modal-ok" type="submit" class="btn btn-secondary">
-              Ok
-            </button>
+            <button id="modal-ok" type="submit" class="modal-button">Ok</button>
           </form>
         </div>
       </div>
     </dialog>
     <div class="container">
-      <div class="control-bar padding-sm margin-top-md row">
-        <div class="control-bar-col col-sm-2">
+      <div class="control-bar padding-sm margin-top-md grid-row">
+        <div class="control-bar-col grid-col-sm-2">
           <span class="gold-label">💰: </span>
           <input
             id="gold"
@@ -34,29 +31,37 @@
             disabled
           />
         </div>
-        <button type="button" id="end_turn" class="control-bar-col col-sm-2">
+        <button
+          type="button"
+          id="end_turn"
+          class="control-bar-col grid-col-sm-2"
+        >
           <b>⏩ End turn</b> (+3 💰)
         </button>
-        <button type="button" id="reset_map" class="control-bar-col col-sm-3">
+        <button
+          type="button"
+          id="reset_map"
+          class="control-bar-col grid-col-sm-3"
+        >
           ⏮ Reset map
         </button>
         <button
           type="button"
           id="toggle-options"
-          class="control-bar-col col-sm-2"
+          class="control-bar-col grid-col-sm-2"
         >
           🔽 Open Options ⚙
         </button>
       </div>
 
-      <div class="control-board margin-top-md row">
-        <div class="col-sm-6">
+      <div class="control-board margin-top-md grid-row">
+        <div class="grid-col-sm-6">
           <table id="map"></table>
         </div>
 
-        <div class="col-sm-1"></div>
+        <div class="grid-col-sm-1"></div>
 
-        <div class="col-sm-4">
+        <div class="grid-col-sm-4">
           <div id="info" class="info">
             <form class="padding-top-md">
               Faction:
