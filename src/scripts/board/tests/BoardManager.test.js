@@ -1,15 +1,12 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import BoardManager from "../BoardManager.js";
 import { createPlayersFixture } from "./fixtures/players.js";
 
-const mapSource = readFileSync(new URL("../Map.js", import.meta.url), "utf8");
-
-describe("Map", () => {
-  let namesManager, iconTemplates, map, players;
+describe("BoardManager", () => {
+  let namesManager, iconTemplates, boardManager, players;
 
   beforeEach(() => {
-    const mapPainter = { paintCell: vi.fn() };
+    const boardPainter = { paintCell: vi.fn() };
     const detailsPanelPainter = {};
     const mapDesign = {};
     namesManager = { getRandomName: vi.fn() };
@@ -22,10 +19,8 @@ describe("Map", () => {
       getStarterAIMob: vi.fn(),
     };
 
-    const mapContext = {};
-    runInNewContext(mapSource, mapContext);
-    map = new mapContext.Map(
-      mapPainter,
+    boardManager = new BoardManager(
+      boardPainter,
       detailsPanelPainter,
       mapDesign,
       namesManager,
@@ -55,7 +50,7 @@ describe("Map", () => {
 
       vi.spyOn(iconTemplates, "getNeutralTown");
 
-      map.generateCell(players, cell, 1, 1);
+      boardManager.generateCell(players, cell, 1, 1);
       expect(iconTemplates.getNeutralTown).toHaveBeenCalledWith(id);
       expect(players.neutral.units.towns[0]).toEqual(resultObject);
     });
@@ -82,7 +77,7 @@ describe("Map", () => {
       vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
       vi.spyOn(iconTemplates, "getHumanTown");
 
-      map.generateCell(players, cell, 1, 1);
+      boardManager.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("town", player);
       expect(iconTemplates.getHumanTown).toHaveBeenCalledWith(id, name);
       expect(players.human.units.towns[0]).toEqual(resultObject);
@@ -110,7 +105,7 @@ describe("Map", () => {
       vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
       vi.spyOn(iconTemplates, "getAITown");
 
-      map.generateCell(players, cell, 1, 1);
+      boardManager.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("town", player);
       expect(iconTemplates.getAITown).toHaveBeenCalledWith(id, name);
       expect(players.ai.units.towns[0]).toEqual(resultObject);
@@ -132,7 +127,7 @@ describe("Map", () => {
 
       vi.spyOn(iconTemplates, "getNeutralMob");
 
-      map.generateCell(players, cell, 1, 1);
+      boardManager.generateCell(players, cell, 1, 1);
       expect(iconTemplates.getNeutralMob).toHaveBeenCalledWith(id);
       expect(players.neutral.units.mobs[0]).toEqual(resultObject);
     });
@@ -156,7 +151,7 @@ describe("Map", () => {
       vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
       vi.spyOn(iconTemplates, "getStarterHumanMob");
 
-      map.generateCell(players, cell, 1, 1);
+      boardManager.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("mob", player);
       expect(iconTemplates.getStarterHumanMob).toHaveBeenCalledWith(id, name);
       expect(players.human.units.mobs[0]).toEqual(resultObject);
@@ -180,7 +175,7 @@ describe("Map", () => {
 
       vi.spyOn(iconTemplates, "getStarterAIMob");
 
-      map.generateCell(players, cell, 1, 1);
+      boardManager.generateCell(players, cell, 1, 1);
       expect(iconTemplates.getStarterAIMob).toHaveBeenCalledWith(id, name);
       expect(players.ai.units.mobs[0]).toEqual(resultObject);
     });

@@ -1,12 +1,11 @@
 const STARTING_GOLD = 1;
 
-//TODO map as mapManager renamed here only to avoid crash with other var named map
-function Player(mapManager, mapPainter, browserUtils) {
+function Player(boardManager, boardPainter, browserUtils) {
   Faction.call(this);
 
   this.gold = STARTING_GOLD;
-  this.mapManager = mapManager;
-  this.mapPainter = mapPainter;
+  this.boardManager = boardManager;
+  this.boardPainter = boardPainter;
   this.browserUtils = browserUtils;
 }
 
@@ -31,7 +30,7 @@ Player.prototype.moveSoldier = function (unit, target) {
   const initialCell = unit.cell.replace("icon", "").split("");
   const finalCell = target.replace("cell", "").replace("#", "").split("");
 
-  let icon = this.mapManager.getIcon(target);
+  let icon = this.boardManager.getIcon(target);
   let movement;
   let result;
 
@@ -47,7 +46,7 @@ Player.prototype.moveSoldier = function (unit, target) {
 
     result = unit;
 
-    this.mapPainter.clearCell(initialCell[0], initialCell[1]);
+    this.boardPainter.clearCell(initialCell[0], initialCell[1]);
   } else {
     if (unit.player === "human") {
       this.browserUtils.showMessage("Invalid movement");
@@ -76,7 +75,7 @@ Player.prototype.upgradeMode = function (unit, upgrade) {
         ` 👥 Quantity: [${unit.stats.quantity}], 💪 Quality: [${unit.stats.quality}]`,
     };
 
-    this.mapPainter.repaintTown(
+    this.boardPainter.repaintTown(
       cell,
       unit,
       (factionTitleMap[unit.factionTag.toLowerCase()] || (() => ""))()
@@ -123,7 +122,7 @@ Player.prototype.upgradeMode = function (unit, upgrade) {
 
       cell = unit.cell.replace("icon", "#cell");
       cell = cell.substring(0, cell.length - 1);
-      this.mapPainter.repaintMob(
+      this.boardPainter.repaintMob(
         cell,
         unit,
         ` | 🦶 Moves: [${unit.movements}] | 💪 Strength: [${unit.strength}]`

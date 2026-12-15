@@ -3,16 +3,16 @@ function TurnManager(
   levelManager,
   namesManager,
   iconTemplates,
-  map,
-  mapPainter,
+  boardManager,
+  boardPainter,
   animationManager
 ) {
   this.encounter = encounter;
   this.levelManager = levelManager;
   this.namesManager = namesManager;
   this.iconTemplates = iconTemplates;
-  this.map = map;
-  this.mapPainter = mapPainter;
+  this.boardManager = boardManager;
+  this.boardPainter = boardPainter;
   this.animationManager = animationManager;
 }
 
@@ -72,7 +72,7 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
     }
 
     iterations.some((iteration, iterationsIndex) => {
-      if (this.map.getCellId(iteration) === undefined) {
+      if (this.boardManager.getCellId(iteration) === undefined) {
         emptyCell = iteration.replace("#cell", "").split("");
 
         if (player.name === "human") {
@@ -93,7 +93,7 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
 
         id = "icon" + emptyCell[0] + emptyCell[1] + annotation;
 
-        this.mapPainter.paint(
+        this.boardPainter.paint(
           iteration,
           mobTemplate.apply(this.iconTemplates, [
             id,
@@ -127,12 +127,12 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
     if (index < towns.length) {
       const town = towns[index];
       this.animationManager.enableAnimations &&
-        this.mapPainter.selectCell(town.cell, town.factionTag);
+        this.boardPainter.selectCell(town.cell, town.factionTag);
 
       this.animationManager.sleepHalfStep().then(() => {
         spawnMobsFromTown(town);
         this.animationManager.enableAnimations &&
-          this.mapPainter.unselectCell(town.cell);
+          this.boardPainter.unselectCell(town.cell);
       });
     } else {
       callback();
@@ -142,12 +142,12 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
   if (towns.length > 0) {
     const town = towns[index];
     this.animationManager.enableAnimations &&
-      this.mapPainter.selectCell(town.cell, town.factionTag);
+      this.boardPainter.selectCell(town.cell, town.factionTag);
 
     this.animationManager.sleepHalfStep().then(() => {
       spawnMobsFromTown(towns[index]);
       this.animationManager.enableAnimations &&
-        this.mapPainter.unselectCell(town.cell);
+        this.boardPainter.unselectCell(town.cell);
     });
   } else {
     callback();

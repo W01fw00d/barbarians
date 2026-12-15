@@ -95,7 +95,7 @@ context("Combat", () => {
 
     const isRomanTown = (cell) => {
       const minLength = 0;
-      cy.get("#map")
+      cy.get("#board")
         .find(`#icon${cell}A[src="./src/images/board/town/roman/2.png"]`)
         .should("have.length.at.least", minLength)
         .then(({ length }) => {

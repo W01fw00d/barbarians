@@ -1,12 +1,10 @@
 const scripts = [
   "src/scripts/browser/BrowserUtils.js",
-  "src/scripts/browser/MapPainter.js",
+  "src/scripts/browser/BoardPainter.js",
   "src/scripts/browser/DetailsPanelPainter.js",
-  "src/scripts/map/MapDesign.js",
-  "src/scripts/map/Map.js",
-  "src/scripts/map/LevelManager.js",
-  "src/scripts/map/randomMapGenerator.js",
-  "src/scripts/game/Game.js",
+  "src/scripts/board/MapDesign.js",
+  "src/scripts/board/LevelManager.js",
+  "src/scripts/board/randomMapGenerator.js",
   "src/scripts/game/InfoLayer.js",
   "src/scripts/game/Encounter.js",
   "src/scripts/game/TurnManager.js",
@@ -21,7 +19,6 @@ const scripts = [
   "src/scripts/units/UnitNames.js",
   "src/scripts/units/NamesManager.js",
   "src/scripts/units/IconTemplates.js",
-  "src/scripts/main.js",
 ];
 
 document.write(

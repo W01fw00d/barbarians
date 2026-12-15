@@ -1,3 +1,5 @@
+import Game from "./game/Game.js";
+
 function init() {
   const urlParams = new URLSearchParams(window.location.search);
 

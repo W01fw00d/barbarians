@@ -1,16 +1,23 @@
+import BoardManager from "../board/BoardManager.js";
+
 // TODO: this file does too many things, extract sub-modules
-function Game(startingMapLevel, muteNarration, enableAnimations, enableModals) {
+export default function Game(
+  startingMapLevel,
+  muteNarration,
+  enableAnimations,
+  enableModals
+) {
   //TODO why define vars on this?
   this.browserUtils = new BrowserUtils(enableModals);
   this.iconTemplates = new IconTemplates();
-  this.mapPainter = new MapPainter(this.iconTemplates);
+  this.boardPainter = new BoardPainter(this.iconTemplates);
   this.detailsPanelPainter = new DetailsPanelPainter();
   this.mapDesign = new MapDesign();
   this.namesManager = new NamesManager();
   this.soundManager = new SoundManager(muteNarration);
   this.animationManager = new AnimationManager(enableAnimations);
-  this.map = new Map(
-    this.mapPainter,
+  this.boardManager = new BoardManager(
+    this.boardPainter,
     this.detailsPanelPainter,
     this.mapDesign,
     this.namesManager,
@@ -21,8 +28,8 @@ function Game(startingMapLevel, muteNarration, enableAnimations, enableModals) {
     this.iconTemplates,
     this.namesManager,
     this.soundManager,
-    this.map,
-    this.mapPainter
+    this.boardManager,
+    this.boardPainter
   );
   this.levelManager = new LevelManager(
     this.browserUtils,
@@ -35,16 +42,16 @@ function Game(startingMapLevel, muteNarration, enableAnimations, enableModals) {
     this.levelManager,
     this.namesManager,
     this.iconTemplates,
-    this.map,
-    this.mapPainter,
+    this.boardManager,
+    this.boardPainter,
     this.animationManager
   );
 
   this.players = {
-    human: new Human(this.map, this.mapPainter, this.browserUtils),
+    human: new Human(this.boardManager, this.boardPainter, this.browserUtils),
     ai: new AI(
-      this.map,
-      this.mapPainter,
+      this.boardManager,
+      this.boardPainter,
       this.animationManager,
       this.browserUtils
     ),
@@ -53,7 +60,7 @@ function Game(startingMapLevel, muteNarration, enableAnimations, enableModals) {
 
   this.currentMapLevel = startingMapLevel;
 
-  this.map.generate(this.currentMapLevel, this.players);
+  this.boardManager.generate(this.currentMapLevel, this.players);
 
   this.bindIconClick();
   this.bindAll();
@@ -68,7 +75,7 @@ Game.prototype.currentMapLevel;
 // Classes
 Game.prototype.namesManager;
 Game.prototype.iconTemplates;
-Game.prototype.map;
+Game.prototype.boardManager;
 Game.prototype.levelManager;
 Game.prototype.infoLayer;
 Game.prototype.turnManager;
@@ -92,7 +99,7 @@ Game.prototype.getUnit = function (icon) {
     ];
   let unitsLength = units.length;
 
-  for (i = 0; i < unitsLength; i++) {
+  for (let i = 0; i < unitsLength; i++) {
     if (units[i].cell == icon) {
       return units[i];
     }
@@ -121,7 +128,7 @@ Game.prototype.onCellClick = function (event, unit) {
     unit.movements > 0 &&
     unit.cell.replace("icon", "").substring(0, 2) !== target.replace("cell", "")
   ) {
-    result = this.players.human.moveSoldier(unit, target);
+    const result = this.players.human.moveSoldier(unit, target);
 
     if (result) {
       this.encounter.check(unit, this.players);
@@ -132,7 +139,7 @@ Game.prototype.onCellClick = function (event, unit) {
         (newMapLevel) => {
           if (newMapLevel) {
             this.currentMapLevel = newMapLevel;
-            this.map.generate(this.currentMapLevel, this.players);
+            this.boardManager.generate(this.currentMapLevel, this.players);
             this.bindDrag();
           }
 
@@ -161,7 +168,7 @@ Game.prototype.moveMode = function (unit) {
         (newMapLevel) => {
           if (newMapLevel) {
             this.currentMapLevel = newMapLevel;
-            this.map.generate(this.currentMapLevel, this.players);
+            this.boardManager.generate(this.currentMapLevel, this.players);
             this.bindDrag();
           }
 
@@ -192,7 +199,7 @@ Game.prototype.bindDrag = function () {
             target.replace("cell", "")
         ) {
           const dataElement = document.getElementById(data);
-          result = this.players.human.moveSoldier(unit, target);
+          const result = this.players.human.moveSoldier(unit, target);
 
           if (result) {
             event.target.appendChild(dataElement);
@@ -205,7 +212,10 @@ Game.prototype.bindDrag = function () {
               (newMapLevel) => {
                 if (newMapLevel) {
                   this.currentMapLevel = newMapLevel;
-                  this.map.generate(this.currentMapLevel, this.players);
+                  this.boardManager.generate(
+                    this.currentMapLevel,
+                    this.players
+                  );
                   this.bindDrag();
                 }
 
@@ -305,7 +315,7 @@ Game.prototype.bindAll = function () {
 
   document.getElementById("reset_map").addEventListener("click", () => {
     if (confirm("⏮ Reset current map?")) {
-      this.map.generate(this.currentMapLevel, this.players);
+      this.boardManager.generate(this.currentMapLevel, this.players);
       this.bindIconClick();
       this.bindDrag();
     }
@@ -315,7 +325,7 @@ Game.prototype.bindAll = function () {
     const startHumanTurn = (newMapLevel) => {
       if (newMapLevel) {
         this.currentMapLevel = newMapLevel;
-        this.map.generate(this.currentMapLevel, this.players);
+        this.boardManager.generate(this.currentMapLevel, this.players);
         this.bindDrag();
       }
 
