@@ -4,6 +4,7 @@
   "description": "A little web-browser turn-based strategy game",
   "main": "index.html",
   "scripts": {
+    "test": "npm run vitest && npm run cytest",
     "vitest": "vitest run",
     "cytest": "cypress run --browser chrome",
     "cytest:ui": "cypress open --browser chrome",

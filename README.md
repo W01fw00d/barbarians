@@ -42,6 +42,12 @@ index.html?level=12&muteNarration&disableAnimations&disableModals
 
 # How to test
 
+Run all tests (Vitest first, then Cypress):
+
+```
+npm test
+```
+
 Run the unit tests with Vitest:
 
 ```
