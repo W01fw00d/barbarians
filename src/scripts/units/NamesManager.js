@@ -30,7 +30,6 @@ NamesManager.prototype.getRandomName = function (type, faction) {
   }
 
   randomNumber = Math.floor(Math.random() * names.length);
-  names.splice(randomNumber, 1);
 
-  return names[randomNumber];
+  return names.splice(randomNumber, 1)[0];
 };
