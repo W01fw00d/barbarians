@@ -1,5 +1,5 @@
 //TODO the functions inside this class need some refactoring work
-function DetailsPanelPainter() {
+export default function DetailsPanelPainter() {
   const getElement = (id) => document.getElementById(id);
   const showElement = (id) => getElement(id).classList.remove("hidden-div");
   const hideElement = (id) => getElement(id).classList.add("hidden-div");

@@ -1,5 +1,5 @@
 //TODO move this into literals/
-function UnitNames() {}
+export default function UnitNames() {}
 
 UnitNames.prototype.romanSoldierNames = [
   "Nerón",

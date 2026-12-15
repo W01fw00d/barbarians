@@ -1,5 +1,5 @@
 //TODO refactor, change its name or even remove this class, its merely a mapping between Units and their Painter
-function InfoLayer(painter) {
+export default function InfoLayer(painter) {
   // Shows data about the icon and, depending of the type of icon, allows to move it (soldier) or improve it (town)
   this.checkUnitInfo = function (event, players) {
     const icon = event.target.id,
@@ -79,7 +79,7 @@ function InfoLayer(painter) {
 
     let unit;
 
-    for (i = 0; i < unitsLength; i++) {
+    for (let i = 0; i < unitsLength; i++) {
       if (units[i].cell == icon) {
         unit = units[i];
 

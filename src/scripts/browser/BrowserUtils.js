@@ -1,4 +1,4 @@
-function BrowserUtils(showModals) {
+export default function BrowserUtils(showModals) {
   this.showModals = showModals;
 
   this.navigateToDefaultMap = () => {

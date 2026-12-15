@@ -1,4 +1,4 @@
-function AnimationManager(enableAnimations) {
+export default function AnimationManager(enableAnimations) {
   this.enableAnimations = enableAnimations;
 
   const sleep = (miliseconds) =>

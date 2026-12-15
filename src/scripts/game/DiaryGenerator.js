@@ -1,4 +1,4 @@
-function DiaryGenerator() {}
+export default function DiaryGenerator() {}
 
 DiaryGenerator.prototype.dead = function (killer, victim) {
   const getRandomInt = (min, max) =>

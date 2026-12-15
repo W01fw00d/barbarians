@@ -1,20 +1,13 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import TurnManager from "../TurnManager.js";
 
-const turnManagerSource = readFileSync(
-  new URL("../TurnManager.js", import.meta.url),
-  "utf8"
-);
 const turnManagerCells = new Map();
-const TurnManager = runInNewContext(`${turnManagerSource}\nTurnManager`, {
-  document: {
-    getElementById: (id) => {
-      if (!turnManagerCells.has(id)) {
-        turnManagerCells.set(id, { innerHTML: "" });
-      }
-      return turnManagerCells.get(id);
-    },
+vi.stubGlobal("document", {
+  getElementById: (id) => {
+    if (!turnManagerCells.has(id)) {
+      turnManagerCells.set(id, { innerHTML: "" });
+    }
+    return turnManagerCells.get(id);
   },
 });
 

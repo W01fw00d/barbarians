@@ -1,5 +1,7 @@
+import UnitNames from "./UnitNames.js";
+
 //TODO move this into literals/
-function NamesManager() {
+export default function NamesManager() {
   this.unitNames = new UnitNames();
 }
 

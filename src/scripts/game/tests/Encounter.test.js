@@ -1,32 +1,21 @@
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Encounter from "../Encounter.js";
 
-const encounterSource = readFileSync(
-  new URL("../Encounter.js", import.meta.url),
-  "utf8"
-);
 const encounterCells = new Map();
-const encounterContext = {
-  document: {
-    getElementById: (id) => {
-      if (!encounterCells.has(id)) {
-        encounterCells.set(id, { innerHTML: "" });
-      }
-      return encounterCells.get(id);
-    },
+vi.stubGlobal("document", {
+  getElementById: (id) => {
+    if (!encounterCells.has(id)) {
+      encounterCells.set(id, { innerHTML: "" });
+    }
+    return encounterCells.get(id);
   },
-  Math,
-};
+});
 // TODO: remove this when global replaceAt is refactored
-runInNewContext(
-  "String.prototype.replaceAt = function (index, character) { return this.substr(0, index) + character + this.substr(index + character.length); };",
-  encounterContext
-);
-const Encounter = runInNewContext(
-  `${encounterSource}\nEncounter`,
-  encounterContext
-);
+String.prototype.replaceAt = function (index, character) {
+  return (
+    this.substr(0, index) + character + this.substr(index + character.length)
+  );
+};
 
 const createPlayer = () => ({
   gold: 0,

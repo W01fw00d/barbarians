@@ -1,5 +1,5 @@
 //TODO EncounterManager
-function Encounter(
+export default function Encounter(
   iconTemplates,
   namesManager,
   soundManager,
@@ -22,7 +22,7 @@ function Encounter(
     const cellId = `cell${cellCoordinates}`;
     document.getElementById(cellId).innerHTML = "";
 
-    units = players[unit.player].units.mobs;
+    const units = players[unit.player].units.mobs;
     units.splice(units.indexOf(unit), 1);
   };
 
@@ -41,10 +41,10 @@ function Encounter(
       conqueredUnit,
       units,
       unitsLength,
-      combatResults = (results = {
+      combatResults = {
         winner: null,
         loser: null,
-      }),
+      },
       i = 0,
       j = 0,
       cellId,
