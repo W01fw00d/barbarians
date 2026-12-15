@@ -1,4 +1,9 @@
 import BoardManager from "../board/BoardManager.js";
+import LevelManager from "../board/LevelManager.js";
+import MapDesign from "../board/MapDesign.js";
+import AI from "../players/AI.js";
+import Human from "../players/Human.js";
+import Neutral from "../players/Neutral.js";
 
 // TODO: this file does too many things, extract sub-modules
 export default function Game(

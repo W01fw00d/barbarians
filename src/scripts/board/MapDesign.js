@@ -1,4 +1,4 @@
-function MapDesign() {}
+export default function MapDesign() {}
 
 /*
 MAP CREATOR ICON ANNOTATION

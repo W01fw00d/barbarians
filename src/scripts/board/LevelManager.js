@@ -1,4 +1,9 @@
-function LevelManager(browserUtils, mapDesign, soundManager, startingMapLevel) {
+export default function LevelManager(
+  browserUtils,
+  mapDesign,
+  soundManager,
+  startingMapLevel
+) {
   const maps_messages_eng = [
     "",
     "Welcome! You are a Roman General and you have been informed that some nasty Barbarians are assaulting little towns outside Rome. Use your soldiers to finish the enemy and recover control over those towns!",
