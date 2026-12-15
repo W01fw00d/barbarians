@@ -7,27 +7,27 @@ context("Towns upgrades and unit generation", () => {
   it("Player and enemy towns generate 1 unit when quantity is 1", () => {
     start(16);
 
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/roman/1.png"]')
       .should("have.length", 1);
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/barbarian/1.png"]')
       .should("have.length", 1);
 
     endTurn();
 
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/roman/1.png"]')
       .should("have.length", 2);
 
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/barbarian/1.png"]')
       .then(({ length }) => {
         // AI randonmly chooses between improving quantity or quality, so 1 - 2 units can spawn in first turn.
         // Also, strength can be improved
         // We limited available space in this map to 1 to avoid this randomness.
         if (length === 1) {
-          cy.get("#map")
+          cy.get("#board")
             .find('img[src="./src/images/board/mob/barbarian/2.png"]')
             .should("have.length", length);
         } else {
@@ -39,7 +39,7 @@ context("Towns upgrades and unit generation", () => {
   it("Player town generates 2 units when quantity is 2", () => {
     start(16);
 
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/roman/1.png"]')
       .should("have.length", 1);
 
@@ -56,7 +56,7 @@ context("Towns upgrades and unit generation", () => {
 
     endTurn();
 
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/roman/1.png"]')
       .should("have.length", 3);
   });
@@ -67,7 +67,7 @@ context("Towns upgrades and unit generation", () => {
     () => {
       start(17);
 
-      cy.get("#map")
+      cy.get("#board")
         .find('img[src="./src/images/board/mob/roman/1.png"]')
         .should("have.length", 1);
 

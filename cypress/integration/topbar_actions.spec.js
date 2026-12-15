@@ -38,17 +38,17 @@ context("Topbar actions", () => {
   it("When user clicks next turn, a new player and AI unit should spawn and player gains 3 gold", () => {
     start();
     cy.get("#gold").should("have.value", 1);
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/roman/1.png"]')
       .should("have.length", 1);
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/barbarian/1.png"]')
       .should("have.length", 1);
 
     endTurn();
 
     cy.get("#gold").should("have.value", 4);
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/roman/1.png"]')
       .should("have.length", 2);
 

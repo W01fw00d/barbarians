@@ -1,4 +1,4 @@
-import Map from "../map/Map.js";
+import BoardManager from "../board/BoardManager.js";
 
 // TODO: this file does too many things, extract sub-modules
 export default function Game(
@@ -10,14 +10,14 @@ export default function Game(
   //TODO why define vars on this?
   this.browserUtils = new BrowserUtils(enableModals);
   this.iconTemplates = new IconTemplates();
-  this.mapPainter = new MapPainter(this.iconTemplates);
+  this.boardPainter = new BoardPainter(this.iconTemplates);
   this.detailsPanelPainter = new DetailsPanelPainter();
   this.mapDesign = new MapDesign();
   this.namesManager = new NamesManager();
   this.soundManager = new SoundManager(muteNarration);
   this.animationManager = new AnimationManager(enableAnimations);
-  this.map = new Map(
-    this.mapPainter,
+  this.boardManager = new BoardManager(
+    this.boardPainter,
     this.detailsPanelPainter,
     this.mapDesign,
     this.namesManager,
@@ -28,8 +28,8 @@ export default function Game(
     this.iconTemplates,
     this.namesManager,
     this.soundManager,
-    this.map,
-    this.mapPainter
+    this.boardManager,
+    this.boardPainter
   );
   this.levelManager = new LevelManager(
     this.browserUtils,
@@ -42,16 +42,16 @@ export default function Game(
     this.levelManager,
     this.namesManager,
     this.iconTemplates,
-    this.map,
-    this.mapPainter,
+    this.boardManager,
+    this.boardPainter,
     this.animationManager
   );
 
   this.players = {
-    human: new Human(this.map, this.mapPainter, this.browserUtils),
+    human: new Human(this.boardManager, this.boardPainter, this.browserUtils),
     ai: new AI(
-      this.map,
-      this.mapPainter,
+      this.boardManager,
+      this.boardPainter,
       this.animationManager,
       this.browserUtils
     ),
@@ -60,7 +60,7 @@ export default function Game(
 
   this.currentMapLevel = startingMapLevel;
 
-  this.map.generate(this.currentMapLevel, this.players);
+  this.boardManager.generate(this.currentMapLevel, this.players);
 
   this.bindIconClick();
   this.bindAll();
@@ -75,7 +75,7 @@ Game.prototype.currentMapLevel;
 // Classes
 Game.prototype.namesManager;
 Game.prototype.iconTemplates;
-Game.prototype.map;
+Game.prototype.boardManager;
 Game.prototype.levelManager;
 Game.prototype.infoLayer;
 Game.prototype.turnManager;
@@ -139,7 +139,7 @@ Game.prototype.onCellClick = function (event, unit) {
         (newMapLevel) => {
           if (newMapLevel) {
             this.currentMapLevel = newMapLevel;
-            this.map.generate(this.currentMapLevel, this.players);
+            this.boardManager.generate(this.currentMapLevel, this.players);
             this.bindDrag();
           }
 
@@ -168,7 +168,7 @@ Game.prototype.moveMode = function (unit) {
         (newMapLevel) => {
           if (newMapLevel) {
             this.currentMapLevel = newMapLevel;
-            this.map.generate(this.currentMapLevel, this.players);
+            this.boardManager.generate(this.currentMapLevel, this.players);
             this.bindDrag();
           }
 
@@ -212,7 +212,10 @@ Game.prototype.bindDrag = function () {
               (newMapLevel) => {
                 if (newMapLevel) {
                   this.currentMapLevel = newMapLevel;
-                  this.map.generate(this.currentMapLevel, this.players);
+                  this.boardManager.generate(
+                    this.currentMapLevel,
+                    this.players
+                  );
                   this.bindDrag();
                 }
 
@@ -312,7 +315,7 @@ Game.prototype.bindAll = function () {
 
   document.getElementById("reset_map").addEventListener("click", () => {
     if (confirm("⏮ Reset current map?")) {
-      this.map.generate(this.currentMapLevel, this.players);
+      this.boardManager.generate(this.currentMapLevel, this.players);
       this.bindIconClick();
       this.bindDrag();
     }
@@ -322,7 +325,7 @@ Game.prototype.bindAll = function () {
     const startHumanTurn = (newMapLevel) => {
       if (newMapLevel) {
         this.currentMapLevel = newMapLevel;
-        this.map.generate(this.currentMapLevel, this.players);
+        this.boardManager.generate(this.currentMapLevel, this.players);
         this.bindDrag();
       }
 

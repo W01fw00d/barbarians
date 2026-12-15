@@ -1,5 +1,4 @@
-//TODO Name it BoardPainter
-function MapPainter(iconTemplates) {
+function BoardPainter(iconTemplates) {
   this.iconTemplates = iconTemplates;
 
   this.paint = function (selector, content) {
@@ -14,14 +13,14 @@ function MapPainter(iconTemplates) {
   };
 
   this.eraseMap = function () {
-    document.getElementById("map").innerHTML = "";
+    document.getElementById("board").innerHTML = "";
   };
 
   this.paintRow = function (rowIndex) {
     const row = document.createElement("tr");
     row.id = `row${rowIndex}`;
 
-    const table = document.getElementById("map");
+    const table = document.getElementById("board");
     let tableBody = table.tBodies[0];
     if (!tableBody) {
       tableBody = document.createElement("tbody");

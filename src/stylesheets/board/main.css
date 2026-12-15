@@ -23,7 +23,7 @@ img {
   color: var(--white);
 }
 
-#map {
+#board {
   position: absolute;
   width: 425px;
 }

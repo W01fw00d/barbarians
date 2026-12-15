@@ -36,14 +36,19 @@ const createPlayer = () => ({
   },
 });
 
-const setAdjacentCell = (map, cellId) => {
-  map.getCellId.mockImplementation((cell) =>
+const setAdjacentCell = (boardManager, cellId) => {
+  boardManager.getCellId.mockImplementation((cell) =>
     cell === "#cell10" ? cellId : undefined
   );
 };
 
 describe("Encounter", () => {
-  let iconTemplates, namesManager, soundManager, encounter, map, mapPainter;
+  let iconTemplates,
+    namesManager,
+    soundManager,
+    encounter,
+    boardManager,
+    boardPainter;
   let players, enemyCell;
 
   beforeEach(() => {
@@ -57,15 +62,15 @@ describe("Encounter", () => {
     soundManager = {
       narrate: vi.fn(() => ({ dead: vi.fn(), conquered: vi.fn() })),
     };
-    map = { getCellId: vi.fn() };
-    mapPainter = { repaintTown: vi.fn() };
+    boardManager = { getCellId: vi.fn() };
+    boardPainter = { repaintTown: vi.fn() };
 
     encounter = new Encounter(
       iconTemplates,
       namesManager,
       soundManager,
-      map,
-      mapPainter
+      boardManager,
+      boardPainter
     );
 
     players = {
@@ -87,7 +92,7 @@ describe("Encounter", () => {
 
       enemyCell = "icon10e";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -126,7 +131,7 @@ describe("Encounter", () => {
 
       enemyCell = "icon10n";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -161,7 +166,7 @@ describe("Encounter", () => {
 
       enemyCell = "icon10a";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: enemyCell,
@@ -198,7 +203,7 @@ describe("Encounter", () => {
 
       enemyCell = "icon10e";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -230,7 +235,7 @@ describe("Encounter", () => {
 
       enemyCell = "icon10e";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -262,7 +267,7 @@ describe("Encounter", () => {
 
       enemyCell = "icon10e";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -332,12 +337,12 @@ describe("Encounter", () => {
   describe("When human unit is nearby AI town", () => {
     it("AI Town will become human town", () => {
       vi.spyOn(iconTemplates, "getUsedHumanMob");
-      vi.spyOn(mapPainter, "repaintTown");
+      vi.spyOn(boardPainter, "repaintTown");
       vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10E";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -366,7 +371,7 @@ describe("Encounter", () => {
       expect(players.ai.units.towns.length).toBe(0);
       expect(players.human.units.towns.length).toBe(1);
 
-      expect(mapPainter.repaintTown).toHaveBeenCalled();
+      expect(boardPainter.repaintTown).toHaveBeenCalled();
 
       // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
@@ -375,12 +380,12 @@ describe("Encounter", () => {
   describe("When human unit is nearby a Neutral town", () => {
     it("Neutral Town will become human town", () => {
       vi.spyOn(iconTemplates, "getUsedHumanMob");
-      vi.spyOn(mapPainter, "repaintTown");
+      vi.spyOn(boardPainter, "repaintTown");
       vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10N";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -409,19 +414,19 @@ describe("Encounter", () => {
       expect(players.neutral.units.towns.length).toBe(0);
       expect(players.human.units.towns.length).toBe(1);
 
-      expect(mapPainter.repaintTown).toHaveBeenCalled();
+      expect(boardPainter.repaintTown).toHaveBeenCalled();
       // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
   });
 
   describe("When AI unit is nearby Human town", () => {
     it("Human Town will become AI town", () => {
-      vi.spyOn(mapPainter, "repaintTown");
+      vi.spyOn(boardPainter, "repaintTown");
       vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10A";
 
-      setAdjacentCell(map, enemyCell);
+      setAdjacentCell(boardManager, enemyCell);
 
       players.ai.units.mobs.push({
         cell: "icon00e",
@@ -450,7 +455,7 @@ describe("Encounter", () => {
       expect(players.ai.units.towns.length).toBe(1);
       expect(players.human.units.towns.length).toBe(0);
 
-      expect(mapPainter.repaintTown).toHaveBeenCalled();
+      expect(boardPainter.repaintTown).toHaveBeenCalled();
       // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
     });
   });

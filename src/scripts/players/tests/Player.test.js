@@ -14,25 +14,25 @@ const { Player } = runInNewContext(
   `${factionSource}\n${playerSource}\n({ Player })`
 );
 const mapDesignSource = readFileSync(
-  new URL("../../map/MapDesign.js", import.meta.url),
+  new URL("../../board/MapDesign.js", import.meta.url),
   "utf8"
 );
 const MapDesign = runInNewContext(`${mapDesignSource}\nMapDesign`);
 const levelManagerSource = readFileSync(
-  new URL("../../map/LevelManager.js", import.meta.url),
+  new URL("../../board/LevelManager.js", import.meta.url),
   "utf8"
 );
 const LevelManager = runInNewContext(`${levelManagerSource}\nLevelManager`);
 
 describe("Player", () => {
   let currentMapLevel, browserUtils, levelManager, mapDesign, players;
-  let map, mapPainter, player;
+  let boardManager, boardPainter, player;
 
   beforeEach(() => {
     currentMapLevel = 1;
-    map = { getIcon: vi.fn(() => null) };
-    mapPainter = { clearCell: vi.fn() };
-    player = new Player(map, mapPainter);
+    boardManager = { getIcon: vi.fn(() => null) };
+    boardPainter = { clearCell: vi.fn() };
+    player = new Player(boardManager, boardPainter);
     browserUtils = {
       navigateToDefaultMap: vi.fn(),
       showMessage: vi.fn(),
@@ -61,7 +61,7 @@ describe("Player", () => {
 
       const result = player.moveSoldier(unit, target);
 
-      expect(mapPainter.clearCell).toHaveBeenCalledWith("0", "0");
+      expect(boardPainter.clearCell).toHaveBeenCalledWith("0", "0");
       expect(result).toBe(unit);
       expect(unit.movements).toBe(0);
     });

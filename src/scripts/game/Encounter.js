@@ -1,5 +1,11 @@
 //TODO EncounterManager
-function Encounter(iconTemplates, namesManager, soundManager, map, mapPainter) {
+function Encounter(
+  iconTemplates,
+  namesManager,
+  soundManager,
+  boardManager,
+  boardPainter
+) {
   //TODO this class doesnt seem to be the correct place for this functionality
   //TODO improving the strenght of a unit should remove its left movements
   this.improveUnitStrength = function (unit, players) {
@@ -56,7 +62,7 @@ function Encounter(iconTemplates, namesManager, soundManager, map, mapPainter) {
 
     // Look for fights with other soldiers next to itself
     for (i = 0; i < iterationLength; i++) {
-      cellId = map.getCellId(iteration[i]);
+      cellId = boardManager.getCellId(iteration[i]);
 
       if (cellId !== undefined) {
         typeOfCollindantUnit = cellId.replace("icon", "").charAt(2);
@@ -114,7 +120,7 @@ function Encounter(iconTemplates, namesManager, soundManager, map, mapPainter) {
     if (combatResults.loser !== unit) {
       // A soldier conquest all nearby towns
       for (i = 0; i < iterationLength; i++) {
-        cellId = map.getCellId(iteration[i]);
+        cellId = boardManager.getCellId(iteration[i]);
 
         if (cellId !== undefined) {
           typeOfCollindantUnit = cellId.replace("icon", "").charAt(2);
@@ -131,7 +137,7 @@ function Encounter(iconTemplates, namesManager, soundManager, map, mapPainter) {
 
             // Find target unit in array
             for (j = 0; j < unitsLength; j++) {
-              if (units[j].cell === map.getCellId(iteration[i])) {
+              if (units[j].cell === boardManager.getCellId(iteration[i])) {
                 conquered = j;
                 combatResults.winner = unit;
                 break;
@@ -232,7 +238,7 @@ function Encounter(iconTemplates, namesManager, soundManager, map, mapPainter) {
     annotation,
     extraTitle
   ) {
-    mapPainter.repaintTown(iteration, conqueredUnit, extraTitle);
+    boardPainter.repaintTown(iteration, conqueredUnit, extraTitle);
 
     conqueredUnit.cell = conqueredUnit.cell.replaceAt(
       conqueredUnit.cell.length - 1,

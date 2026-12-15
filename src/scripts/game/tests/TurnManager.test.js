@@ -23,7 +23,12 @@ const flushAsyncCallbacks = () =>
 
 describe("TurnManager", () => {
   let currentMapLevel, encounter, levelManager, namesManager;
-  let iconTemplates, map, mapPainter, animationManager, turnManager, players;
+  let iconTemplates,
+    boardManager,
+    boardPainter,
+    animationManager,
+    turnManager,
+    players;
 
   beforeEach(() => {
     turnManagerCells.clear();
@@ -35,8 +40,8 @@ describe("TurnManager", () => {
       getHumanMob: vi.fn(() => "Human Mob"),
       getAIMob: vi.fn(() => "AI Mob"),
     };
-    map = { getCellId: vi.fn() };
-    mapPainter = { paint: vi.fn() };
+    boardManager = { getCellId: vi.fn() };
+    boardPainter = { paint: vi.fn() };
     animationManager = {
       enableAnimations: false,
       sleepHalfStep: vi.fn(() => Promise.resolve()),
@@ -47,8 +52,8 @@ describe("TurnManager", () => {
       levelManager,
       namesManager,
       iconTemplates,
-      map,
-      mapPainter,
+      boardManager,
+      boardPainter,
       animationManager
     );
 
@@ -87,7 +92,7 @@ describe("TurnManager", () => {
       await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).toHaveBeenCalled();
-      expect(mapPainter.paint).toHaveBeenCalledWith("#cell20", "Human Mob");
+      expect(boardPainter.paint).toHaveBeenCalledWith("#cell20", "Human Mob");
       expect(encounter.check).toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(1);
     });
@@ -98,7 +103,7 @@ describe("TurnManager", () => {
       const unitCell = "icon73A";
       const occupied = "icon00N";
 
-      map.getCellId.mockImplementation((cell) => {
+      boardManager.getCellId.mockImplementation((cell) => {
         if (["#cell63", "#cell72", "#cell74"].includes(cell)) {
           return occupied;
         }
@@ -125,7 +130,7 @@ describe("TurnManager", () => {
       const unitCell = "icon03A";
       const occupied = "icon00N";
 
-      map.getCellId.mockImplementation((cell) => {
+      boardManager.getCellId.mockImplementation((cell) => {
         if (["#cell13", "#cell02", "#cell04"].includes(cell)) {
           return occupied;
         }
@@ -152,7 +157,7 @@ describe("TurnManager", () => {
       const unitCell = "icon37A";
       const occupied = "icon00N";
 
-      map.getCellId.mockImplementation((cell) => {
+      boardManager.getCellId.mockImplementation((cell) => {
         if (["#cell36", "#cell27", "#cell47"].includes(cell)) {
           return occupied;
         }
@@ -179,7 +184,7 @@ describe("TurnManager", () => {
       const unitCell = "icon30A";
       const occupied = "icon00N";
 
-      map.getCellId.mockImplementation((cell) => {
+      boardManager.getCellId.mockImplementation((cell) => {
         if (["#cell31", "#cell20", "#cell40"].includes(cell)) {
           return occupied;
         }

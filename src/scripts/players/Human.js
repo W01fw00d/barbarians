@@ -1,5 +1,5 @@
-function Human(map, mapPainter, browserUtils) {
-  Player.call(this, map, mapPainter, browserUtils);
+function Human(boardManager, boardPainter, browserUtils) {
+  Player.call(this, boardManager, boardPainter, browserUtils);
   this.name = "human";
 }
 

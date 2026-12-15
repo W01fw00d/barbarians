@@ -1,5 +1,5 @@
-function AI(map, mapPainter, animationManager, browserUtils) {
-  Player.call(this, map, mapPainter, browserUtils);
+function AI(boardManager, boardPainter, animationManager, browserUtils) {
+  Player.call(this, boardManager, boardPainter, browserUtils);
   this.animationManager = animationManager;
 
   this.name = "ai";
@@ -64,7 +64,7 @@ AI.prototype.performTurn = function (endAITurn, checkEncounter) {
         const currentCell = currentSoldier.cell;
         const currentFaction = currentSoldier.factionTag;
         this.animationManager.enableAnimations &&
-          this.mapPainter.selectCell(currentCell, currentFaction);
+          this.boardPainter.selectCell(currentCell, currentFaction);
 
         this.animationManager.sleepHalfStep().then(() => {
           this.moveSoldierRandom(currentSoldier);

@@ -83,7 +83,7 @@ context("Units movements", () => {
 
     endTurn();
 
-    cy.get("#map")
+    cy.get("#board")
       .find('img[src="./src/images/board/mob/barbarian/8.png"]')
       .should("have.length.at.least", 7); // AI randomly upgrades quantity, resulting in +2 barbarians instead of +1
   });

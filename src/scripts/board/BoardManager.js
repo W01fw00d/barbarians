@@ -1,7 +1,6 @@
 // TODO disengage all functionality related to html tags, wrap it so browser characteristics are hidden
-//TODO Named it MapManager, as Map is the logic information about the Browser/Board
-export default function Map(
-  mapPainter,
+export default function BoardManager(
+  boardPainter,
   detailsPanelPainter,
   mapDesign,
   namesManager,
@@ -20,11 +19,11 @@ export default function Map(
 
     resetMapState();
     detailsPanelPainter.hide();
-    mapPainter.eraseMap();
+    boardPainter.eraseMap();
 
     const designArray = mapDesign.blueprints[level];
     designArray.forEach((row, rowIndex) => {
-      mapPainter.paintRow(rowIndex);
+      boardPainter.paintRow(rowIndex);
 
       row.split("").forEach((cell, columnIndex) => {
         this.generateCell(players, cell, rowIndex, columnIndex);
@@ -118,7 +117,7 @@ export default function Map(
         break;
     }
 
-    mapPainter.paintCell(
+    boardPainter.paintCell(
       id,
       rowIndex,
       columnIndex,
