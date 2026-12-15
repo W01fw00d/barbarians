@@ -1,15 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Board from "../../board/Board.js";
 import Encounter from "../Encounter.js";
 
-const encounterCells = new Map();
-vi.stubGlobal("document", {
-  getElementById: (id) => {
-    if (!encounterCells.has(id)) {
-      encounterCells.set(id, { innerHTML: "" });
-    }
-    return encounterCells.get(id);
-  },
-});
 // TODO: remove this when global replaceAt is refactored
 String.prototype.replaceAt = function (index, character) {
   return (
@@ -25,23 +17,19 @@ const createPlayer = () => ({
   },
 });
 
-const setAdjacentCell = (boardManager, cellId) => {
-  boardManager.getCellId.mockImplementation((cell) =>
-    cell === "#cell10" ? cellId : undefined
-  );
-};
-
 describe("Encounter", () => {
-  let iconTemplates,
-    namesManager,
-    soundManager,
-    encounter,
-    boardManager,
-    boardPainter;
+  let iconTemplates, namesManager, soundManager, encounter, board, boardPainter;
   let players, enemyCell;
 
+  // Places all the units on the board, and checks the encounters of the given one
+  const checkEncounters = (unit) => {
+    Object.values(players).forEach(({ units }) =>
+      [...units.mobs, ...units.towns].forEach((unit) => board.addUnit(unit))
+    );
+    encounter.check(unit, players);
+  };
+
   beforeEach(() => {
-    encounterCells.clear();
     iconTemplates = {
       getAIMob: vi.fn(),
       getHumanMob: vi.fn(),
@@ -51,14 +39,18 @@ describe("Encounter", () => {
     soundManager = {
       narrate: vi.fn(() => ({ dead: vi.fn(), conquered: vi.fn() })),
     };
-    boardManager = { getCellId: vi.fn() };
-    boardPainter = { repaintTown: vi.fn() };
+    board = new Board();
+    boardPainter = {
+      clearCell: vi.fn(),
+      paint: vi.fn(),
+      repaintTown: vi.fn(),
+    };
 
     encounter = new Encounter(
       iconTemplates,
       namesManager,
       soundManager,
-      boardManager,
+      board,
       boardPainter
     );
 
@@ -81,8 +73,6 @@ describe("Encounter", () => {
 
       enemyCell = "icon10e";
 
-      setAdjacentCell(boardManager, enemyCell);
-
       players.human.units.mobs.push({
         cell: "icon00a",
         player: "human",
@@ -102,14 +92,18 @@ describe("Encounter", () => {
         strength: 1,
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(players.human.units.mobs.length).toBe(1);
       expect(players.ai.units.mobs.length).toBe(0);
 
       expect(iconTemplates.getUsedHumanMob).toHaveBeenCalled();
-      expect(encounterCells.get("cell00").innerHTML).toBe("Active Human Mob");
-      expect(encounterCells.get("cell10").innerHTML).toBe("");
+      expect(boardPainter.paint).toHaveBeenCalledWith(
+        "#cell00",
+        "Active Human Mob"
+      );
+      expect(boardPainter.clearCell).toHaveBeenCalledWith(1, 0);
+      expect(board.isEmpty({ row: 1, column: 0 })).toBe(true);
 
       expect(players.ai.gold).toBe(0);
       expect(players.human.gold).toBe(1);
@@ -119,8 +113,6 @@ describe("Encounter", () => {
       vi.spyOn(iconTemplates, "getUsedHumanMob");
 
       enemyCell = "icon10n";
-
-      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -140,7 +132,7 @@ describe("Encounter", () => {
         strength: 1,
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(players.human.units.mobs.length).toBe(1);
       expect(players.neutral.units.mobs.length).toBe(0);
@@ -154,8 +146,6 @@ describe("Encounter", () => {
       vi.spyOn(iconTemplates, "getAIMob");
 
       enemyCell = "icon10a";
-
-      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: enemyCell,
@@ -175,11 +165,12 @@ describe("Encounter", () => {
         strength: 3,
       });
 
-      encounter.check(players.ai.units.mobs[0], players);
+      checkEncounters(players.ai.units.mobs[0]);
       expect(players.human.units.mobs.length).toBe(0);
       expect(players.ai.units.mobs.length).toBe(1);
 
       expect(iconTemplates.getAIMob).toHaveBeenCalled();
+      expect(board.isEmpty({ row: 1, column: 0 })).toBe(true);
 
       expect(players.ai.gold).toBe(1);
       expect(players.human.gold).toBe(0);
@@ -192,8 +183,6 @@ describe("Encounter", () => {
 
       enemyCell = "icon10e";
 
-      setAdjacentCell(boardManager, enemyCell);
-
       players.human.units.mobs.push({
         cell: "icon00a",
         player: "human",
@@ -212,7 +201,7 @@ describe("Encounter", () => {
         strength: 1,
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(Math.random).toHaveBeenCalled();
     });
@@ -224,8 +213,6 @@ describe("Encounter", () => {
 
       enemyCell = "icon10e";
 
-      setAdjacentCell(boardManager, enemyCell);
-
       players.human.units.mobs.push({
         cell: "icon00a",
         player: "human",
@@ -244,7 +231,7 @@ describe("Encounter", () => {
         strength: 1,
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(Math.random).toHaveBeenCalled();
     });
@@ -256,8 +243,6 @@ describe("Encounter", () => {
 
       enemyCell = "icon10e";
 
-      setAdjacentCell(boardManager, enemyCell);
-
       players.human.units.mobs.push({
         cell: "icon00a",
         player: "human",
@@ -276,7 +261,7 @@ describe("Encounter", () => {
         strength: 2,
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(Math.random).toHaveBeenCalled();
     });
@@ -297,7 +282,7 @@ describe("Encounter", () => {
         movements: 1,
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(iconTemplates.getHumanMob).toHaveBeenCalled();
     });
@@ -317,7 +302,7 @@ describe("Encounter", () => {
         movements: 0,
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(iconTemplates.getUsedHumanMob).toHaveBeenCalled();
     });
@@ -330,8 +315,6 @@ describe("Encounter", () => {
       vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10E";
-
-      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -355,7 +338,7 @@ describe("Encounter", () => {
         },
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(players.ai.units.towns.length).toBe(0);
       expect(players.human.units.towns.length).toBe(1);
@@ -373,8 +356,6 @@ describe("Encounter", () => {
       vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10N";
-
-      setAdjacentCell(boardManager, enemyCell);
 
       players.human.units.mobs.push({
         cell: "icon00a",
@@ -398,7 +379,7 @@ describe("Encounter", () => {
         },
       });
 
-      encounter.check(players.human.units.mobs[0], players);
+      checkEncounters(players.human.units.mobs[0]);
 
       expect(players.neutral.units.towns.length).toBe(0);
       expect(players.human.units.towns.length).toBe(1);
@@ -414,8 +395,6 @@ describe("Encounter", () => {
       vi.spyOn(namesManager, "getRandomName");
 
       enemyCell = "icon10A";
-
-      setAdjacentCell(boardManager, enemyCell);
 
       players.ai.units.mobs.push({
         cell: "icon00e",
@@ -439,7 +418,7 @@ describe("Encounter", () => {
         },
       });
 
-      encounter.check(players.ai.units.mobs[0], players);
+      checkEncounters(players.ai.units.mobs[0]);
 
       expect(players.ai.units.towns.length).toBe(1);
       expect(players.human.units.towns.length).toBe(0);

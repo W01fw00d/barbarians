@@ -1,15 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import Board from "../../board/Board.js";
+import getCoordinates from "../../board/getCoordinates.js";
 import TurnManager from "../TurnManager.js";
-
-const turnManagerCells = new Map();
-vi.stubGlobal("document", {
-  getElementById: (id) => {
-    if (!turnManagerCells.has(id)) {
-      turnManagerCells.set(id, { innerHTML: "" });
-    }
-    return turnManagerCells.get(id);
-  },
-});
 
 const flushAsyncCallbacks = () =>
   new Promise((resolve) => setTimeout(resolve, 0));
@@ -17,14 +9,13 @@ const flushAsyncCallbacks = () =>
 describe("TurnManager", () => {
   let currentMapLevel, encounter, levelManager, namesManager;
   let iconTemplates,
-    boardManager,
+    board,
     boardPainter,
     animationManager,
     turnManager,
     players;
 
   beforeEach(() => {
-    turnManagerCells.clear();
     currentMapLevel = 1;
     encounter = { check: vi.fn() };
     levelManager = { checkEndOfLevelCondition: vi.fn() };
@@ -33,7 +24,7 @@ describe("TurnManager", () => {
       getHumanMob: vi.fn(() => "Human Mob"),
       getAIMob: vi.fn(() => "AI Mob"),
     };
-    boardManager = { getCellId: vi.fn() };
+    board = new Board();
     boardPainter = { paint: vi.fn() };
     animationManager = {
       enableAnimations: false,
@@ -45,7 +36,7 @@ describe("TurnManager", () => {
       levelManager,
       namesManager,
       iconTemplates,
-      boardManager,
+      board,
       boardPainter,
       animationManager
     );
@@ -94,14 +85,10 @@ describe("TurnManager", () => {
   describe("When turn is finished and a Town has no empty spaces", () => {
     it("A new Soldier will NOT be created on out-of-bottom-bounds", async () => {
       const unitCell = "icon73A";
-      const occupied = "icon00N";
 
-      boardManager.getCellId.mockImplementation((cell) => {
-        if (["#cell63", "#cell72", "#cell74"].includes(cell)) {
-          return occupied;
-        }
-        return undefined;
-      });
+      ["#cell63", "#cell72", "#cell74"].forEach((cell) =>
+        board.addObstacle(getCoordinates(cell))
+      );
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -121,14 +108,10 @@ describe("TurnManager", () => {
 
     it("A new Soldier will NOT be created on out-of-top-bounds", async () => {
       const unitCell = "icon03A";
-      const occupied = "icon00N";
 
-      boardManager.getCellId.mockImplementation((cell) => {
-        if (["#cell13", "#cell02", "#cell04"].includes(cell)) {
-          return occupied;
-        }
-        return undefined;
-      });
+      ["#cell13", "#cell02", "#cell04"].forEach((cell) =>
+        board.addObstacle(getCoordinates(cell))
+      );
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -148,14 +131,10 @@ describe("TurnManager", () => {
 
     it("A new Soldier will NOT be created on out-of-right-bounds", async () => {
       const unitCell = "icon37A";
-      const occupied = "icon00N";
 
-      boardManager.getCellId.mockImplementation((cell) => {
-        if (["#cell36", "#cell27", "#cell47"].includes(cell)) {
-          return occupied;
-        }
-        return undefined;
-      });
+      ["#cell36", "#cell27", "#cell47"].forEach((cell) =>
+        board.addObstacle(getCoordinates(cell))
+      );
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -175,14 +154,10 @@ describe("TurnManager", () => {
 
     it("A new Soldier will NOT be created on out-of-left-bounds", async () => {
       const unitCell = "icon30A";
-      const occupied = "icon00N";
 
-      boardManager.getCellId.mockImplementation((cell) => {
-        if (["#cell31", "#cell20", "#cell40"].includes(cell)) {
-          return occupied;
-        }
-        return undefined;
-      });
+      ["#cell31", "#cell20", "#cell40"].forEach((cell) =>
+        board.addObstacle(getCoordinates(cell))
+      );
 
       players.human.units.towns.push({
         cell: unitCell,
@@ -286,6 +261,7 @@ describe("TurnManager", () => {
         movements: movements,
         totalMovements: totalMovements,
       });
+      board.addUnit(players.human.units.mobs[0]);
 
       turnManager.endTurn(currentMapLevel, players);
 
@@ -296,7 +272,18 @@ describe("TurnManager", () => {
         totalMovements,
         strength
       );
-      expect(turnManagerCells.get("cell00").innerHTML).toBe("Human Mob");
+      expect(boardPainter.paint).toHaveBeenCalledWith("#cell00", "Human Mob");
+    });
+
+    it("They aren't painted if they are killed on their last encounter", () => {
+      const mob = { cell: "icon00a", movements: 1, totalMovements: 2 };
+      players.human.units.mobs.push(mob);
+      board.addUnit(mob);
+      encounter.check.mockImplementation(() => board.removeUnit(mob));
+
+      turnManager.endTurn(currentMapLevel, players);
+
+      expect(boardPainter.paint).not.toHaveBeenCalled();
     });
   });
 

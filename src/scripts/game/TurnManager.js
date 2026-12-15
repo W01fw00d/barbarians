@@ -1,3 +1,4 @@
+import getCoordinates from "../board/getCoordinates.js";
 import getNeighbours from "../board/getNeighbours.js";
 
 export default function TurnManager(
@@ -5,7 +6,7 @@ export default function TurnManager(
   levelManager,
   namesManager,
   iconTemplates,
-  boardManager,
+  board,
   boardPainter,
   animationManager
 ) {
@@ -13,7 +14,7 @@ export default function TurnManager(
   this.levelManager = levelManager;
   this.namesManager = namesManager;
   this.iconTemplates = iconTemplates;
-  this.boardManager = boardManager;
+  this.board = board;
   this.boardPainter = boardPainter;
   this.animationManager = animationManager;
 }
@@ -22,12 +23,9 @@ export default function TurnManager(
 TurnManager.prototype.generateSoldiers = function (player, players, callback) {
   let quantity,
     quality,
-    cell,
-    emptyCell,
     annotation,
     movements,
     image,
-    iterations,
     html,
     mobTemplate,
     typeTag,
@@ -42,15 +40,11 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
     quantity = town.stats.quantity;
     quality = town.stats.quality;
 
-    cell = town.cell.replace("icon", "").split("");
+    const { row: townRow, column: townColumn } = getCoordinates(town.cell);
 
-    iterations = getNeighbours(parseInt(cell[0]), parseInt(cell[1])).map(
-      ({ row, column }) => `#cell${row}${column}`
-    );
-
-    iterations.some((iteration, iterationsIndex) => {
-      if (this.boardManager.getCellId(iteration) === undefined) {
-        emptyCell = iteration.replace("#cell", "").split("");
+    getNeighbours(townRow, townColumn).some((cell) => {
+      if (this.board.isEmpty(cell)) {
+        const { row, column } = cell;
 
         if (player.name === "human") {
           annotation = "a";
@@ -68,10 +62,10 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
           mobTemplate = this.iconTemplates.getAIMob;
         }
 
-        const id = "icon" + emptyCell[0] + emptyCell[1] + annotation;
+        const id = `icon${row}${column}${annotation}`;
 
         this.boardPainter.paint(
-          iteration,
+          `#cell${row}${column}`,
           mobTemplate.apply(this.iconTemplates, [
             id,
             randomName,
@@ -80,7 +74,7 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
           ])
         );
 
-        mobs.push({
+        const mob = {
           cell: id,
           player: player.name,
           name: randomName,
@@ -89,10 +83,12 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
           strength: quality,
           typeTag: typeTag,
           factionTag: factionTag,
-        });
+        };
+        mobs.push(mob);
+        this.board.addUnit(mob);
 
         // Resolve possible encounters when this unit appears besides other enemy unit
-        this.encounter.check(mobs[mobs.length - 1], players);
+        this.encounter.check(mob, players);
 
         quantity--;
         // Stop when there's no more quantity
@@ -151,6 +147,11 @@ TurnManager.prototype.endTurn = function (
       players.human.units.mobs.forEach((mob) => {
         this.encounter.check(mob, players);
 
+        // It could have been killed on that encounter
+        if (!this.board.hasUnit(mob)) {
+          return;
+        }
+
         mob.movements = mob.totalMovements;
 
         id = mob.cell.replace("icon", "");
@@ -162,10 +163,7 @@ TurnManager.prototype.endTurn = function (
           mob.movements,
           mob.strength
         );
-        const cell = document.getElementById("cell" + id[0] + id[1]);
-        if (cell) {
-          cell.innerHTML = humanMob;
-        }
+        this.boardPainter.paint(`#cell${id[0]}${id[1]}`, humanMob);
       });
 
       this.levelManager.checkEndOfLevelCondition(

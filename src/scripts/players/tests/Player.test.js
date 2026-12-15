@@ -1,21 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import Board from "../../board/Board.js";
 import LevelManager from "../../board/LevelManager.js";
 import MapDesign from "../../board/MapDesign.js";
 import Player from "../Player.js";
 
 describe("Player", () => {
   let currentMapLevel, browserUtils, levelManager, mapDesign, players;
-  let boardManager, boardPainter, player;
+  let board, boardPainter, player;
 
   beforeEach(() => {
     currentMapLevel = 1;
-    boardManager = { getIcon: vi.fn(() => null) };
+    board = new Board();
     boardPainter = { clearCell: vi.fn() };
-    player = new Player(boardManager, boardPainter);
     browserUtils = {
       navigateToDefaultMap: vi.fn(),
       showMessage: vi.fn(),
     };
+    player = new Player(board, boardPainter, browserUtils);
     mapDesign = new MapDesign();
     const soundManager = {
       narrate: vi.fn(() => ({ read: vi.fn() })),
@@ -36,6 +37,7 @@ describe("Player", () => {
   describe("When player tries to move soldier to a nearby cell", () => {
     it("Soldier will be moved, and it will loose the used movements", () => {
       const unit = { cell: "icon00a", player: "human", movements: 2 };
+      board.addUnit(unit);
       const target = "cell02";
 
       const result = player.moveSoldier(unit, target);
@@ -43,6 +45,28 @@ describe("Player", () => {
       expect(boardPainter.clearCell).toHaveBeenCalledWith("0", "0");
       expect(result).toBe(unit);
       expect(unit.movements).toBe(0);
+      expect(board.isEmpty({ row: 0, column: 0 })).toBe(true);
+      expect(board.getUnit({ row: 0, column: 2 })).toBe(unit);
+    });
+  });
+
+  describe("When player tries to move soldier to an invalid target", () => {
+    it.each([
+      ["a cell with an obstacle", "cell01"],
+      ["a cell with other unit", "cell10"],
+      ["the image of an obstacle", "obstacle01x"],
+      ["a cell that is too far", "cell03"],
+    ])("Soldier won't be moved to %s", (_description, target) => {
+      const unit = { cell: "icon00a", player: "human", movements: 2 };
+      board.addUnit(unit);
+      board.addUnit({ cell: "icon10e", player: "ai" });
+      board.addObstacle({ row: 0, column: 1 });
+
+      expect(player.moveSoldier(unit, target)).toBe(null);
+
+      expect(browserUtils.showMessage).toHaveBeenCalledWith("Invalid movement");
+      expect(unit.movements).toBe(2);
+      expect(board.getUnit({ row: 0, column: 0 })).toBe(unit);
     });
   });
 

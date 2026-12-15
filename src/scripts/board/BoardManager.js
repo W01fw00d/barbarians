@@ -1,5 +1,6 @@
 // TODO disengage all functionality related to html tags, wrap it so browser characteristics are hidden
 export default function BoardManager(
+  board,
   boardPainter,
   detailsPanelPainter,
   mapDesign,
@@ -19,6 +20,7 @@ export default function BoardManager(
 
     resetMapState();
     detailsPanelPainter.hide();
+    board.reset();
     boardPainter.eraseMap();
 
     const designArray = mapDesign.blueprints[level];
@@ -41,8 +43,17 @@ export default function BoardManager(
 
     let display = "block",
       icon = '<img id="obstacle' + id + '" src="' + imageRoute,
-      randomName,
-      units;
+      randomName;
+
+    const addUnit = (units, unit) => {
+      units.push(unit);
+      board.addUnit(unit);
+    };
+
+    const isObstacle = ["x", "I", "X", "D", "V"].includes(cell);
+    if (isObstacle) {
+      board.addObstacle({ row: rowIndex, column: columnIndex });
+    }
 
     //TODO use a map structure or similar to map character to function
     switch (cell) {
@@ -68,28 +79,34 @@ export default function BoardManager(
 
       case "N":
         //TODO disengage units list management from icon choosing for cell painting
-        units = players.neutral.units.towns;
-        units.push(getTownObject(id, "neutral", "Free Town", "Town", "Nature"));
+        addUnit(
+          players.neutral.units.towns,
+          getTownObject(id, "neutral", "Free Town", "Town", "Nature")
+        );
         icon = iconTemplates.getNeutralTown(id);
         break;
 
       case "A":
         randomName = namesManager.getRandomName("town", "human");
-        units = players.human.units.towns;
-        units.push(getTownObject(id, "human", randomName, "Town", "Roman"));
+        addUnit(
+          players.human.units.towns,
+          getTownObject(id, "human", randomName, "Town", "Roman")
+        );
         icon = iconTemplates.getHumanTown(id, randomName);
         break;
 
       case "E":
         randomName = namesManager.getRandomName("town", "ai");
-        units = players.ai.units.towns;
-        units.push(getTownObject(id, "ai", randomName, "Town", "Barbarian"));
+        addUnit(
+          players.ai.units.towns,
+          getTownObject(id, "ai", randomName, "Town", "Barbarian")
+        );
         icon = iconTemplates.getAITown(id, randomName);
         break;
 
       case "n":
-        units = players.neutral.units.mobs;
-        units.push(
+        addUnit(
+          players.neutral.units.mobs,
           getMobObject(id, "neutral", "Wolf", 0, 1, "Beast", "Nature")
         );
         icon = iconTemplates.getNeutralMob(id);
@@ -97,16 +114,18 @@ export default function BoardManager(
 
       case "a":
         randomName = namesManager.getRandomName("mob", "human");
-        units = players.human.units.mobs;
-        units.push(
+        addUnit(
+          players.human.units.mobs,
           getMobObject(id, "human", randomName, 2, 1, "Soldier", "Roman")
         );
         icon = iconTemplates.getStarterHumanMob(id, randomName);
         break;
 
       case "e":
-        units = players.ai.units.mobs;
-        units.push(getMobObject(id, "ai", null, 1, 1, "Soldier", "Barbarian"));
+        addUnit(
+          players.ai.units.mobs,
+          getMobObject(id, "ai", null, 1, 1, "Soldier", "Barbarian")
+        );
         icon = iconTemplates.getStarterAIMob(id, null);
         break;
 
@@ -167,15 +186,5 @@ export default function BoardManager(
       typeTag: typeTag,
       factionTag: factionTag,
     };
-  };
-
-  //TODO create a Map object which stores all possible position on map and what is there, to be able to refactor those functions
-  this.getCellId = function (cell) {
-    const image = document.querySelector(cell + " img");
-    return image ? image.id : undefined;
-  };
-
-  this.getIcon = function (id) {
-    return document.getElementById(id).lastElementChild;
   };
 }

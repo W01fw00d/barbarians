@@ -2,12 +2,12 @@ import getNeighbours from "../board/getNeighbours.js";
 import Player from "./Player.js";
 
 export default function AI(
-  boardManager,
+  board,
   boardPainter,
   animationManager,
   browserUtils
 ) {
-  Player.call(this, boardManager, boardPainter, browserUtils);
+  Player.call(this, board, boardPainter, browserUtils);
   this.animationManager = animationManager;
 
   this.name = "ai";
