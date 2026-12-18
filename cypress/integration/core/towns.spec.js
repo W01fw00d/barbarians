@@ -96,4 +96,17 @@ context("Towns upgrades and unit generation", () => {
       cy.get("#strength").should("contain", "Combat strength: [2].");
     }
   );
+
+  it("Player town can still be opened after being highlighted by the turn animations", () => {
+    start(16);
+    cy.get("#enable_animations").check({ force: true });
+
+    endTurn();
+    cy.get("#icon11A").should("have.class", "selected-cell");
+    cy.get("#end_turn", { timeout: 20000 }).should("be.enabled");
+    cy.get("#icon11A").should("not.have.class", "selected-cell");
+
+    click("#icon11A");
+    cy.get("#prod").should("be.visible");
+  });
 });
