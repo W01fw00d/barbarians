@@ -10,22 +10,22 @@ context("Units movements", () => {
     cy.get("#movement").should("contain", "Movements left: [2]");
     click("#cell30");
 
-    click('#icon30a[src="./src/images/board/mob/roman/grey/1.png"]');
+    click('#icon30a[src="./src/browser/images/board/mob/roman/grey/1.png"]');
     cy.get("#movement").should("contain", "Movements left: [0]");
     click("#cell32");
 
-    cy.get('#icon30a[src="./src/images/board/mob/roman/grey/1.png"]').should(
-      "exist"
-    );
+    cy.get(
+      '#icon30a[src="./src/browser/images/board/mob/roman/grey/1.png"]'
+    ).should("exist");
 
     endTurn();
-    click('#icon30a[src="./src/images/board/mob/roman/1.png"]');
+    click('#icon30a[src="./src/browser/images/board/mob/roman/1.png"]');
     cy.get("#movement").should("contain", "Movements left: [2]");
     click("#cell32");
 
-    cy.get('#icon32a[src="./src/images/board/mob/roman/grey/1.png"]').should(
-      "exist"
-    );
+    cy.get(
+      '#icon32a[src="./src/browser/images/board/mob/roman/grey/1.png"]'
+    ).should("exist");
   });
 
   it("User moves soldier 1 step and then move it 1 step again; after that, it cannot be moved anymore", () => {
@@ -34,16 +34,16 @@ context("Units movements", () => {
     click("#icon32a");
     click("#cell31");
 
-    click('#icon31a[src="./src/images/board/mob/roman/1.png"]');
+    click('#icon31a[src="./src/browser/images/board/mob/roman/1.png"]');
     cy.get("#movement").should("contain", "Movements left: [1]");
     click("#cell30");
 
-    click('#icon30a[src="./src/images/board/mob/roman/grey/1.png"]');
+    click('#icon30a[src="./src/browser/images/board/mob/roman/grey/1.png"]');
     cy.get("#movement").should("contain", "Movements left: [0]");
     click("#cell31");
-    cy.get('#icon30a[src="./src/images/board/mob/roman/grey/1.png"]').should(
-      "exist"
-    );
+    cy.get(
+      '#icon30a[src="./src/browser/images/board/mob/roman/grey/1.png"]'
+    ).should("exist");
   });
 
   it("User cannot move soldier more than 2 steps", () => {
@@ -53,7 +53,7 @@ context("Units movements", () => {
     click("#cell62");
     click("#modal-ok");
 
-    cy.get('#icon32a[src="./src/images/board/mob/roman/1.png"]').should(
+    cy.get('#icon32a[src="./src/browser/images/board/mob/roman/1.png"]').should(
       "exist"
     );
     cy.get("#movement").should("contain", "Movements left: [2]");
@@ -66,7 +66,7 @@ context("Units movements", () => {
     click("#cell33");
     click("#modal-ok");
 
-    cy.get('#icon32a[src="./src/images/board/mob/roman/1.png"]').should(
+    cy.get('#icon32a[src="./src/browser/images/board/mob/roman/1.png"]').should(
       "exist"
     );
     cy.get("#movement").should("contain", "Movements left: [2]");
@@ -84,7 +84,7 @@ context("Units movements", () => {
     endTurn();
 
     cy.get("#board")
-      .find('img[src="./src/images/board/mob/barbarian/8.png"]')
+      .find('img[src="./src/browser/images/board/mob/barbarian/8.png"]')
       .should("have.length.at.least", 7); // AI randomly upgrades quantity, resulting in +2 barbarians instead of +1
   });
 });

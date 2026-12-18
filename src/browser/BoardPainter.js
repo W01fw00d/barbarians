@@ -1,56 +1,56 @@
 import { getCellId, getIconId } from "./domIds.js";
 
+const IMAGES_PATH = "./src/browser/images/board";
+
+// By the character that they have on the level designs (see MapDesign)
+const OBSTACLE_IMAGES = {
+  x: "mountain/single",
+  I: "mountain/range/left",
+  X: "mountain/range/middle",
+  D: "mountain/range/right",
+  V: "tree",
+};
+
 export default function BoardPainter(iconTemplates) {
   this.iconTemplates = iconTemplates;
 
-  this.paint = function (position, content) {
-    const element = document.getElementById(getCellId(position));
-    if (element) {
-      element.innerHTML = content;
-    }
+  this.paintUnit = function (unit) {
+    document.getElementById(getCellId(unit.position)).innerHTML =
+      iconTemplates.getIcon(unit);
   };
 
   this.clearCell = function (position) {
     document.getElementById(getCellId(position)).innerHTML = "";
   };
 
-  this.eraseMap = function () {
-    document.getElementById("board").innerHTML = "";
-  };
-
-  this.paintRow = function (rowIndex) {
+  const paintRow = function (cells, rowIndex) {
     const row = document.createElement("tr");
     row.id = `row${rowIndex}`;
 
-    const table = document.getElementById("board");
-    let tableBody = table.tBodies[0];
-    if (!tableBody) {
-      tableBody = document.createElement("tbody");
-      table.appendChild(tableBody);
-    }
-    tableBody.appendChild(row);
+    cells.split("").forEach((character, columnIndex) => {
+      const cell = document.createElement("th");
+      const obstacle = OBSTACLE_IMAGES[character];
+
+      cell.className = "cell";
+      cell.id = getCellId({ row: rowIndex, column: columnIndex });
+      cell.style.backgroundImage = `url(${IMAGES_PATH}/land/grass.png)`;
+      if (obstacle) {
+        const id = `obstacle${rowIndex}${columnIndex}${character}`;
+        cell.innerHTML = `<img id="${id}" src="${IMAGES_PATH}/land/${obstacle}.png">`;
+      }
+      row.appendChild(cell);
+    });
+
+    return row;
   };
 
-  this.paintCell = function (
-    id,
-    rowIndex,
-    columnIndex,
-    icon,
-    imageRoute,
-    ground,
-    display
-  ) {
-    const cell = document.createElement("th");
-    cell.className = "cell";
-    cell.id = getCellId({ row: rowIndex, column: columnIndex });
-    cell.innerHTML = icon;
-    cell.style.backgroundImage = `url(${imageRoute}${ground})`;
-    document.getElementById(`row${rowIndex}`).appendChild(cell);
+  // Replaces everything on the board with the start of a level
+  this.paintLevel = function (design, units) {
+    const tableBody = document.createElement("tbody");
+    tableBody.append(...design.map(paintRow));
+    document.getElementById("board").replaceChildren(tableBody);
 
-    const iconElement = document.getElementById(`icon${id}`);
-    if (iconElement) {
-      iconElement.style.display = display;
-    }
+    units.forEach(this.paintUnit);
   };
 
   const repaintUnit = function (unit, image, extraTitle) {
@@ -58,7 +58,7 @@ export default function BoardPainter(iconTemplates) {
     const icon = cell.querySelector("a img");
 
     icon.id = getIconId(unit);
-    icon.setAttribute("src", `./src/images/board/${image}.png`);
+    icon.setAttribute("src", `./src/browser/images/board/${image}.png`);
     cell
       .querySelector("a")
       .setAttribute("title", `[${unit.name}]${extraTitle}`);

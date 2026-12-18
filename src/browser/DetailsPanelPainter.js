@@ -8,6 +8,31 @@ export default function DetailsPanelPainter() {
     hideElement("info");
   };
 
+  // Shows the data of the unit, and the buttons of what the player can do with it
+  this.showUnit = function ({ player, typeTag, name, ...unit }) {
+    const isTown = typeTag === "Town";
+
+    switch (player) {
+      case "human":
+        isTown
+          ? this.showHumanTownPanel(name, unit.stats)
+          : this.showHumanSoldierPanel(name, unit.strength, unit.movements);
+        break;
+
+      case "ai":
+        isTown
+          ? this.showAITownPanel(name)
+          : this.showAISoldierPanel(name, unit.strength);
+        break;
+
+      case "neutral":
+        isTown
+          ? this.showNeutralTownPanel(name)
+          : this.showNeutralSoldierPanel(name);
+        break;
+    }
+  };
+
   this.showGold = function (gold) {
     getElement("gold").value = gold;
   };

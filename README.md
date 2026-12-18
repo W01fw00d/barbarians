@@ -42,6 +42,10 @@ Example (useful for manual testing):
 index.html?level=12&muteNarration&disableAnimations&disableModals
 ```
 
+# Architecture
+
+See [docs/architecture.md](docs/architecture.md).
+
 # How to test
 
 Run all tests (Vitest first, then Cypress):
