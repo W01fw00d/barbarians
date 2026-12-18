@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import InfoLayer from "../InfoLayer.js";
 
 describe("InfoLayer", () => {
-  let detailsPanelPainter, infoLayer, players;
+  let detailsPanelPainter, infoLayer, players, presenter;
 
   beforeEach(() => {
     detailsPanelPainter = {
@@ -14,7 +14,8 @@ describe("InfoLayer", () => {
       showNeutralSoldierPanel: vi.fn(),
     };
 
-    infoLayer = new InfoLayer(detailsPanelPainter);
+    presenter = { present: vi.fn() };
+    infoLayer = new InfoLayer(detailsPanelPainter, presenter);
 
     players = {
       human: { units: { mobs: [], towns: [] } },
@@ -51,7 +52,19 @@ describe("InfoLayer", () => {
       expect(result.mode).toBe(null);
       expect(result.unit).toBe(null);
 
-      expect(detailsPanelPainter.showHumanTownPanel).toHaveBeenCalled();
+      const town = players.human.units.towns[0];
+      expect(detailsPanelPainter.showHumanTownPanel).toHaveBeenCalledWith(
+        town.name,
+        town.stats,
+        expect.any(Function)
+      );
+
+      const events = [{ type: "TOWN_UPGRADED" }];
+      players.human.upgradeTown = vi.fn(() => events);
+      detailsPanelPainter.showHumanTownPanel.mock.calls[0][2]("quality");
+
+      expect(players.human.upgradeTown).toHaveBeenCalledWith(town, "quality");
+      expect(presenter.present).toHaveBeenCalledWith(events);
     });
   });
 

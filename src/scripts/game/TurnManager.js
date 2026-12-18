@@ -1,21 +1,23 @@
 import getNeighbours from "../board/getNeighbours.js";
+import { goldChanged, unitSpawned, unitUpdated } from "./events.js";
 
 export default function TurnManager(
   encounter,
   levelManager,
   namesManager,
-  iconTemplates,
   board,
   boardPainter,
+  presenter,
   animationManager,
   unitFactory
 ) {
   this.encounter = encounter;
   this.levelManager = levelManager;
   this.namesManager = namesManager;
-  this.iconTemplates = iconTemplates;
   this.board = board;
+  // Only for highlighting units: everything else is shown through the presenter
   this.boardPainter = boardPainter;
+  this.presenter = presenter;
   this.animationManager = animationManager;
   this.unitFactory = unitFactory;
 }
@@ -24,7 +26,6 @@ export default function TurnManager(
 TurnManager.prototype.generateSoldiers = function (player, players, callback) {
   let quantity,
     movements,
-    mobTemplate,
     randomName,
     towns = player.units.towns,
     mobs = player.units.mobs;
@@ -40,12 +41,10 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
       if (this.board.isEmpty(position)) {
         if (player.name === "human") {
           movements = 2;
-          mobTemplate = this.iconTemplates.getHumanMob;
 
           randomName = this.namesManager.getRandomName("mob", player.name);
         } else if (player.name === "ai") {
           movements = 1;
-          mobTemplate = this.iconTemplates.getAIMob;
         }
 
         const mob = this.unitFactory.createMob(
@@ -57,13 +56,11 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
         mobs.push(mob);
         this.board.addUnit(mob);
 
-        this.boardPainter.paint(
-          position,
-          mobTemplate.call(this.iconTemplates, mob)
-        );
-
         // Resolve possible encounters when this unit appears besides other enemy unit
-        this.encounter.check(mob, players);
+        this.presenter.present([
+          unitSpawned(mob),
+          ...this.encounter.check(mob, players),
+        ]);
 
         quantity--;
         // Stop when there's no more quantity
@@ -110,15 +107,19 @@ TurnManager.prototype.endTurn = function (
 ) {
   const endAITurn = () => {
     const prepareNextHumanTurn = () => {
-      players.human.setGold(players.human.gold + 3);
+      players.human.gold += 3;
       players.ai.gold += 3;
+      this.presenter.present([
+        goldChanged(players.human),
+        goldChanged(players.ai),
+      ]);
 
       players.ai.units.mobs.forEach((mob) => {
-        this.encounter.check(mob, players);
+        this.presenter.present(this.encounter.check(mob, players));
       });
 
       players.human.units.mobs.forEach((mob) => {
-        this.encounter.check(mob, players);
+        this.presenter.present(this.encounter.check(mob, players));
 
         // It could have been killed on that encounter
         if (!this.board.hasUnit(mob)) {
@@ -127,11 +128,7 @@ TurnManager.prototype.endTurn = function (
 
         mob.movements = mob.totalMovements;
 
-        // If it's a Roman Soldier, colour it in order to indicate that it can move again
-        this.boardPainter.paint(
-          mob.position,
-          this.iconTemplates.getHumanMob(mob)
-        );
+        this.presenter.present([unitUpdated(mob)]);
       });
 
       this.levelManager.checkEndOfLevelCondition(
@@ -145,7 +142,7 @@ TurnManager.prototype.endTurn = function (
   };
 
   const checkEncounter = (mob) => {
-    this.encounter.check(mob, players);
+    this.presenter.present(this.encounter.check(mob, players));
     mob.movements = mob.totalMovements;
   };
 

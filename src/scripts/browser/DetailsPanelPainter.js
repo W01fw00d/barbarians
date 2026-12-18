@@ -8,29 +8,37 @@ export default function DetailsPanelPainter() {
     hideElement("info");
   };
 
-  this.showHumanTownPanel = function (
-    players,
-    unit,
-    name,
-    strength,
-    quantity,
-    quality,
-    quantityUpgradePrice,
-    qualityUpgradePrice
-  ) {
+  this.showGold = function (gold) {
+    getElement("gold").value = gold;
+  };
+
+  // onUpgrade is called with the stat that the player wants to improve: "quantity" or "quality"
+  this.showHumanTownPanel = function (name, stats, onUpgrade) {
     updateDataLabels("Roman", "Town", name);
-    updateHumanTownStats(
-      players,
-      unit,
-      quantity,
-      quality,
-      quantityUpgradePrice,
-      qualityUpgradePrice
-    );
+    this.updateTownStats(stats);
+    showElement("improve_quantity");
+    showElement("improve_quality");
+    showElement("prod");
+
+    //TODO Clicking on improve quantity shouldn close the details panel when success
+    getElement("improve_quantity").onclick = () => onUpgrade("quantity");
+    getElement("improve_quality").onclick = () => onUpgrade("quality");
 
     paintBackground("roman town");
     showTownDetails();
     showPanel();
+  };
+
+  this.updateTownStats = function (stats) {
+    const { quantity, quality, quantityUpgradePrice, qualityUpgradePrice } =
+      stats;
+
+    getElement("improve_quantity").innerHTML =
+      `👥 Improve Quantity (-${quantityUpgradePrice} 💰)`;
+    getElement("improve_quality").innerHTML =
+      `💪 Improve Quality (-${qualityUpgradePrice} 💰)`;
+    getElement("prod").innerHTML =
+      `Producing [${quantity}] soldiers with [${quality}] strength each turn.`;
   };
 
   this.showAITownPanel = function (name) {
@@ -52,13 +60,20 @@ export default function DetailsPanelPainter() {
   this.showHumanSoldierPanel = function (name, strength, movements) {
     updateDataLabels("Roman", "Soldier", name);
     showImproveStrengthButton(strength);
-    updateHumanSoldierStats(movements, strength);
+    getElement("movement").innerHTML = `Movements left: [${movements}]`;
+    this.updateStrength(strength);
 
     showSoldierDetails();
     showDestroyButton();
 
     paintBackground("roman soldier");
     showPanel();
+  };
+
+  this.updateStrength = function (strength) {
+    getElement("strength").innerHTML = `Combat strength: [${strength}].`;
+    getElement("improve_strength").innerHTML =
+      `💪 Improve Strength (-${strength} 💰)`;
   };
 
   this.showAISoldierPanel = function (name, strength) {
@@ -138,45 +153,6 @@ export default function DetailsPanelPainter() {
   var showImproveStrengthButton = function (strength) {
     getElement("improve_strength").value = strength;
     showElement("improve_strength");
-  };
-
-  var updateHumanTownStats = function (
-    players,
-    unit,
-    quantity,
-    quality,
-    quantityUpgradePrice,
-    qualityUpgradePrice
-  ) {
-    getElement("improve_quantity").innerHTML = quantityUpgradePrice;
-    getElement("improve_quality").innerHTML = qualityUpgradePrice;
-    showElement("improve_quantity");
-    showElement("improve_quality");
-
-    //TODO pass to this function only the callback function "upgradeMode", not all players
-    //TODO Clicking on improve quantity shouldn close the details panel when success
-    getElement("improve_quantity").onclick = function () {
-      players.human.upgradeMode(unit, "improve_quantity");
-    };
-
-    getElement("improve_quality").onclick = function () {
-      players.human.upgradeMode(unit, "improve_quality");
-    };
-
-    getElement("improve_quantity").innerHTML =
-      `👥 Improve Quantity (-${quantityUpgradePrice} 💰)`;
-    getElement("improve_quality").innerHTML =
-      `💪 Improve Quality (-${qualityUpgradePrice} 💰)`;
-    getElement("prod").innerHTML =
-      `Producing [${quantity}] soldiers with [${quality}] strength each turn.`;
-    showElement("prod");
-  };
-
-  var updateHumanSoldierStats = function (movements, strength) {
-    getElement("movement").innerHTML = `Movements left: [${movements}]`;
-    getElement("strength").innerHTML = `Combat strength: [${strength}].`;
-    getElement("improve_strength").innerHTML =
-      `💪 Improve Strength (-${strength} 💰)`;
   };
 
   var updateAISoldierStats = function (strength) {

@@ -1,13 +1,8 @@
 import Player from "./Player.js";
 
-export default function Human(board, boardPainter, browserUtils) {
-  Player.call(this, board, boardPainter, browserUtils);
+export default function Human(board) {
+  Player.call(this, board);
   this.name = "human";
 }
 
 Human.prototype = Object.create(Player.prototype);
-
-Human.prototype.setGold = function (gold) {
-  this.gold = gold;
-  document.getElementById("gold").value = this.gold;
-};

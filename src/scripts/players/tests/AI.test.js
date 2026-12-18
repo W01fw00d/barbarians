@@ -36,7 +36,7 @@ describe("AI", () => {
     ])("%o only tries cells inside of the board", (position, targets) => {
       const ai = new AI(null, null, null, null, new Random(1));
       // The soldier never manages to move, so every possible cell is tried
-      ai.moveSoldier = vi.fn();
+      ai.moveSoldier = vi.fn(() => []);
 
       ai.moveSoldierRandom({ position, movements: 1 });
 
