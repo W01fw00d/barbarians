@@ -144,6 +144,7 @@ html {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.42857143;
+  color: #333;
   text-align: center;
   white-space: nowrap;
   vertical-align: middle;
@@ -153,12 +154,6 @@ html {
   background-image: none;
   border: 1px solid transparent;
   border-radius: 4px;
-}
-
-.modal-button:hover,
-.modal-button:focus {
-  color: #333;
-  text-decoration: none;
 }
 
 .modal-button:focus-visible {

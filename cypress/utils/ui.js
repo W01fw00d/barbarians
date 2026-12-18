@@ -6,7 +6,8 @@ export const start = (level, seed) => {
       level ? `?level=${level}&` : `?`
     }muteNarration&disableAnimations${seed === undefined ? `` : `&seed=${seed}`}`
   );
-  click("#modal-ok").then(() => click("#modal-ok"));
+  click("#modal-ok");
+  cy.get("#modal").should("not.have.attr", "open");
 };
 
 export const endTurn = () => cy.get("#end_turn").click();

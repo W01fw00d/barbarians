@@ -5,6 +5,7 @@ import { createPlayersFixture } from "../../core/board/tests/fixtures/players.js
 
 describe("LevelManager", () => {
   let currentMapLevel, browserUtils, levelManager, mapDesign, players;
+  let read, soundManager;
 
   beforeEach(() => {
     currentMapLevel = 1;
@@ -13,12 +14,34 @@ describe("LevelManager", () => {
       showMessage: vi.fn(),
     };
     mapDesign = new MapDesign();
-    const soundManager = {
-      narrate: vi.fn(() => ({ read: vi.fn() })),
-    };
+    read = vi.fn();
+    soundManager = { narrate: () => ({ read }) };
     levelManager = new LevelManager(browserUtils, mapDesign, soundManager);
     browserUtils.showMessage.mockClear();
     players = createPlayersFixture();
+  });
+
+  describe("when the game starts", () => {
+    it.each([
+      [1, "Welcome, Roman General!"],
+      [2, "Even little mountain towns"],
+      [19, "A new map awaits you..."],
+    ])(
+      "on level %i, shows a single message and reads it when it's closed",
+      (level, text) => {
+        new LevelManager(browserUtils, mapDesign, soundManager, level);
+
+        expect(browserUtils.showMessage).toHaveBeenCalledTimes(1);
+        const [message, onClose] = browserUtils.showMessage.mock.calls[0];
+        expect(message).toContain(text);
+        expect(read).not.toHaveBeenCalled();
+
+        onClose();
+
+        expect(read).toHaveBeenCalledWith(message);
+        expect(browserUtils.showMessage).toHaveBeenCalledTimes(1);
+      }
+    );
   });
 
   describe("when there are roman units and barbarian soldiers", () => {

@@ -9,7 +9,7 @@ export default function LevelManager(
 ) {
   const maps_messages_eng = [
     "",
-    "Welcome! You are a Roman General and you have been informed that some nasty Barbarians are assaulting little towns outside Rome. Use your soldiers to finish the enemy and recover control over those towns!",
+    "Welcome, Roman General! Some nasty Barbarians are assaulting the little towns outside Rome. Click on your soldiers to move them, defeat the enemy and recover those towns!",
     "Even little mountain towns have the right to be protected against the sadistic Barbarians!",
     "Those damn uncivilized folks! They aren't even able to organize for battle...",
     "Your explorer asures you that the road is safe... but something smells bad... it's like the smell of people that haven't wash for years!",
@@ -25,7 +25,7 @@ export default function LevelManager(
 
   const maps_messages_spa = [
     "",
-    "¡Bienvenido! Has sido informado de que unos bárbaros están asaltando los pueblos de los alrededores de Roma. ¡Utiliza tus soldados para acabar con el enemigo y recupera esos pueblos!",
+    "¡Bienvenido, General Romano! Unos bárbaros están asaltando los pueblos de los alrededores de Roma. Haz clic en tus soldados para moverlos, ¡acaba con el enemigo y recupera esos pueblos!",
     "¡Incluso los pequeños pueblos de las montañas merecen ser protegidos de los sádicos Bárbaros!",
     "Estos malditos incivilizados no son siquiera capaces de formar para la batalla...",
     "Tu explorador te ha asegurado que el paso es seguro... pero algo huele mal... como a gente que hace años que no se baña...",
@@ -37,16 +37,18 @@ export default function LevelManager(
     "¡Han llegado los refuerzos que Roma prometió...! Es hora de terminar con los últimos supervivientes bárbaros... ¡Por Roma!",
   ];
 
+  const getLevelMessage = (level) =>
+    maps_messages_eng[level] || "A new map awaits you...";
+
   const announce = function (message) {
     soundManager.narrate().read(message);
     browserUtils.showMessage(message);
   };
 
-  browserUtils.showMessage(
-    "Welcome to Barbarians, a strategy turn based game. Click on your roman soldiers and try to defeat the barbarian soldiers and towns.",
-    () => {
-      announce(maps_messages_eng[startingMapLevel]);
-    }
+  // Browsers don't allow speech until the player interacts with the page, so it's read when the message is closed
+  const startMessage = getLevelMessage(startingMapLevel);
+  browserUtils.showMessage(startMessage, () =>
+    soundManager.narrate().read(startMessage)
   );
 
   // Check that there are still units in both sides; if not, victory one of the two factions wins
@@ -97,7 +99,7 @@ export default function LevelManager(
     ) {
       browserUtils.showMessage(win_message_eng, resetGame);
     } else {
-      announce(maps_messages_eng[currentMapLevel] || "A new map awaits you...");
+      announce(getLevelMessage(currentMapLevel));
     }
   };
 
