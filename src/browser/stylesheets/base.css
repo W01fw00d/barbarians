@@ -48,7 +48,7 @@ a:hover {
   outline: 0;
 }
 
-a:focus,
+a:focus-visible,
 input[type="checkbox"]:focus {
   outline: 5px auto -webkit-focus-ring-color;
   outline-offset: -2px;

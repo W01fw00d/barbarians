@@ -1,3 +1,20 @@
+/* A square that follows the mouse over the board. It's drawn over the content of the cell, but it doesn't catch the clicks */
+@media (hover: hover) {
+  .cell:hover {
+    position: relative;
+  }
+
+  .cell:hover::after {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    content: "";
+    border: 3px solid var(--yellow);
+    outline: 1px solid var(--black);
+  }
+}
+
 /* Over the next cells, as they would cover part of the outline */
 .selected-cell {
   z-index: 1;
