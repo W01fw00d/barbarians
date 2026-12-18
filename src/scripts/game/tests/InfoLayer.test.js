@@ -28,8 +28,9 @@ describe("InfoLayer", () => {
       const townCellId = "icon00A";
 
       players.human.units.towns.push({
-        cell: townCellId,
+        position: { row: 0, column: 0 },
         player: "human",
+        typeTag: "Town",
         name: "name",
         stats: {
           quantity: 1,
@@ -59,8 +60,9 @@ describe("InfoLayer", () => {
       const townCellId = "icon00E";
 
       players.ai.units.towns.push({
-        cell: townCellId,
+        position: { row: 0, column: 0 },
         player: "ai",
+        typeTag: "Town",
         name: "name",
       });
 
@@ -84,8 +86,9 @@ describe("InfoLayer", () => {
       const townCellId = "icon00N";
 
       players.neutral.units.towns.push({
-        cell: townCellId,
+        position: { row: 0, column: 0 },
         player: "neutral",
+        typeTag: "Town",
         name: "name",
       });
 
@@ -109,7 +112,9 @@ describe("InfoLayer", () => {
       const townCellId = "icon00a";
 
       players.human.units.mobs.push({
-        cell: townCellId,
+        position: { row: 0, column: 0 },
+        player: "human",
+        typeTag: "Soldier",
         strength: 1,
         movements: 3,
       });
@@ -134,7 +139,9 @@ describe("InfoLayer", () => {
       const townCellId = "icon00e";
 
       players.ai.units.mobs.push({
-        cell: townCellId,
+        position: { row: 0, column: 0 },
+        player: "ai",
+        typeTag: "Soldier",
       });
 
       const event = {
@@ -157,7 +164,9 @@ describe("InfoLayer", () => {
       const townCellId = "icon00n";
 
       players.neutral.units.mobs.push({
-        cell: townCellId,
+        position: { row: 0, column: 0 },
+        player: "neutral",
+        typeTag: "Beast",
       });
 
       const event = {

@@ -36,13 +36,20 @@ describe("Player", () => {
 
   describe("When player tries to move soldier to a nearby cell", () => {
     it("Soldier will be moved, and it will loose the used movements", () => {
-      const unit = { cell: "icon00a", player: "human", movements: 2 };
+      const unit = {
+        position: { row: 0, column: 0 },
+        player: "human",
+        movements: 2,
+      };
       board.addUnit(unit);
-      const target = "cell02";
+      const target = { row: 0, column: 2 };
 
       const result = player.moveSoldier(unit, target);
 
-      expect(boardPainter.clearCell).toHaveBeenCalledWith("0", "0");
+      expect(boardPainter.clearCell).toHaveBeenCalledWith({
+        row: 0,
+        column: 0,
+      });
       expect(result).toBe(unit);
       expect(unit.movements).toBe(0);
       expect(board.isEmpty({ row: 0, column: 0 })).toBe(true);
@@ -52,14 +59,18 @@ describe("Player", () => {
 
   describe("When player tries to move soldier to an invalid target", () => {
     it.each([
-      ["a cell with an obstacle", "cell01"],
-      ["a cell with other unit", "cell10"],
-      ["the image of an obstacle", "obstacle01x"],
-      ["a cell that is too far", "cell03"],
+      ["a cell with an obstacle", { row: 0, column: 1 }],
+      ["a cell with other unit", { row: 1, column: 0 }],
+      ["something that isn't a cell", null],
+      ["a cell that is too far", { row: 0, column: 3 }],
     ])("Soldier won't be moved to %s", (_description, target) => {
-      const unit = { cell: "icon00a", player: "human", movements: 2 };
+      const unit = {
+        position: { row: 0, column: 0 },
+        player: "human",
+        movements: 2,
+      };
       board.addUnit(unit);
-      board.addUnit({ cell: "icon10e", player: "ai" });
+      board.addUnit({ position: { row: 1, column: 0 }, player: "ai" });
       board.addObstacle({ row: 0, column: 1 });
 
       expect(player.moveSoldier(unit, target)).toBe(null);

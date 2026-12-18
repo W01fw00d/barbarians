@@ -5,9 +5,11 @@ import MapDesign from "../board/MapDesign.js";
 import BoardPainter from "../browser/BoardPainter.js";
 import BrowserUtils from "../browser/BrowserUtils.js";
 import DetailsPanelPainter from "../browser/DetailsPanelPainter.js";
+import { getCellId, getIconId, getPosition } from "../browser/domIds.js";
 import AnimationManager from "./AnimationManager.js";
 import Encounter from "./Encounter.js";
 import InfoLayer from "./InfoLayer.js";
+import Random from "./Random.js";
 import SoundManager from "./SoundManager.js";
 import TurnManager from "./TurnManager.js";
 import AI from "../players/AI.js";
@@ -15,21 +17,25 @@ import Human from "../players/Human.js";
 import Neutral from "../players/Neutral.js";
 import IconTemplates from "../units/IconTemplates.js";
 import NamesManager from "../units/NamesManager.js";
+import UnitFactory from "../units/UnitFactory.js";
 
 // TODO: this file does too many things, extract sub-modules
 export default function Game(
   startingMapLevel,
   muteNarration,
   enableAnimations,
-  enableModals
+  enableModals,
+  seed
 ) {
   //TODO why define vars on this?
+  this.random = new Random(seed);
+  this.unitFactory = new UnitFactory();
   this.browserUtils = new BrowserUtils(enableModals);
   this.iconTemplates = new IconTemplates();
   this.boardPainter = new BoardPainter(this.iconTemplates);
   this.detailsPanelPainter = new DetailsPanelPainter();
   this.mapDesign = new MapDesign();
-  this.namesManager = new NamesManager();
+  this.namesManager = new NamesManager(this.random);
   this.soundManager = new SoundManager(muteNarration);
   this.animationManager = new AnimationManager(enableAnimations);
   this.board = new Board();
@@ -39,7 +45,8 @@ export default function Game(
     this.detailsPanelPainter,
     this.mapDesign,
     this.namesManager,
-    this.iconTemplates
+    this.iconTemplates,
+    this.unitFactory
   );
   this.infoLayer = new InfoLayer(this.detailsPanelPainter);
   this.encounter = new Encounter(
@@ -47,7 +54,8 @@ export default function Game(
     this.namesManager,
     this.soundManager,
     this.board,
-    this.boardPainter
+    this.boardPainter,
+    this.random
   );
   this.levelManager = new LevelManager(
     this.browserUtils,
@@ -62,7 +70,8 @@ export default function Game(
     this.iconTemplates,
     this.board,
     this.boardPainter,
-    this.animationManager
+    this.animationManager,
+    this.unitFactory
   );
 
   this.players = {
@@ -71,7 +80,8 @@ export default function Game(
       this.board,
       this.boardPainter,
       this.animationManager,
-      this.browserUtils
+      this.browserUtils,
+      this.random
     ),
     neutral: new Neutral(),
   };
@@ -113,17 +123,12 @@ Game.prototype.getUnit = function (icon) {
     },
     annotation = icon[icon.length - 1];
 
-  let units =
+  const units =
     this.players[unitsAnnotationCorralation[annotation][0]].units[
       unitsAnnotationCorralation[annotation][1]
     ];
-  let unitsLength = units.length;
 
-  for (let i = 0; i < unitsLength; i++) {
-    if (units[i].cell == icon) {
-      return units[i];
-    }
-  }
+  return units.find((unit) => getIconId(unit) === icon);
 };
 
 Game.prototype.resetOptionsButton = function () {
@@ -144,11 +149,8 @@ Game.prototype.onCellClick = function (event, unit) {
     if (modeToActivate.mode === "move") {
       this.moveMode.call(this, modeToActivate.unit);
     }
-  } else if (
-    unit.movements > 0 &&
-    unit.cell.replace("icon", "").substring(0, 2) !== target.replace("cell", "")
-  ) {
-    const result = this.players.human.moveSoldier(unit, target);
+  } else if (unit.movements > 0 && getCellId(unit.position) !== target) {
+    const result = this.players.human.moveSoldier(unit, getPosition(target));
 
     if (result) {
       this.encounter.check(unit, this.players);
@@ -215,11 +217,13 @@ Game.prototype.bindDrag = function () {
         if (
           (target.indexOf("icon") === -1 || !this.getUnit(target)) &&
           unit.movements > 0 &&
-          unit.cell.replace("icon", "").substring(0, 2) !==
-            target.replace("cell", "")
+          getCellId(unit.position) !== target
         ) {
           const dataElement = document.getElementById(data);
-          const result = this.players.human.moveSoldier(unit, target);
+          const result = this.players.human.moveSoldier(
+            unit,
+            getPosition(target)
+          );
 
           if (result) {
             event.target.appendChild(dataElement);

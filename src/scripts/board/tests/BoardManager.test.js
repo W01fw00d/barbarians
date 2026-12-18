@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Board from "../Board.js";
 import BoardManager from "../BoardManager.js";
+import UnitFactory from "../../units/UnitFactory.js";
 import { createPlayersFixture } from "./fixtures/players.js";
 
 describe("BoardManager", () => {
@@ -17,8 +18,8 @@ describe("BoardManager", () => {
       getHumanTown: vi.fn(),
       getAITown: vi.fn(),
       getNeutralMob: vi.fn(),
-      getStarterHumanMob: vi.fn(),
-      getStarterAIMob: vi.fn(),
+      getHumanMob: vi.fn(),
+      getAIMob: vi.fn(),
     };
 
     boardManager = new BoardManager(
@@ -27,7 +28,8 @@ describe("BoardManager", () => {
       detailsPanelPainter,
       mapDesign,
       namesManager,
-      iconTemplates
+      iconTemplates,
+      new UnitFactory()
     );
 
     players = createPlayersFixture();
@@ -36,9 +38,9 @@ describe("BoardManager", () => {
   describe(".generateCell", () => {
     it("when cell is N, a Neutral Town shall be created", () => {
       const cell = "N";
-      const id = "11N";
       const resultObject = {
-        cell: "icon" + id,
+        id: 1,
+        position: { row: 1, column: 1 },
         player: "neutral",
         name: "Free Town",
         typeTag: "Town",
@@ -54,7 +56,7 @@ describe("BoardManager", () => {
       vi.spyOn(iconTemplates, "getNeutralTown");
 
       boardManager.generateCell(players, cell, 1, 1);
-      expect(iconTemplates.getNeutralTown).toHaveBeenCalledWith(id);
+      expect(iconTemplates.getNeutralTown).toHaveBeenCalledWith(resultObject);
       expect(players.neutral.units.towns[0]).toEqual(resultObject);
       expect(board.getUnit({ row: 1, column: 1 })).toBe(
         players.neutral.units.towns[0]
@@ -63,11 +65,11 @@ describe("BoardManager", () => {
 
     it("when cell is A, a Roman Human Town shall be created", () => {
       const cell = "A";
-      const id = "11A";
       const name = "Test Human Town";
       const player = "human";
       const resultObject = {
-        cell: "icon" + id,
+        id: 1,
+        position: { row: 1, column: 1 },
         player: player,
         name: name,
         typeTag: "Town",
@@ -85,7 +87,7 @@ describe("BoardManager", () => {
 
       boardManager.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("town", player);
-      expect(iconTemplates.getHumanTown).toHaveBeenCalledWith(id, name);
+      expect(iconTemplates.getHumanTown).toHaveBeenCalledWith(resultObject);
       expect(players.human.units.towns[0]).toEqual(resultObject);
       expect(board.getUnit({ row: 1, column: 1 })).toBe(
         players.human.units.towns[0]
@@ -94,11 +96,11 @@ describe("BoardManager", () => {
 
     it("when cell is E, a Barbarian AI Town shall be created", () => {
       const cell = "E";
-      const id = "11E";
       const name = "Test Barbarian Town";
       const player = "ai";
       const resultObject = {
-        cell: "icon" + id,
+        id: 1,
+        position: { row: 1, column: 1 },
         player: player,
         name: name,
         typeTag: "Town",
@@ -116,7 +118,7 @@ describe("BoardManager", () => {
 
       boardManager.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("town", player);
-      expect(iconTemplates.getAITown).toHaveBeenCalledWith(id, name);
+      expect(iconTemplates.getAITown).toHaveBeenCalledWith(resultObject);
       expect(players.ai.units.towns[0]).toEqual(resultObject);
       expect(board.getUnit({ row: 1, column: 1 })).toBe(
         players.ai.units.towns[0]
@@ -125,9 +127,9 @@ describe("BoardManager", () => {
 
     it("when cell is n, a Neutral Wolf Pack shall be created", () => {
       const cell = "n";
-      const id = "11n";
       const resultObject = {
-        cell: "icon" + id,
+        id: 1,
+        position: { row: 1, column: 1 },
         player: "neutral",
         name: "Wolf",
         typeTag: "Beast",
@@ -140,7 +142,7 @@ describe("BoardManager", () => {
       vi.spyOn(iconTemplates, "getNeutralMob");
 
       boardManager.generateCell(players, cell, 1, 1);
-      expect(iconTemplates.getNeutralMob).toHaveBeenCalledWith(id);
+      expect(iconTemplates.getNeutralMob).toHaveBeenCalledWith(resultObject);
       expect(players.neutral.units.mobs[0]).toEqual(resultObject);
       expect(board.getUnit({ row: 1, column: 1 })).toBe(
         players.neutral.units.mobs[0]
@@ -149,11 +151,11 @@ describe("BoardManager", () => {
 
     it("when cell is a, a Roman Human Soldier shall be created", () => {
       const cell = "a";
-      const id = "11a";
       const player = "human";
       const name = "Test Human Soldier";
       const resultObject = {
-        cell: "icon" + id,
+        id: 1,
+        position: { row: 1, column: 1 },
         player: player,
         name: name,
         typeTag: "Soldier",
@@ -164,11 +166,11 @@ describe("BoardManager", () => {
       };
 
       vi.spyOn(namesManager, "getRandomName").mockReturnValue(name);
-      vi.spyOn(iconTemplates, "getStarterHumanMob");
+      vi.spyOn(iconTemplates, "getHumanMob");
 
       boardManager.generateCell(players, cell, 1, 1);
       expect(namesManager.getRandomName).toHaveBeenCalledWith("mob", player);
-      expect(iconTemplates.getStarterHumanMob).toHaveBeenCalledWith(id, name);
+      expect(iconTemplates.getHumanMob).toHaveBeenCalledWith(resultObject);
       expect(players.human.units.mobs[0]).toEqual(resultObject);
       expect(board.getUnit({ row: 1, column: 1 })).toBe(
         players.human.units.mobs[0]
@@ -177,11 +179,11 @@ describe("BoardManager", () => {
 
     it("when cell is e, a Barbarian AI Soldier shall be created", () => {
       const cell = "e";
-      const id = "11e";
       const player = "ai";
       const name = null;
       const resultObject = {
-        cell: "icon" + id,
+        id: 1,
+        position: { row: 1, column: 1 },
         player: player,
         name: name,
         typeTag: "Soldier",
@@ -191,10 +193,10 @@ describe("BoardManager", () => {
         strength: 1,
       };
 
-      vi.spyOn(iconTemplates, "getStarterAIMob");
+      vi.spyOn(iconTemplates, "getAIMob");
 
       boardManager.generateCell(players, cell, 1, 1);
-      expect(iconTemplates.getStarterAIMob).toHaveBeenCalledWith(id, name);
+      expect(iconTemplates.getAIMob).toHaveBeenCalledWith(resultObject);
       expect(players.ai.units.mobs[0]).toEqual(resultObject);
       expect(board.getUnit({ row: 1, column: 1 })).toBe(
         players.ai.units.mobs[0]

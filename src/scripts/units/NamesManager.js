@@ -1,7 +1,8 @@
 import UnitNames from "./UnitNames.js";
 
 //TODO move this into literals/
-export default function NamesManager() {
+export default function NamesManager(random) {
+  this.random = random;
   this.unitNames = new UnitNames();
   // Names not used yet, by list
   this.availableNames = {};
@@ -32,7 +33,7 @@ NamesManager.prototype.getRandomName = function (type, faction) {
   }
 
   const names = this.availableNames[listName];
-  const randomNumber = Math.floor(Math.random() * names.length);
+  const randomNumber = Math.floor(this.random.next() * names.length);
 
   return names.splice(randomNumber, 1)[0];
 };

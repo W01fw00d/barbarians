@@ -1,10 +1,10 @@
 export const click = (selector) => cy.get(selector).click();
 
-export const start = (level) => {
+export const start = (level, seed) => {
   cy.visit(
     `index.html${
       level ? `?level=${level}&` : `?`
-    }muteNarration&disableAnimations`
+    }muteNarration&disableAnimations${seed === undefined ? `` : `&seed=${seed}`}`
   );
   click("#modal-ok").then(() => click("#modal-ok"));
 };

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Board from "../../board/Board.js";
-import getCoordinates from "../../board/getCoordinates.js";
+import UnitFactory from "../../units/UnitFactory.js";
 import TurnManager from "../TurnManager.js";
 
 const flushAsyncCallbacks = () =>
@@ -38,7 +38,8 @@ describe("TurnManager", () => {
       iconTemplates,
       board,
       boardPainter,
-      animationManager
+      animationManager,
+      new UnitFactory()
     );
 
     const human = {
@@ -62,10 +63,10 @@ describe("TurnManager", () => {
   //endTurn
   describe("When turn is finished and a Human Town has empty space", () => {
     it("A new Human Soldier will be created", async () => {
-      const unitCell = "icon10A";
+      const position = { row: 1, column: 0 };
 
       players.human.units.towns.push({
-        cell: unitCell,
+        position,
         stats: {
           quantity: 1,
           quality: 1,
@@ -76,7 +77,10 @@ describe("TurnManager", () => {
       await flushAsyncCallbacks();
 
       expect(iconTemplates.getHumanMob).toHaveBeenCalled();
-      expect(boardPainter.paint).toHaveBeenCalledWith("#cell20", "Human Mob");
+      expect(boardPainter.paint).toHaveBeenCalledWith(
+        { row: 2, column: 0 },
+        "Human Mob"
+      );
       expect(encounter.check).toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(1);
     });
@@ -84,14 +88,16 @@ describe("TurnManager", () => {
 
   describe("When turn is finished and a Town has no empty spaces", () => {
     it("A new Soldier will NOT be created on out-of-bottom-bounds", async () => {
-      const unitCell = "icon73A";
+      const position = { row: 7, column: 3 };
 
-      ["#cell63", "#cell72", "#cell74"].forEach((cell) =>
-        board.addObstacle(getCoordinates(cell))
-      );
+      [
+        { row: 6, column: 3 },
+        { row: 7, column: 2 },
+        { row: 7, column: 4 },
+      ].forEach(board.addObstacle);
 
       players.human.units.towns.push({
-        cell: unitCell,
+        position,
         stats: {
           quantity: 1,
           quality: 1,
@@ -107,14 +113,16 @@ describe("TurnManager", () => {
     });
 
     it("A new Soldier will NOT be created on out-of-top-bounds", async () => {
-      const unitCell = "icon03A";
+      const position = { row: 0, column: 3 };
 
-      ["#cell13", "#cell02", "#cell04"].forEach((cell) =>
-        board.addObstacle(getCoordinates(cell))
-      );
+      [
+        { row: 1, column: 3 },
+        { row: 0, column: 2 },
+        { row: 0, column: 4 },
+      ].forEach(board.addObstacle);
 
       players.human.units.towns.push({
-        cell: unitCell,
+        position,
         stats: {
           quantity: 1,
           quality: 1,
@@ -130,14 +138,16 @@ describe("TurnManager", () => {
     });
 
     it("A new Soldier will NOT be created on out-of-right-bounds", async () => {
-      const unitCell = "icon37A";
+      const position = { row: 3, column: 7 };
 
-      ["#cell36", "#cell27", "#cell47"].forEach((cell) =>
-        board.addObstacle(getCoordinates(cell))
-      );
+      [
+        { row: 3, column: 6 },
+        { row: 2, column: 7 },
+        { row: 4, column: 7 },
+      ].forEach(board.addObstacle);
 
       players.human.units.towns.push({
-        cell: unitCell,
+        position,
         stats: {
           quantity: 1,
           quality: 1,
@@ -153,14 +163,16 @@ describe("TurnManager", () => {
     });
 
     it("A new Soldier will NOT be created on out-of-left-bounds", async () => {
-      const unitCell = "icon30A";
+      const position = { row: 3, column: 0 };
 
-      ["#cell31", "#cell20", "#cell40"].forEach((cell) =>
-        board.addObstacle(getCoordinates(cell))
-      );
+      [
+        { row: 3, column: 1 },
+        { row: 2, column: 0 },
+        { row: 4, column: 0 },
+      ].forEach(board.addObstacle);
 
       players.human.units.towns.push({
-        cell: unitCell,
+        position,
         stats: {
           quantity: 1,
           quality: 1,
@@ -178,10 +190,10 @@ describe("TurnManager", () => {
 
   describe("When turn is finished and Town has empty spaces but only 1 quantity", () => {
     it("Only 1 new Soldier will be created", async () => {
-      const unitCell = "icon10A";
+      const position = { row: 1, column: 0 };
 
       players.human.units.towns.push({
-        cell: unitCell,
+        position,
         stats: {
           quantity: 1,
           quality: 1,
@@ -199,10 +211,10 @@ describe("TurnManager", () => {
 
   describe("When turn is finished and an AI Town has empty space", () => {
     it("A new AI Soldier will be created", async () => {
-      const unitCell = "icon10E";
+      const position = { row: 1, column: 0 };
 
       players.ai.units.towns.push({
-        cell: unitCell,
+        position,
         stats: {
           quantity: 1,
           quality: 1,
@@ -219,18 +231,48 @@ describe("TurnManager", () => {
   });
   describe("When turn is finished and a Town is in a corner of the board", () => {
     it.each([
-      ["icon00E", ["icon10e", "icon01e"]],
-      ["icon07E", ["icon17e", "icon06e"]],
-      ["icon70E", ["icon71e", "icon60e"]],
-      ["icon77E", ["icon67e", "icon76e"]],
-    ])("%s only creates Soldiers inside of the board", async (cell, mobs) => {
-      players.ai.units.towns.push({ cell, stats: { quantity: 4, quality: 1 } });
+      [
+        { row: 0, column: 0 },
+        [
+          { row: 1, column: 0 },
+          { row: 0, column: 1 },
+        ],
+      ],
+      [
+        { row: 0, column: 7 },
+        [
+          { row: 1, column: 7 },
+          { row: 0, column: 6 },
+        ],
+      ],
+      [
+        { row: 7, column: 0 },
+        [
+          { row: 7, column: 1 },
+          { row: 6, column: 0 },
+        ],
+      ],
+      [
+        { row: 7, column: 7 },
+        [
+          { row: 6, column: 7 },
+          { row: 7, column: 6 },
+        ],
+      ],
+    ])(
+      "%o only creates Soldiers inside of the board",
+      async (position, mobs) => {
+        players.ai.units.towns.push({
+          position,
+          stats: { quantity: 4, quality: 1 },
+        });
 
-      turnManager.endTurn(currentMapLevel, players);
-      await flushAsyncCallbacks();
+        turnManager.endTurn(currentMapLevel, players);
+        await flushAsyncCallbacks();
 
-      expect(players.ai.units.mobs.map((mob) => mob.cell)).toEqual(mobs);
-    });
+        expect(players.ai.units.mobs.map((mob) => mob.position)).toEqual(mobs);
+      }
+    );
   });
   describe("When turn is finished and the level has not ended", () => {
     it("Human and AI will gain 3 gold", () => {
@@ -249,13 +291,12 @@ describe("TurnManager", () => {
   describe("When turn is finished and a Human Soldier exists", () => {
     it("They recover all their movements and are painted as active", () => {
       const totalMovements = 3;
-      const id = "00a";
       const name = "name";
       const strength = 1;
       const movements = 1;
 
       players.human.units.mobs.push({
-        cell: "icon" + id,
+        position: { row: 0, column: 0 },
         name: name,
         strength: strength,
         movements: movements,
@@ -267,16 +308,20 @@ describe("TurnManager", () => {
 
       expect(players.human.units.mobs[0].movements).toBe(totalMovements);
       expect(iconTemplates.getHumanMob).toHaveBeenCalledWith(
-        id,
-        name,
-        totalMovements,
-        strength
+        players.human.units.mobs[0]
       );
-      expect(boardPainter.paint).toHaveBeenCalledWith("#cell00", "Human Mob");
+      expect(boardPainter.paint).toHaveBeenCalledWith(
+        { row: 0, column: 0 },
+        "Human Mob"
+      );
     });
 
     it("They aren't painted if they are killed on their last encounter", () => {
-      const mob = { cell: "icon00a", movements: 1, totalMovements: 2 };
+      const mob = {
+        position: { row: 0, column: 0 },
+        movements: 1,
+        totalMovements: 2,
+      };
       players.human.units.mobs.push(mob);
       board.addUnit(mob);
       encounter.check.mockImplementation(() => board.removeUnit(mob));
@@ -292,7 +337,7 @@ describe("TurnManager", () => {
       const totalMovements = 3;
 
       players.ai.units.mobs.push({
-        cell: "icon00e",
+        position: { row: 0, column: 0 },
         movements: 1,
         totalMovements: totalMovements,
       });

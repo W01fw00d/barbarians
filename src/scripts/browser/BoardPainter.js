@@ -1,15 +1,17 @@
+import { getCellId, getIconId } from "./domIds.js";
+
 export default function BoardPainter(iconTemplates) {
   this.iconTemplates = iconTemplates;
 
-  this.paint = function (selector, content) {
-    const element = document.querySelector(selector);
+  this.paint = function (position, content) {
+    const element = document.getElementById(getCellId(position));
     if (element) {
       element.innerHTML = content;
     }
   };
 
-  this.clearCell = function (y, x) {
-    document.getElementById(`cell${y}${x}`).innerHTML = "";
+  this.clearCell = function (position) {
+    document.getElementById(getCellId(position)).innerHTML = "";
   };
 
   this.eraseMap = function () {
@@ -40,7 +42,7 @@ export default function BoardPainter(iconTemplates) {
   ) {
     const cell = document.createElement("th");
     cell.className = "cell";
-    cell.id = `cell${rowIndex}${columnIndex}`;
+    cell.id = getCellId({ row: rowIndex, column: columnIndex });
     cell.innerHTML = icon;
     cell.style.backgroundImage = `url(${imageRoute}${ground})`;
     document.getElementById(`row${rowIndex}`).appendChild(cell);
@@ -51,21 +53,19 @@ export default function BoardPainter(iconTemplates) {
     }
   };
 
-  this.repaintTown = function (cell, unit, extraTitle) {
-    const { factionTag, stats, name } = unit;
-    const faction = factionTag.toLowerCase();
-    const { quantity, quality } = stats;
+  const repaintUnit = function (unit, image, extraTitle) {
+    const cell = document.getElementById(getCellId(unit.position));
+    const icon = cell.querySelector("a img");
 
-    const getAnnotation = () => {
-      const roman = "roman";
-      const factionsMap = {
-        roman: "A",
-        barbarian: "E",
-        nature: "N", //not really used here
-      };
+    icon.id = getIconId(unit);
+    icon.setAttribute("src", `./src/images/board/${image}.png`);
+    cell
+      .querySelector("a")
+      .setAttribute("title", `[${unit.name}]${extraTitle}`);
+  };
 
-      return factionsMap[faction || roman] || factionsMap[roman];
-    };
+  this.repaintTown = function (unit, extraTitle) {
+    const { factionTag, stats } = unit;
 
     const getIconByStrength = function (strength) {
       const availableIcons = [2, 3, 4, 5, 6];
@@ -75,58 +75,26 @@ export default function BoardPainter(iconTemplates) {
         : availableIcons[availableIcons.length - 1];
     };
 
-    const icon = document.querySelector(`${cell} a img`);
-    const newId = icon.id.replaceAt(icon.id.length - 1, getAnnotation());
+    const icon = getIconByStrength(stats.quantity + stats.quality);
 
-    icon.id = newId;
-    icon.setAttribute(
-      "src",
-      `./src/images/board/town/${faction.toLowerCase()}/${getIconByStrength(
-        quantity + quality
-      )}.png`
-    );
-    document
-      .querySelector(`${cell} a`)
-      .setAttribute("title", `[${name}]${extraTitle}`);
+    repaintUnit(unit, `town/${factionTag.toLowerCase()}/${icon}`, extraTitle);
   };
 
-  this.repaintMob = function (cell, unit, extraTitle) {
-    const { factionTag, strength, name, movements } = unit;
+  this.repaintMob = function (unit, extraTitle) {
+    const { factionTag, strength, movements } = unit;
     const faction = factionTag.toLowerCase();
+    const used = faction === "roman" && movements === 0 ? "grey/" : "";
+    const icon = this.iconTemplates.getSoldierIconByStrength(strength);
 
-    const getAnnotation = () => {
-      const roman = "roman";
-      const factionsMap = {
-        roman: "a",
-        barbarian: "e",
-        nature: "n", //not really used here
-      };
-
-      return factionsMap[faction || roman] || factionsMap[roman];
-    };
-
-    const icon = document.querySelector(`${cell} a img`);
-    const newId = icon.id.replaceAt(icon.id.length - 1, getAnnotation());
-
-    icon.id = newId;
-    icon.setAttribute(
-      "src",
-      `./src/images/board/mob/${faction.toLowerCase()}/${
-        faction === "roman" && movements === 0 ? "grey/" : ""
-      }${this.iconTemplates.getSoldierIconByStrength(strength)}.png`
-    );
-    document
-      .querySelector(`${cell} a`)
-      .setAttribute("title", `[${name}]${extraTitle}`);
+    repaintUnit(unit, `mob/${faction}/${used}${icon}`, extraTitle);
   };
 
-  this.selectCell = (cell, faction) => {
-    document.getElementById(cell).className = `cell selected-cell ${
-      faction ? faction.toLowerCase() : factionsMap.nature
-    }`;
+  this.selectUnit = (unit) => {
+    document.getElementById(getIconId(unit)).className =
+      `cell selected-cell ${unit.factionTag.toLowerCase()}`;
   };
 
-  this.unselectCell = (cell) => {
-    document.getElementById(cell).className = "cell";
+  this.unselectUnit = (unit) => {
+    document.getElementById(getIconId(unit)).className = "cell";
   };
 }
