@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Presenter from "../Presenter.js";
 
 describe("Presenter", () => {
@@ -27,6 +27,8 @@ describe("Presenter", () => {
       paint: vi.fn(),
       repaintMob: vi.fn(),
       repaintTown: vi.fn(),
+      selectUnit: vi.fn(),
+      unselectUnit: vi.fn(),
     };
     detailsPanelPainter = {
       showGold: vi.fn(),
@@ -47,7 +49,8 @@ describe("Presenter", () => {
       detailsPanelPainter,
       iconTemplates,
       { narrate: () => narration },
-      browserUtils
+      browserUtils,
+      true
     );
   });
 
@@ -165,5 +168,75 @@ describe("Presenter", () => {
     ]);
 
     expect(detailsPanelPainter.showGold.mock.calls).toEqual([[4]]);
+  });
+
+  describe(".play", () => {
+    const soldier = { ...createSoldier("ai"), typeTag: "Soldier" };
+    const town = { ...createTown("human"), typeTag: "Town" };
+    const gold = (amount) => ({
+      type: "GOLD_CHANGED",
+      player: "human",
+      gold: amount,
+    });
+    const getShownGold = () =>
+      detailsPanelPainter.showGold.mock.calls.map(([amount]) => amount);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("waits while the units are active", async () => {
+      const onEnd = vi.fn();
+      presenter
+        .play([
+          { type: "UNIT_ACTIVATED", unit: town },
+          gold(1),
+          { type: "UNIT_DEACTIVATED", unit: town },
+          { type: "AI_TURN_STARTED" },
+          { type: "UNIT_ACTIVATED", unit: soldier },
+          gold(2),
+          { type: "UNIT_DEACTIVATED", unit: soldier },
+          gold(3),
+        ])
+        .then(onEnd);
+
+      expect(boardPainter.selectUnit).toHaveBeenCalledWith(town);
+      expect(getShownGold()).toEqual([]);
+
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(getShownGold()).toEqual([1]);
+      expect(boardPainter.unselectUnit).toHaveBeenCalledWith(town);
+      expect(boardPainter.selectUnit).not.toHaveBeenCalledWith(soldier);
+
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(boardPainter.selectUnit).toHaveBeenCalledWith(soldier);
+      expect(getShownGold()).toEqual([1]);
+
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(getShownGold()).toEqual([1, 2]);
+      expect(onEnd).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(getShownGold()).toEqual([1, 2, 3]);
+      expect(onEnd).toHaveBeenCalled();
+    });
+
+    it("doesn't wait or select units if the animations are disabled", async () => {
+      presenter.enableAnimations = false;
+
+      await presenter.play([
+        { type: "AI_TURN_STARTED" },
+        { type: "UNIT_ACTIVATED", unit: soldier },
+        gold(1),
+        { type: "UNIT_DEACTIVATED", unit: soldier },
+      ]);
+
+      expect(getShownGold()).toEqual([1]);
+      expect(boardPainter.selectUnit).not.toHaveBeenCalled();
+    });
   });
 });

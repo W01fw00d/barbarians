@@ -1,11 +1,36 @@
+const ONE_SECOND = 1000;
+
+// How long to wait after showing an event, when a whole turn is played
+const getDelay = ({ type, unit }) => {
+  switch (type) {
+    case "AI_TURN_STARTED":
+      return ONE_SECOND * 2;
+
+    case "UNIT_ACTIVATED":
+      return ONE_SECOND;
+
+    case "UNIT_DEACTIVATED":
+      return unit.typeTag === "Town" ? 0 : ONE_SECOND;
+
+    default:
+      return 0;
+  }
+};
+
+const sleep = (milliseconds) =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds));
+
 // Shows on the browser the events returned by the game rules (see game/events.js)
 export default function Presenter(
   boardPainter,
   detailsPanelPainter,
   iconTemplates,
   soundManager,
-  browserUtils
+  browserUtils,
+  enableAnimations
 ) {
+  this.enableAnimations = enableAnimations;
+
   const getIcon = (unit) => {
     switch (unit.player) {
       case "human":
@@ -91,8 +116,32 @@ export default function Presenter(
         detailsPanelPainter.showGold(gold);
       }
     },
+
+    AI_TURN_STARTED: () => {},
+
+    UNIT_ACTIVATED: ({ unit }) => {
+      if (this.enableAnimations) {
+        boardPainter.selectUnit(unit);
+      }
+    },
+
+    UNIT_DEACTIVATED: ({ unit }) => boardPainter.unselectUnit(unit),
   };
 
+  // Shows the events immediately
   this.present = (events) =>
     events.forEach((event) => handlers[event.type](event));
+
+  // Shows the events of a whole turn one by one, with delays so the player can follow them.
+  // The returned promise is resolved when everything has been shown
+  this.play = async (events) => {
+    for (const event of events) {
+      this.present([event]);
+
+      const delay = this.enableAnimations ? getDelay(event) : 0;
+      if (delay > 0) {
+        await sleep(delay);
+      }
+    }
+  };
 }

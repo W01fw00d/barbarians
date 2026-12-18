@@ -101,9 +101,10 @@ export default function BoardPainter(iconTemplates) {
       .classList.add(...getHighlightClasses(unit));
   };
 
+  // The unit could have died after it was selected
   this.unselectUnit = (unit) => {
     document
       .getElementById(getIconId(unit))
-      .classList.remove(...getHighlightClasses(unit));
+      ?.classList.remove(...getHighlightClasses(unit));
   };
 }

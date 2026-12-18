@@ -3,37 +3,22 @@ import Board from "../../board/Board.js";
 import UnitFactory from "../../units/UnitFactory.js";
 import TurnManager from "../TurnManager.js";
 
-const flushAsyncCallbacks = () =>
-  new Promise((resolve) => setTimeout(resolve, 0));
-
 describe("TurnManager", () => {
-  const getEvents = (type) =>
-    presenter.present.mock.calls
-      .flatMap(([events]) => events)
-      .filter((event) => event.type === type);
-  let currentMapLevel, encounter, levelManager, namesManager;
-  let board, presenter, animationManager, turnManager, players;
+  let encounter, namesManager, board, turnManager, players;
+
+  // Ends the turn, and returns the events of a type
+  const endTurn = (type) =>
+    turnManager.endTurn(players).filter((event) => event.type === type);
 
   beforeEach(() => {
-    currentMapLevel = 1;
     encounter = { check: vi.fn(() => []) };
-    levelManager = { checkEndOfLevelCondition: vi.fn() };
     namesManager = { getRandomName: vi.fn(() => "Mock Name") };
     board = new Board();
-    presenter = { present: vi.fn() };
-    animationManager = {
-      enableAnimations: false,
-      sleepHalfStep: vi.fn(() => Promise.resolve()),
-    };
 
     turnManager = new TurnManager(
       encounter,
-      levelManager,
       namesManager,
       board,
-      {},
-      presenter,
-      animationManager,
       new UnitFactory()
     );
 
@@ -46,17 +31,15 @@ describe("TurnManager", () => {
       name: "ai",
       gold: 1,
       units: { mobs: [], towns: [] },
+      chooseMoves: () => [],
+      chooseUpgrades: () => [],
     };
     players = { human, ai };
-    players.ai.performTurn = vi.fn((endAITurn, checkEncounter) => {
-      players.ai.units.mobs.forEach(checkEncounter);
-      endAITurn();
-    });
   });
 
   //endTurn
   describe("When turn is finished and a Human Town has empty space", () => {
-    it("A new Human Soldier will be created", async () => {
+    it("A new Human Soldier will be created", () => {
       const position = { row: 1, column: 0 };
 
       players.human.units.towns.push({
@@ -67,10 +50,9 @@ describe("TurnManager", () => {
         },
       });
 
-      turnManager.endTurn(currentMapLevel, players);
-      await flushAsyncCallbacks();
+      const events = endTurn("UNIT_SPAWNED");
 
-      expect(getEvents("UNIT_SPAWNED")).toEqual([
+      expect(events).toEqual([
         { type: "UNIT_SPAWNED", unit: players.human.units.mobs[0] },
       ]);
       expect(players.human.units.mobs[0]).toMatchObject({
@@ -86,7 +68,7 @@ describe("TurnManager", () => {
   });
 
   describe("When turn is finished and a Town has no empty spaces", () => {
-    it("A new Soldier will NOT be created on out-of-bottom-bounds", async () => {
+    it("A new Soldier will NOT be created on out-of-bottom-bounds", () => {
       const position = { row: 7, column: 3 };
 
       [
@@ -103,15 +85,14 @@ describe("TurnManager", () => {
         },
       });
 
-      turnManager.endTurn(currentMapLevel, players);
-      await flushAsyncCallbacks();
+      const events = endTurn("UNIT_SPAWNED");
 
-      expect(getEvents("UNIT_SPAWNED")).toEqual([]);
+      expect(events).toEqual([]);
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
 
-    it("A new Soldier will NOT be created on out-of-top-bounds", async () => {
+    it("A new Soldier will NOT be created on out-of-top-bounds", () => {
       const position = { row: 0, column: 3 };
 
       [
@@ -128,15 +109,14 @@ describe("TurnManager", () => {
         },
       });
 
-      turnManager.endTurn(currentMapLevel, players);
-      await flushAsyncCallbacks();
+      const events = endTurn("UNIT_SPAWNED");
 
-      expect(getEvents("UNIT_SPAWNED")).toEqual([]);
+      expect(events).toEqual([]);
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
 
-    it("A new Soldier will NOT be created on out-of-right-bounds", async () => {
+    it("A new Soldier will NOT be created on out-of-right-bounds", () => {
       const position = { row: 3, column: 7 };
 
       [
@@ -153,15 +133,14 @@ describe("TurnManager", () => {
         },
       });
 
-      turnManager.endTurn(currentMapLevel, players);
-      await flushAsyncCallbacks();
+      const events = endTurn("UNIT_SPAWNED");
 
-      expect(getEvents("UNIT_SPAWNED")).toEqual([]);
+      expect(events).toEqual([]);
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
 
-    it("A new Soldier will NOT be created on out-of-left-bounds", async () => {
+    it("A new Soldier will NOT be created on out-of-left-bounds", () => {
       const position = { row: 3, column: 0 };
 
       [
@@ -178,17 +157,16 @@ describe("TurnManager", () => {
         },
       });
 
-      turnManager.endTurn(currentMapLevel, players);
-      await flushAsyncCallbacks();
+      const events = endTurn("UNIT_SPAWNED");
 
-      expect(getEvents("UNIT_SPAWNED")).toEqual([]);
+      expect(events).toEqual([]);
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
   });
 
   describe("When turn is finished and Town has empty spaces but only 1 quantity", () => {
-    it("Only 1 new Soldier will be created", async () => {
+    it("Only 1 new Soldier will be created", () => {
       const position = { row: 1, column: 0 };
 
       players.human.units.towns.push({
@@ -199,17 +177,16 @@ describe("TurnManager", () => {
         },
       });
 
-      turnManager.endTurn(currentMapLevel, players);
-      await flushAsyncCallbacks();
+      const events = endTurn("UNIT_SPAWNED");
 
-      expect(getEvents("UNIT_SPAWNED").length).toBe(1);
+      expect(events.length).toBe(1);
       expect(encounter.check).toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(1);
     });
   });
 
   describe("When turn is finished and an AI Town has empty space", () => {
-    it("A new AI Soldier will be created", async () => {
+    it("A new AI Soldier will be created", () => {
       const position = { row: 1, column: 0 };
 
       players.ai.units.towns.push({
@@ -220,10 +197,9 @@ describe("TurnManager", () => {
         },
       });
 
-      turnManager.endTurn(currentMapLevel, players);
-      await flushAsyncCallbacks();
+      const events = endTurn("UNIT_SPAWNED");
 
-      expect(getEvents("UNIT_SPAWNED").length).toBe(1);
+      expect(events.length).toBe(1);
       expect(encounter.check).toHaveBeenCalled();
       expect(players.ai.units.mobs.length).toBe(1);
     });
@@ -258,37 +234,27 @@ describe("TurnManager", () => {
           { row: 7, column: 6 },
         ],
       ],
-    ])(
-      "%o only creates Soldiers inside of the board",
-      async (position, mobs) => {
-        players.ai.units.towns.push({
-          position,
-          stats: { quantity: 4, quality: 1 },
-        });
+    ])("%o only creates Soldiers inside of the board", (position, mobs) => {
+      players.ai.units.towns.push({
+        position,
+        stats: { quantity: 4, quality: 1 },
+      });
 
-        turnManager.endTurn(currentMapLevel, players);
-        await flushAsyncCallbacks();
+      turnManager.endTurn(players);
 
-        expect(players.ai.units.mobs.map((mob) => mob.position)).toEqual(mobs);
-      }
-    );
+      expect(players.ai.units.mobs.map((mob) => mob.position)).toEqual(mobs);
+    });
   });
   describe("When turn is finished and the level has not ended", () => {
     it("Human and AI will gain 3 gold", () => {
-      turnManager.endTurn(currentMapLevel, players);
+      const events = endTurn("GOLD_CHANGED");
 
       expect(players.ai.gold).toBe(4);
       expect(players.human.gold).toBe(4);
-      expect(getEvents("GOLD_CHANGED")).toEqual([
+      expect(events).toEqual([
         { type: "GOLD_CHANGED", player: "human", gold: 4 },
         { type: "GOLD_CHANGED", player: "ai", gold: 4 },
       ]);
-    });
-
-    it("The End of Level Condition is checked", () => {
-      turnManager.endTurn(currentMapLevel, players);
-
-      expect(levelManager.checkEndOfLevelCondition).toHaveBeenCalled();
     });
   });
   describe("When turn is finished and a Human Soldier exists", () => {
@@ -307,10 +273,10 @@ describe("TurnManager", () => {
       });
       board.addUnit(players.human.units.mobs[0]);
 
-      turnManager.endTurn(currentMapLevel, players);
+      const events = endTurn("UNIT_UPDATED");
 
       expect(players.human.units.mobs[0].movements).toBe(totalMovements);
-      expect(getEvents("UNIT_UPDATED")).toEqual([
+      expect(events).toEqual([
         { type: "UNIT_UPDATED", unit: players.human.units.mobs[0] },
       ]);
     });
@@ -328,14 +294,14 @@ describe("TurnManager", () => {
         return [];
       });
 
-      turnManager.endTurn(currentMapLevel, players);
+      const events = endTurn("UNIT_UPDATED");
 
-      expect(getEvents("UNIT_UPDATED")).toEqual([]);
+      expect(events).toEqual([]);
     });
   });
 
   describe("When turn is finished and an AI Soldier exists", () => {
-    it("They recover all their movements", () => {
+    it("They recover all their movements after moving", () => {
       const totalMovements = 3;
 
       players.ai.units.mobs.push({
@@ -344,9 +310,103 @@ describe("TurnManager", () => {
         totalMovements: totalMovements,
       });
 
-      turnManager.endTurn(currentMapLevel, players);
+      players.ai.chooseMoves = () => [
+        { unit: players.ai.units.mobs[0], to: null },
+      ];
+
+      turnManager.endTurn(players);
 
       expect(players.ai.units.mobs[0].movements).toBe(totalMovements);
+    });
+  });
+
+  describe("When a Soldier dies on the encounters at the end of the turn", () => {
+    it.each(["human", "ai"])("the next %s one is also checked", (player) => {
+      const createMob = (column) => ({
+        position: { row: 0, column },
+        movements: 0,
+        totalMovements: 2,
+      });
+      const { mobs } = players[player].units;
+      const dead = createMob(0);
+      const next = createMob(5);
+      mobs.push(dead, next);
+      mobs.forEach(board.addUnit);
+      encounter.check.mockImplementation((unit) => {
+        if (unit === dead) {
+          board.removeUnit(unit);
+          mobs.splice(mobs.indexOf(unit), 1);
+        }
+        return [];
+      });
+
+      turnManager.endTurn(players);
+
+      expect(encounter.check).toHaveBeenCalledWith(next, players);
+      expect(mobs).toEqual([next]);
+      expect(next.movements).toBe(player === "human" ? 2 : 0);
+    });
+  });
+
+  describe("When the AI plays its turn", () => {
+    const to = { row: 0, column: 1 };
+    let unit;
+
+    beforeEach(() => {
+      unit = { position: { row: 0, column: 0 }, movements: 1 };
+      unit.totalMovements = 1;
+      players.ai.moveSoldier = vi.fn(() => [{ type: "UNIT_MOVED" }]);
+    });
+
+    it("moves the soldiers it chooses, and checks their encounters", () => {
+      players.ai.chooseMoves = () => [{ unit, to }];
+      encounter.check.mockReturnValue([{ type: "UNIT_UPDATED" }]);
+
+      const events = turnManager.endTurn(players);
+
+      expect(players.ai.moveSoldier).toHaveBeenCalledWith(unit, to);
+      expect(encounter.check).toHaveBeenCalledWith(unit, players);
+      expect(events.map(({ type }) => type)).toEqual([
+        "AI_TURN_STARTED",
+        "UNIT_ACTIVATED",
+        "UNIT_MOVED",
+        "UNIT_UPDATED",
+        "UNIT_DEACTIVATED",
+        "GOLD_CHANGED",
+        "GOLD_CHANGED",
+      ]);
+    });
+
+    it("doesn't move the soldiers that don't have where to go", () => {
+      players.ai.chooseMoves = () => [{ unit, to: null }];
+
+      turnManager.endTurn(players);
+
+      expect(players.ai.moveSoldier).not.toHaveBeenCalled();
+      expect(encounter.check).toHaveBeenCalledWith(unit, players);
+    });
+
+    it("does each upgrade before choosing the next one", () => {
+      const calls = [];
+      players.ai.upgradeTown = (_town, stat) => {
+        calls.push(`upgrade ${stat}`);
+        return [];
+      };
+      players.ai.chooseUpgrades = function* () {
+        calls.push("choose quality");
+        yield { town: {}, stat: "quality" };
+        calls.push("choose quantity");
+        yield { town: {}, stat: "quantity" };
+      };
+
+      turnManager.endTurn(players);
+
+      expect(calls).toEqual([
+        "choose quality",
+        "upgrade quality",
+        "choose quantity",
+        "upgrade quantity",
+      ]);
     });
   });
 });

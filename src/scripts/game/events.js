@@ -56,3 +56,17 @@ export const goldChanged = ({ name, gold }) => ({
   player: name,
   gold,
 });
+
+// A unit starts and finishes doing something during the turn: a town produces soldiers, or an AI soldier moves.
+// What happens in the middle is told by other events
+export const unitActivated = (unit) => ({
+  type: "UNIT_ACTIVATED",
+  unit: structuredClone(unit),
+});
+
+export const unitDeactivated = (unit) => ({
+  type: "UNIT_DEACTIVATED",
+  unit: structuredClone(unit),
+});
+
+export const aiTurnStarted = () => ({ type: "AI_TURN_STARTED" });

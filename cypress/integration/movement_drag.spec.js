@@ -100,4 +100,17 @@ context("Human Soldiers movements using drag and drop", () => {
       cy.get("#icon72a").should("exist");
     });
   });
+
+  it("Player cannot move a soldier by dragging while the AI turn is being shown", () => {
+    start();
+    cy.get("#enable_animations").check({ force: true });
+
+    cy.get("#end_turn").click();
+    cy.get("#tooltip32a").drag("#cell42");
+    cy.get("#icon42a").should("not.exist");
+
+    cy.get("#end_turn", { timeout: 20000 }).should("be.enabled");
+    cy.get("#tooltip32a").drag("#cell42");
+    cy.get("#icon42a").should("exist");
+  });
 });

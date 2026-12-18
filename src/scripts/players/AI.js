@@ -1,18 +1,8 @@
 import getNeighbours from "../board/getNeighbours.js";
 import Player from "./Player.js";
 
-export default function AI(
-  board,
-  boardPainter,
-  presenter,
-  animationManager,
-  random
-) {
+export default function AI(board, random) {
   Player.call(this, board);
-  // Only for highlighting units: everything else is shown through the presenter
-  this.boardPainter = boardPainter;
-  this.presenter = presenter;
-  this.animationManager = animationManager;
   this.random = random;
 
   this.name = "ai";
@@ -40,116 +30,66 @@ AI.prototype.shuffle = function (array) {
   return array;
 };
 
-// Performs the AI enemy turn: it behaves quite randomly for now
-AI.prototype.performTurn = function (endAITurn, checkEncounter) {
-  const improveTowns = () => {
-    // Randomly reorder towns array
-    this.shuffle(this.units.towns).forEach((town) => {
-      // If random number is 1, quality won't be improved; if it's 2, quantity won't be improved
-      const lazy = Math.round(this.random.next() * 5);
-      const stats = town.stats;
+// Chooses the moves of its soldiers one by one: each one has to be done before asking for the next one.
+// It behaves quite randomly for now
+AI.prototype.chooseMoves = function* () {
+  const activeSoldiers = this.units.mobs.filter(
+    () => Math.round(this.random.next() * 5) !== 1
+  );
 
-      if (this.gold >= stats.qualityUpgradePrice && lazy !== 1) {
-        this.presenter.present(this.upgradeTown(town, "quality"));
-      }
+  while (activeSoldiers.length > 0) {
+    const unit = activeSoldiers.pop();
 
-      if (this.gold >= stats.quantityUpgradePrice && lazy !== 2) {
-        this.presenter.present(this.upgradeTown(town, "quantity"));
-      }
-    });
-  };
-
-  let lazy;
-  let activeSoldiers = [];
-  this.units.mobs.forEach((mob) => {
-    lazy = Math.round(this.random.next() * 5);
-
-    if (lazy != 1) {
-      activeSoldiers.push(mob);
-    }
-  });
-
-  let currentSoldier;
-  const performNextMovement = () => {
-    this.animationManager.sleepOneStep().then(() => {
-      currentSoldier = activeSoldiers.pop();
-      if (currentSoldier) {
-        this.animationManager.enableAnimations &&
-          this.boardPainter.selectUnit(currentSoldier);
-
-        this.animationManager.sleepHalfStep().then(() => {
-          this.presenter.present(this.moveSoldierRandom(currentSoldier));
-          checkEncounter(currentSoldier);
-        });
-      }
-
-      if (activeSoldiers.length > 0) {
-        performNextMovement();
-      } else {
-        this.animationManager.sleepOneStep().then(() => {
-          improveTowns();
-          endAITurn();
-        });
-      }
-    });
-  };
-
-  performNextMovement();
+    yield { unit, to: this.chooseRandomTarget(unit) };
+  }
 };
 
-// Move enemy soldiers randomly. Returns the events of what happened
-AI.prototype.moveSoldierRandom = function (unit) {
-  let movements = unit.movements,
-    equals = true,
-    iteration = getNeighbours(unit.position.row, unit.position.column),
-    randomIndex,
-    randomCell,
-    randomCell1,
-    randomCell2,
-    nIterations,
-    cell_aux,
-    iterationLength,
-    events = [];
+// Chooses the upgrades of its towns one by one: each one has to be done before asking for the next one
+AI.prototype.chooseUpgrades = function* () {
+  // Randomly reorder towns array
+  for (const town of this.shuffle(this.units.towns)) {
+    // If random number is 1, quality won't be improved; if it's 2, quantity won't be improved
+    const lazy = Math.round(this.random.next() * 5);
 
-  iterationLength = iteration.length;
-
-  // Randomly reorder posible directions array
-  nIterations = Math.round(this.random.next() * iterationLength);
-
-  while (nIterations > 0) {
-    while (equals) {
-      equals = false;
-      randomCell1 = Math.abs(
-        Math.round(this.random.next() * (iteration.length - 1))
-      );
-      randomCell2 = Math.abs(
-        Math.round(this.random.next() * (iteration.length - 1))
-      );
-
-      if (randomCell1 == randomCell2) {
-        equals = true;
-      }
+    if (this.gold >= town.stats.qualityUpgradePrice && lazy !== 1) {
+      yield { town, stat: "quality" };
     }
 
-    cell_aux = iteration[randomCell1];
-    iteration[randomCell1] = iteration[randomCell2];
-    iteration[randomCell2] = cell_aux;
+    if (this.gold >= town.stats.quantityUpgradePrice && lazy !== 2) {
+      yield { town, stat: "quantity" };
+    }
+  }
+};
 
+// Returns the position of a random empty cell next to the unit, or null if there aren't any
+AI.prototype.chooseRandomTarget = function (unit) {
+  const cells = getNeighbours(unit.position.row, unit.position.column);
+  const getRandomIndex = () =>
+    Math.round(this.random.next() * (cells.length - 1));
+
+  // Randomly reorder posible directions array
+  let nIterations = Math.round(this.random.next() * cells.length);
+  let index1, index2;
+
+  while (nIterations > 0) {
+    while (index1 === index2) {
+      index1 = getRandomIndex();
+      index2 = getRandomIndex();
+    }
+
+    [cells[index1], cells[index2]] = [cells[index2], cells[index1]];
     nIterations--;
   }
 
-  while (unit.movements === movements && iteration.length > 0) {
-    randomIndex = Math.abs(
-      Math.round(this.random.next() * (iteration.length - 1))
-    );
-    randomCell = iteration[randomIndex];
+  while (cells.length > 0) {
+    const [cell] = cells.splice(getRandomIndex(), 1);
 
-    events = this.moveSoldier(unit, randomCell);
-
-    iteration.splice(randomIndex, 1);
+    if (this.board.isEmpty(cell)) {
+      return cell;
+    }
   }
 
-  return events;
+  return null;
 };
 
 // WIP
