@@ -28,8 +28,8 @@ describe("Presenter", () => {
       paintUnit: vi.fn(),
       repaintMob: vi.fn(),
       repaintTown: vi.fn(),
-      selectUnit: vi.fn(),
-      unselectUnit: vi.fn(),
+      highlightUnit: vi.fn(),
+      clearHighlight: vi.fn(),
     };
     detailsPanelPainter = {
       showGold: vi.fn(),
@@ -200,16 +200,16 @@ describe("Presenter", () => {
         ])
         .then(onEnd);
 
-      expect(boardPainter.selectUnit).toHaveBeenCalledWith(town);
+      expect(boardPainter.highlightUnit).toHaveBeenCalledWith(town);
       expect(getShownGold()).toEqual([]);
 
       await vi.advanceTimersByTimeAsync(1000);
       expect(getShownGold()).toEqual([1]);
-      expect(boardPainter.unselectUnit).toHaveBeenCalledWith(town);
-      expect(boardPainter.selectUnit).not.toHaveBeenCalledWith(soldier);
+      expect(boardPainter.clearHighlight).toHaveBeenCalledTimes(1);
+      expect(boardPainter.highlightUnit).not.toHaveBeenCalledWith(soldier);
 
       await vi.advanceTimersByTimeAsync(2000);
-      expect(boardPainter.selectUnit).toHaveBeenCalledWith(soldier);
+      expect(boardPainter.highlightUnit).toHaveBeenCalledWith(soldier);
       expect(getShownGold()).toEqual([1]);
 
       await vi.advanceTimersByTimeAsync(1000);
@@ -232,7 +232,7 @@ describe("Presenter", () => {
       ]);
 
       expect(getShownGold()).toEqual([1]);
-      expect(boardPainter.selectUnit).not.toHaveBeenCalled();
+      expect(boardPainter.highlightUnit).not.toHaveBeenCalled();
     });
   });
 });

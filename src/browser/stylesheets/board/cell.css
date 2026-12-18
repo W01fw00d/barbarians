@@ -1,4 +1,6 @@
+/* Over the next cells, as they would cover part of the outline */
 .selected-cell {
+  z-index: 1;
   outline-offset: 0px;
 }
 
@@ -11,5 +13,5 @@
 }
 
 .selected-cell.nature {
-  outline: 3px dashed var(--lightGrey);
+  outline: 3px dashed var(--white);
 }

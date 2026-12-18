@@ -1,10 +1,5 @@
 // The panel where the player can enable or disable the narration, the animations and the modals
-export default function OptionsPanel(
-  detailsPanelPainter,
-  presenter,
-  soundManager,
-  browserUtils
-) {
+export default function OptionsPanel(presenter, soundManager, browserUtils) {
   const toggleButton = document.getElementById("toggle-options");
   const panel = document.getElementById("options");
 
@@ -19,8 +14,6 @@ export default function OptionsPanel(
   };
 
   toggleButton.addEventListener("click", () => {
-    detailsPanelPainter.hide();
-
     if (panel.classList.contains("hidden-div")) {
       open();
     } else {
