@@ -12,17 +12,12 @@ export default function DetailsPanelPainter() {
     getElement("gold").value = gold;
   };
 
-  // onUpgrade is called with the stat that the player wants to improve: "quantity" or "quality"
-  this.showHumanTownPanel = function (name, stats, onUpgrade) {
+  this.showHumanTownPanel = function (name, stats) {
     updateDataLabels("Roman", "Town", name);
     this.updateTownStats(stats);
     showElement("improve_quantity");
     showElement("improve_quality");
     showElement("prod");
-
-    //TODO Clicking on improve quantity shouldn close the details panel when success
-    getElement("improve_quantity").onclick = () => onUpgrade("quantity");
-    getElement("improve_quality").onclick = () => onUpgrade("quality");
 
     paintBackground("roman town");
     showTownDetails();
