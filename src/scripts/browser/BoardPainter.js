@@ -89,12 +89,21 @@ export default function BoardPainter(iconTemplates) {
     repaintUnit(unit, `mob/${faction}/${used}${icon}`, extraTitle);
   };
 
+  const getHighlightClasses = (unit) => [
+    "selected-cell",
+    unit.factionTag.toLowerCase(),
+  ];
+
+  // The rest of the classes have to be kept, as "icon" is needed to bind the clicks
   this.selectUnit = (unit) => {
-    document.getElementById(getIconId(unit)).className =
-      `cell selected-cell ${unit.factionTag.toLowerCase()}`;
+    document
+      .getElementById(getIconId(unit))
+      .classList.add(...getHighlightClasses(unit));
   };
 
   this.unselectUnit = (unit) => {
-    document.getElementById(getIconId(unit)).className = "cell";
+    document
+      .getElementById(getIconId(unit))
+      .classList.remove(...getHighlightClasses(unit));
   };
 }
