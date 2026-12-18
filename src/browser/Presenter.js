@@ -109,11 +109,11 @@ export default function Presenter(
 
     UNIT_ACTION_STARTED: ({ unit }) => {
       if (this.enableAnimations) {
-        boardPainter.selectUnit(unit);
+        boardPainter.highlightUnit(unit);
       }
     },
 
-    UNIT_ACTION_ENDED: ({ unit }) => boardPainter.unselectUnit(unit),
+    UNIT_ACTION_ENDED: () => boardPainter.clearHighlight(),
   };
 
   // Shows the events immediately

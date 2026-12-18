@@ -59,10 +59,10 @@ export default function Game(
   // Browser
   const browserUtils = new BrowserUtils(enableModals);
   const soundManager = new SoundManager(muteNarration);
-  const iconTemplates = new IconTemplates();
+  const boardPainter = new BoardPainter(new IconTemplates());
   const detailsPanelPainter = new DetailsPanelPainter();
   const presenter = new Presenter(
-    new BoardPainter(iconTemplates),
+    boardPainter,
     detailsPanelPainter,
     soundManager,
     browserUtils,
@@ -74,13 +74,9 @@ export default function Game(
     commandRunner,
     new LevelManager(browserUtils, mapDesign, soundManager, startingMapLevel),
     presenter,
+    boardPainter,
     detailsPanelPainter,
-    new OptionsPanel(
-      detailsPanelPainter,
-      presenter,
-      soundManager,
-      browserUtils
-    ),
+    new OptionsPanel(presenter, soundManager, browserUtils),
     new TopBar()
   );
 

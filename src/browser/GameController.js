@@ -5,6 +5,7 @@ export default function GameController(
   commandRunner,
   levelManager,
   presenter,
+  boardPainter,
   detailsPanelPainter,
   optionsPanel,
   topBar
@@ -19,13 +20,10 @@ export default function GameController(
     this.clearSelection();
   };
 
+  // The selected unit is highlighted and on the details panel. It's the only one that can be moved, upgraded or destroyed
   this.clearSelection = () => {
-    this.selection = {
-      // The unit on the details panel, which its buttons upgrade or destroy
-      shownUnit: null,
-      // The soldier that moves when a cell is clicked. The player can look at other units before moving it
-      movingSoldier: null,
-    };
+    this.selectedUnit = null;
+    boardPainter.clearHighlight();
     detailsPanelPainter.hide();
   };
 
@@ -35,12 +33,9 @@ export default function GameController(
     }
 
     optionsPanel.close();
+    this.selectedUnit = unit;
+    boardPainter.highlightUnit(unit);
     detailsPanelPainter.showUnit(unit);
-
-    this.selection.shownUnit = unit;
-    if (unit.player === "human" && unit.movements > 0) {
-      this.selection.movingSoldier = unit;
-    }
   };
 
   // The only way for the player to change the state of the game

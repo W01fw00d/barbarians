@@ -17,6 +17,8 @@ export default function InputHandler(game, board) {
   // Elements like the mountains are inside of a cell, so they count as that cell
   const getCell = (event) => event.target.closest(".cell");
 
+  const canMove = (unit) => unit?.player === "human" && unit.movements > 0;
+
   onClick("board", (event) => {
     const cell = getCell(event);
     if (!cell) {
@@ -24,12 +26,15 @@ export default function InputHandler(game, board) {
     }
 
     const position = getPosition(cell.id);
-    const { movingSoldier } = game.selection;
+    const { selectedUnit } = game;
 
     if (event.target.classList.contains("icon")) {
       game.selectUnit(board.getUnit(position));
-    } else if (movingSoldier && getCellId(movingSoldier.position) !== cell.id) {
-      game.dispatch(move(movingSoldier, position));
+    } else if (
+      canMove(selectedUnit) &&
+      getCellId(selectedUnit.position) !== cell.id
+    ) {
+      game.dispatch(move(selectedUnit, position));
     }
   });
 
@@ -63,17 +68,20 @@ export default function InputHandler(game, board) {
     }
   });
 
-  onClick("close", () => game.clearSelection());
+  // Opening the options also closes the details panel
+  ["close", "toggle-options"].forEach((id) =>
+    onClick(id, () => game.clearSelection())
+  );
 
   ["quantity", "quality", "strength"].forEach((stat) =>
     onClick(`improve_${stat}`, () =>
-      game.dispatch(upgrade(game.selection.shownUnit, stat))
+      game.dispatch(upgrade(game.selectedUnit, stat))
     )
   );
 
   onClick("destroy", () => {
     if (confirm("Do you want to destroy current soldier?")) {
-      game.dispatch(destroyUnit(game.selection.shownUnit));
+      game.dispatch(destroyUnit(game.selectedUnit));
     }
   });
 

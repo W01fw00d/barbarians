@@ -3,14 +3,30 @@
 import { start, click, endTurn, moreStrength } from "../utils/ui.js";
 
 context("Selection of units", () => {
-  it("Player can look at other units before moving the selected soldier", () => {
+  const isSelected = (icon) => {
+    cy.get("#info").should("be.visible");
+    cy.get("#board .selected-cell")
+      .should("have.length", 1)
+      .and("have.id", icon);
+  };
+
+  const isNothingSelected = () => {
+    cy.get("#info").should("not.be.visible");
+    cy.get("#board .selected-cell").should("not.exist");
+  };
+
+  it("A soldier cannot be moved after selecting another unit, until it's selected again", () => {
     start();
 
     click("#icon32a");
     click("#icon03n");
     cy.get("#type").should("have.value", "Wolves");
     click("#cell31");
+    cy.get("#icon32a").should("exist");
+    cy.get("#icon31a").should("not.exist");
 
+    click("#icon32a");
+    click("#cell31");
     cy.get("#icon31a").should("exist");
   });
 
@@ -19,6 +35,18 @@ context("Selection of units", () => {
 
     click("#icon32a");
     click("#close");
+    click("#cell31");
+
+    cy.get("#icon32a").should("exist");
+    cy.get("#icon31a").should("not.exist");
+  });
+
+  it("A soldier cannot be moved after opening the options", () => {
+    start();
+
+    click("#icon32a");
+    click("#toggle-options");
+    cy.get("#info").should("not.be.visible");
     click("#cell31");
 
     cy.get("#icon32a").should("exist");
@@ -56,5 +84,48 @@ context("Selection of units", () => {
     click("#destroy");
     cy.get("#icon23a").should("not.exist");
     cy.get("#icon70a").should("exist");
+  });
+
+  it("The unit on the details panel is the highlighted one", () => {
+    start();
+    isNothingSelected();
+
+    click("#icon32a");
+    isSelected("icon32a");
+    moreStrength();
+    isSelected("icon32a");
+
+    ["icon03n", "icon11A", "icon16N", "icon45e"].forEach((icon) => {
+      click(`#${icon}`);
+      isSelected(icon);
+    });
+
+    click("#close");
+    isNothingSelected();
+  });
+
+  it("Nothing is selected after moving, opening the options, ending the turn or resetting the map", () => {
+    start();
+
+    click("#icon32a");
+    click("#cell31");
+    isNothingSelected();
+
+    click("#icon31a");
+    isSelected("icon31a");
+    click("#toggle-options");
+    isNothingSelected();
+    click("#toggle-options");
+
+    click("#icon45e");
+    isSelected("icon45e");
+    endTurn();
+    isNothingSelected();
+
+    click("#icon11A");
+    isSelected("icon11A");
+    cy.on("window:confirm", () => true);
+    click("#reset_map");
+    isNothingSelected();
   });
 });

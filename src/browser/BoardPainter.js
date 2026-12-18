@@ -89,22 +89,20 @@ export default function BoardPainter(iconTemplates) {
     repaintUnit(unit, `mob/${faction}/${used}${icon}`, extraTitle);
   };
 
-  const getHighlightClasses = (unit) => [
-    "selected-cell",
-    unit.factionTag.toLowerCase(),
-  ];
-
-  // The rest of the classes have to be kept, as "icon" is needed to bind the clicks
-  this.selectUnit = (unit) => {
+  // Highlights a unit. Only one can be highlighted at a time
+  this.highlightUnit = (unit) => {
+    this.clearHighlight();
     document
       .getElementById(getIconId(unit))
-      .classList.add(...getHighlightClasses(unit));
+      .classList.add("selected-cell", unit.factionTag.toLowerCase());
   };
 
-  // The unit could have died after it was selected
-  this.unselectUnit = (unit) => {
+  // It doesn't need the unit, as it could have moved, died or changed its faction after it was highlighted
+  this.clearHighlight = () => {
     document
-      .getElementById(getIconId(unit))
-      ?.classList.remove(...getHighlightClasses(unit));
+      .querySelectorAll("#board .selected-cell")
+      .forEach(({ classList }) =>
+        classList.remove("selected-cell", "roman", "barbarian", "nature")
+      );
   };
 }
