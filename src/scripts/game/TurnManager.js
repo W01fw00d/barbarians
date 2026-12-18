@@ -1,4 +1,3 @@
-import getCoordinates from "../board/getCoordinates.js";
 import getNeighbours from "../board/getNeighbours.js";
 
 export default function TurnManager(
@@ -8,7 +7,8 @@ export default function TurnManager(
   iconTemplates,
   board,
   boardPainter,
-  animationManager
+  animationManager,
+  unitFactory
 ) {
   this.encounter = encounter;
   this.levelManager = levelManager;
@@ -17,19 +17,14 @@ export default function TurnManager(
   this.board = board;
   this.boardPainter = boardPainter;
   this.animationManager = animationManager;
+  this.unitFactory = unitFactory;
 }
 
 // Iterates through towns array and, if possible, generate soldiers equals to the quantity variable; with strength equals to quality variable
 TurnManager.prototype.generateSoldiers = function (player, players, callback) {
   let quantity,
-    quality,
-    annotation,
     movements,
-    image,
-    html,
     mobTemplate,
-    typeTag,
-    factionTag,
     randomName,
     towns = player.units.towns,
     mobs = player.units.mobs;
@@ -38,54 +33,34 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
 
   const spawnMobsFromTown = (town) => {
     quantity = town.stats.quantity;
-    quality = town.stats.quality;
 
-    const { row: townRow, column: townColumn } = getCoordinates(town.cell);
+    const { row, column } = town.position;
 
-    getNeighbours(townRow, townColumn).some((cell) => {
-      if (this.board.isEmpty(cell)) {
-        const { row, column } = cell;
-
+    getNeighbours(row, column).some((position) => {
+      if (this.board.isEmpty(position)) {
         if (player.name === "human") {
-          annotation = "a";
           movements = 2;
-          typeTag = "Soldier";
-          factionTag = "Roman";
           mobTemplate = this.iconTemplates.getHumanMob;
 
           randomName = this.namesManager.getRandomName("mob", player.name);
         } else if (player.name === "ai") {
-          annotation = "e";
           movements = 1;
-          typeTag = "Soldier";
-          factionTag = "Barbarian";
           mobTemplate = this.iconTemplates.getAIMob;
         }
 
-        const id = `icon${row}${column}${annotation}`;
-
-        this.boardPainter.paint(
-          `#cell${row}${column}`,
-          mobTemplate.apply(this.iconTemplates, [
-            id,
-            randomName,
-            movements,
-            town.stats.quality,
-          ])
+        const mob = this.unitFactory.createMob(
+          player.name,
+          randomName,
+          position,
+          { movements, strength: town.stats.quality }
         );
-
-        const mob = {
-          cell: id,
-          player: player.name,
-          name: randomName,
-          movements: movements,
-          totalMovements: movements,
-          strength: quality,
-          typeTag: typeTag,
-          factionTag: factionTag,
-        };
         mobs.push(mob);
         this.board.addUnit(mob);
+
+        this.boardPainter.paint(
+          position,
+          mobTemplate.call(this.iconTemplates, mob)
+        );
 
         // Resolve possible encounters when this unit appears besides other enemy unit
         this.encounter.check(mob, players);
@@ -100,12 +75,12 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
     if (index < towns.length) {
       const town = towns[index];
       this.animationManager.enableAnimations &&
-        this.boardPainter.selectCell(town.cell, town.factionTag);
+        this.boardPainter.selectUnit(town);
 
       this.animationManager.sleepHalfStep().then(() => {
         spawnMobsFromTown(town);
         this.animationManager.enableAnimations &&
-          this.boardPainter.unselectCell(town.cell);
+          this.boardPainter.unselectUnit(town);
       });
     } else {
       callback();
@@ -115,12 +90,12 @@ TurnManager.prototype.generateSoldiers = function (player, players, callback) {
   if (towns.length > 0) {
     const town = towns[index];
     this.animationManager.enableAnimations &&
-      this.boardPainter.selectCell(town.cell, town.factionTag);
+      this.boardPainter.selectUnit(town);
 
     this.animationManager.sleepHalfStep().then(() => {
       spawnMobsFromTown(towns[index]);
       this.animationManager.enableAnimations &&
-        this.boardPainter.unselectCell(town.cell);
+        this.boardPainter.unselectUnit(town);
     });
   } else {
     callback();
@@ -134,8 +109,6 @@ TurnManager.prototype.endTurn = function (
   startHumanTurn
 ) {
   const endAITurn = () => {
-    let id;
-
     const prepareNextHumanTurn = () => {
       players.human.setGold(players.human.gold + 3);
       players.ai.gold += 3;
@@ -154,16 +127,11 @@ TurnManager.prototype.endTurn = function (
 
         mob.movements = mob.totalMovements;
 
-        id = mob.cell.replace("icon", "");
-
         // If it's a Roman Soldier, colour it in order to indicate that it can move again
-        const humanMob = this.iconTemplates.getHumanMob(
-          id,
-          mob.name,
-          mob.movements,
-          mob.strength
+        this.boardPainter.paint(
+          mob.position,
+          this.iconTemplates.getHumanMob(mob)
         );
-        this.boardPainter.paint(`#cell${id[0]}${id[1]}`, humanMob);
       });
 
       this.levelManager.checkEndOfLevelCondition(

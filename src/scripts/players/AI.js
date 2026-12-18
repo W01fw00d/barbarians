@@ -5,10 +5,12 @@ export default function AI(
   board,
   boardPainter,
   animationManager,
-  browserUtils
+  browserUtils,
+  random
 ) {
   Player.call(this, board, boardPainter, browserUtils);
   this.animationManager = animationManager;
+  this.random = random;
 
   this.name = "ai";
 }
@@ -23,7 +25,7 @@ AI.prototype.shuffle = function (array) {
   // While there remain elements to shuffle...
   while (0 !== currentIndex) {
     // Pick a remaining element...
-    randomIndex = Math.floor(Math.random() * currentIndex);
+    randomIndex = Math.floor(this.random.next() * currentIndex);
     currentIndex -= 1;
 
     // And swap it with the current element.
@@ -41,7 +43,7 @@ AI.prototype.performTurn = function (endAITurn, checkEncounter) {
     // Randomly reorder towns array
     this.shuffle(this.units.towns).forEach((town) => {
       // If random number is 1, quality won't be improved; if it's 2, quantity won't be improved
-      const lazy = Math.round(Math.random() * 5);
+      const lazy = Math.round(this.random.next() * 5);
       const stats = town.stats;
 
       if (this.gold >= stats.qualityUpgradePrice && lazy !== 1) {
@@ -57,7 +59,7 @@ AI.prototype.performTurn = function (endAITurn, checkEncounter) {
   let lazy;
   let activeSoldiers = [];
   this.units.mobs.forEach((mob) => {
-    lazy = Math.round(Math.random() * 5);
+    lazy = Math.round(this.random.next() * 5);
 
     if (lazy != 1) {
       activeSoldiers.push(mob);
@@ -69,10 +71,8 @@ AI.prototype.performTurn = function (endAITurn, checkEncounter) {
     this.animationManager.sleepOneStep().then(() => {
       currentSoldier = activeSoldiers.pop();
       if (currentSoldier) {
-        const currentCell = currentSoldier.cell;
-        const currentFaction = currentSoldier.factionTag;
         this.animationManager.enableAnimations &&
-          this.boardPainter.selectCell(currentCell, currentFaction);
+          this.boardPainter.selectUnit(currentSoldier);
 
         this.animationManager.sleepHalfStep().then(() => {
           this.moveSoldierRandom(currentSoldier);
@@ -96,12 +96,9 @@ AI.prototype.performTurn = function (endAITurn, checkEncounter) {
 
 // Move enemy soldiers randomly
 AI.prototype.moveSoldierRandom = function (unit) {
-  let cell = unit.cell.replace("icon", "").split(""),
-    movements = unit.movements,
+  let movements = unit.movements,
     equals = true,
-    iteration = getNeighbours(parseInt(cell[0]), parseInt(cell[1])).map(
-      ({ row, column }) => `cell${row}${column}`
-    ),
+    iteration = getNeighbours(unit.position.row, unit.position.column),
     randomIndex,
     randomCell,
     randomCell1,
@@ -113,16 +110,16 @@ AI.prototype.moveSoldierRandom = function (unit) {
   iterationLength = iteration.length;
 
   // Randomly reorder posible directions array
-  nIterations = Math.round(Math.random() * iterationLength);
+  nIterations = Math.round(this.random.next() * iterationLength);
 
   while (nIterations > 0) {
     while (equals) {
       equals = false;
       randomCell1 = Math.abs(
-        Math.round(Math.random() * (iteration.length - 1))
+        Math.round(this.random.next() * (iteration.length - 1))
       );
       randomCell2 = Math.abs(
-        Math.round(Math.random() * (iteration.length - 1))
+        Math.round(this.random.next() * (iteration.length - 1))
       );
 
       if (randomCell1 == randomCell2) {
@@ -138,7 +135,9 @@ AI.prototype.moveSoldierRandom = function (unit) {
   }
 
   while (unit.movements === movements && iteration.length > 0) {
-    randomIndex = Math.abs(Math.round(Math.random() * (iteration.length - 1)));
+    randomIndex = Math.abs(
+      Math.round(this.random.next() * (iteration.length - 1))
+    );
     randomCell = iteration[randomIndex];
 
     this.moveSoldier(unit, randomCell);

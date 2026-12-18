@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import NamesManager from "../NamesManager.js";
 
 describe("NamesManager", () => {
   const romanSoldierNames = ["first", "middle", "last"];
-  let namesManager;
+  let namesManager, random;
 
   const getNames = (quantity) =>
     Array.from({ length: quantity }, () =>
@@ -11,23 +11,20 @@ describe("NamesManager", () => {
     );
 
   beforeEach(() => {
-    namesManager = new NamesManager();
+    random = { next: vi.fn(() => 0.5) };
+    namesManager = new NamesManager(random);
     namesManager.unitNames = { romanSoldierNames: [...romanSoldierNames] };
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe(".getRandomName", () => {
     it("returns the chosen name", () => {
-      vi.spyOn(Math, "random").mockReturnValue(0);
+      random.next.mockReturnValue(0);
 
       expect(namesManager.getRandomName("mob", "human")).toBe("first");
     });
 
     it("returns a valid name when the last one is chosen", () => {
-      vi.spyOn(Math, "random").mockReturnValue(0.99);
+      random.next.mockReturnValue(0.99);
 
       expect(namesManager.getRandomName("mob", "human")).toBe("last");
     });

@@ -9,13 +9,12 @@ import {
 } from "../../utils/ui.js";
 
 context("Combat", () => {
-  it.skip(
+  it(
     "Soldier defeats 3 mobs if it has more than 1 strength than them, and cannot move anymore." +
       " Also, next turn new recruits are auto-killed",
     () => {
-      // TODO: this test breaks sometimes, when AI decides to improve quality so human soldier can die at hands of new barbarian recruits...
-      // Improve strength more to avoid this possibility
-      start(13);
+      // With other seeds, the AI may create stronger barbarians that can kill the soldier
+      start(13, 1);
 
       endTurn();
       cy.get("#gold").should("have.value", 4);

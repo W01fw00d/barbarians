@@ -5,7 +5,8 @@ export default function BoardManager(
   detailsPanelPainter,
   mapDesign,
   namesManager,
-  iconTemplates
+  iconTemplates,
+  unitFactory
 ) {
   const STARTING_GOLD = 1;
 
@@ -39,20 +40,23 @@ export default function BoardManager(
     const id = rowIndex + "" + columnIndex + cell,
       imageRoute = "./src/images/board/",
       iconTagClosing = '.png"></img>',
-      ground = "land/grass.png";
+      ground = "land/grass.png",
+      position = { row: rowIndex, column: columnIndex };
 
     let display = "block",
       icon = '<img id="obstacle' + id + '" src="' + imageRoute,
-      randomName;
+      unit;
 
     const addUnit = (units, unit) => {
       units.push(unit);
       board.addUnit(unit);
+
+      return unit;
     };
 
     const isObstacle = ["x", "I", "X", "D", "V"].includes(cell);
     if (isObstacle) {
-      board.addObstacle({ row: rowIndex, column: columnIndex });
+      board.addObstacle(position);
     }
 
     //TODO use a map structure or similar to map character to function
@@ -79,54 +83,70 @@ export default function BoardManager(
 
       case "N":
         //TODO disengage units list management from icon choosing for cell painting
-        addUnit(
+        unit = addUnit(
           players.neutral.units.towns,
-          getTownObject(id, "neutral", "Free Town", "Town", "Nature")
+          unitFactory.createTown("neutral", "Free Town", position)
         );
-        icon = iconTemplates.getNeutralTown(id);
+        icon = iconTemplates.getNeutralTown(unit);
         break;
 
       case "A":
-        randomName = namesManager.getRandomName("town", "human");
-        addUnit(
+        unit = addUnit(
           players.human.units.towns,
-          getTownObject(id, "human", randomName, "Town", "Roman")
+          unitFactory.createTown(
+            "human",
+            namesManager.getRandomName("town", "human"),
+            position
+          )
         );
-        icon = iconTemplates.getHumanTown(id, randomName);
+        icon = iconTemplates.getHumanTown(unit);
         break;
 
       case "E":
-        randomName = namesManager.getRandomName("town", "ai");
-        addUnit(
+        unit = addUnit(
           players.ai.units.towns,
-          getTownObject(id, "ai", randomName, "Town", "Barbarian")
+          unitFactory.createTown(
+            "ai",
+            namesManager.getRandomName("town", "ai"),
+            position
+          )
         );
-        icon = iconTemplates.getAITown(id, randomName);
+        icon = iconTemplates.getAITown(unit);
         break;
 
       case "n":
-        addUnit(
+        unit = addUnit(
           players.neutral.units.mobs,
-          getMobObject(id, "neutral", "Wolf", 0, 1, "Beast", "Nature")
+          unitFactory.createMob("neutral", "Wolf", position, {
+            movements: 0,
+            strength: 1,
+          })
         );
-        icon = iconTemplates.getNeutralMob(id);
+        icon = iconTemplates.getNeutralMob(unit);
         break;
 
       case "a":
-        randomName = namesManager.getRandomName("mob", "human");
-        addUnit(
+        unit = addUnit(
           players.human.units.mobs,
-          getMobObject(id, "human", randomName, 2, 1, "Soldier", "Roman")
+          unitFactory.createMob(
+            "human",
+            namesManager.getRandomName("mob", "human"),
+            position,
+            { movements: 2, strength: 1 }
+          )
         );
-        icon = iconTemplates.getStarterHumanMob(id, randomName);
+        icon = iconTemplates.getHumanMob(unit);
         break;
 
       case "e":
-        addUnit(
+        unit = addUnit(
           players.ai.units.mobs,
-          getMobObject(id, "ai", null, 1, 1, "Soldier", "Barbarian")
+          unitFactory.createMob("ai", null, position, {
+            movements: 1,
+            strength: 1,
+          })
         );
-        icon = iconTemplates.getStarterAIMob(id, null);
+        icon = iconTemplates.getAIMob(unit);
         break;
 
       case " ":
@@ -145,46 +165,5 @@ export default function BoardManager(
       ground,
       display
     );
-  };
-
-  var getTownObject = function (id, player, name, typeTag, factionTag) {
-    const stats = {
-      quantity: 1,
-      quality: 1,
-      quantityUpgradePrice: 1,
-      qualityUpgradePrice: 1,
-    };
-
-    let result = getUnitObject(id, player, name, typeTag, factionTag);
-    result.stats = stats;
-
-    return result;
-  };
-
-  var getMobObject = function (
-    id,
-    player,
-    name,
-    movements,
-    strength,
-    typeTag,
-    factionTag
-  ) {
-    let result = getUnitObject(id, player, name, typeTag, factionTag);
-    result.totalMovements = movements;
-    result.movements = movements;
-    result.strength = strength;
-
-    return result;
-  };
-
-  var getUnitObject = function (id, player, name, typeTag, factionTag) {
-    return {
-      cell: "icon" + id,
-      player: player,
-      name: name,
-      typeTag: typeTag,
-      factionTag: factionTag,
-    };
   };
 }

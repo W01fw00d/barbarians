@@ -1,3 +1,5 @@
+import { getIconId } from "../browser/domIds.js";
+
 //TODO refactor, change its name or even remove this class, its merely a mapping between Units and their Painter
 export default function InfoLayer(painter) {
   // Shows data about the icon and, depending of the type of icon, allows to move it (soldier) or improve it (town)
@@ -74,20 +76,7 @@ export default function InfoLayer(painter) {
     return result;
   };
 
-  var findUnit = function (icon, units) {
-    const unitsLength = units.length;
-
-    let unit;
-
-    for (let i = 0; i < unitsLength; i++) {
-      if (units[i].cell == icon) {
-        unit = units[i];
-
-        return unit;
-      }
-    }
-
-    return unit;
-  };
+  var findUnit = (icon, units) =>
+    units.find((unit) => getIconId(unit) === icon);
   this.findUnit = findUnit;
 }

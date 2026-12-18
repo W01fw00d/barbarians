@@ -7,7 +7,7 @@ describe("Board", () => {
 
   beforeEach(() => {
     board = new Board();
-    unit = { cell: "icon12a" };
+    unit = { position: { row: 1, column: 2 } };
   });
 
   it("starts empty", () => {
@@ -15,7 +15,7 @@ describe("Board", () => {
     expect(board.getUnit(cell)).toBe(undefined);
   });
 
-  it("stores units by the position of their cell", () => {
+  it("stores units by their position", () => {
     board.addUnit(unit);
 
     expect(board.isEmpty(cell)).toBe(false);
@@ -40,9 +40,18 @@ describe("Board", () => {
 
   it("doesn't remove other unit that is on the same cell", () => {
     board.addUnit(unit);
-    board.removeUnit({ cell: "icon12e" });
+    board.removeUnit({ position: { row: 1, column: 2 } });
 
     expect(board.getUnit(cell)).toBe(unit);
+  });
+
+  it("moves units, updating their position", () => {
+    board.addUnit(unit);
+    board.moveUnit(unit, { row: 3, column: 4 });
+
+    expect(unit.position).toEqual({ row: 3, column: 4 });
+    expect(board.getUnit({ row: 3, column: 4 })).toBe(unit);
+    expect(board.isEmpty(cell)).toBe(true);
   });
 
   it("removes everything when it's reset", () => {

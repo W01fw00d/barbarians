@@ -18,11 +18,14 @@ function init() {
     document.getElementById("enable_modals").checked = false;
   }
 
+  const seed = urlParams.get("seed");
+
   new Game(
     urlParams.get("level") || 1,
     muteNarration,
     !disableAnimations,
-    !disableModals
+    !disableModals,
+    seed === null ? undefined : Number(seed)
   );
 }
 

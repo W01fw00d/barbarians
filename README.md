@@ -33,6 +33,8 @@ and then open the address it prints (for example `http://localhost:3000` or
 - Mute the story narration on startup: `index.html?muteNarration`
 - Disable animations on startup: `index.html?disableAnimations`
 - Disable modals (pop-ups) on startup: `index.html?disableModals`
+- Make luck repeatable: `index.html?seed=5`
+  (with the same number and the same actions, combats, names and AI decisions are always the same)
 
 Example (useful for manual testing):
 

@@ -2,13 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Board from "../../board/Board.js";
 import Encounter from "../Encounter.js";
 
-// TODO: remove this when global replaceAt is refactored
-String.prototype.replaceAt = function (index, character) {
-  return (
-    this.substr(0, index) + character + this.substr(index + character.length)
-  );
-};
-
 const createPlayer = () => ({
   gold: 0,
   units: { mobs: [], towns: [] },
@@ -19,7 +12,7 @@ const createPlayer = () => ({
 
 describe("Encounter", () => {
   let iconTemplates, namesManager, soundManager, encounter, board, boardPainter;
-  let players, enemyCell;
+  let players, enemyPosition, random;
 
   // Places all the units on the board, and checks the encounters of the given one
   const checkEncounters = (unit) => {
@@ -46,12 +39,15 @@ describe("Encounter", () => {
       repaintTown: vi.fn(),
     };
 
+    random = { next: vi.fn(() => 0) };
+
     encounter = new Encounter(
       iconTemplates,
       namesManager,
       soundManager,
       board,
-      boardPainter
+      boardPainter,
+      random
     );
 
     players = {
@@ -71,10 +67,10 @@ describe("Encounter", () => {
         "Active Human Mob"
       );
 
-      enemyCell = "icon10e";
+      enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
-        cell: "icon00a",
+        position: { row: 0, column: 0 },
         player: "human",
         name: "name",
         typeTag: "Soldier",
@@ -84,7 +80,7 @@ describe("Encounter", () => {
       });
 
       players.ai.units.mobs.push({
-        cell: enemyCell,
+        position: enemyPosition,
         player: "ai",
         name: "name",
         typeTag: "Soldier",
@@ -99,10 +95,10 @@ describe("Encounter", () => {
 
       expect(iconTemplates.getUsedHumanMob).toHaveBeenCalled();
       expect(boardPainter.paint).toHaveBeenCalledWith(
-        "#cell00",
+        { row: 0, column: 0 },
         "Active Human Mob"
       );
-      expect(boardPainter.clearCell).toHaveBeenCalledWith(1, 0);
+      expect(boardPainter.clearCell).toHaveBeenCalledWith(enemyPosition);
       expect(board.isEmpty({ row: 1, column: 0 })).toBe(true);
 
       expect(players.ai.gold).toBe(0);
@@ -112,10 +108,10 @@ describe("Encounter", () => {
     it("unit shall always kill neutral adversary", () => {
       vi.spyOn(iconTemplates, "getUsedHumanMob");
 
-      enemyCell = "icon10n";
+      enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
-        cell: "icon00a",
+        position: { row: 0, column: 0 },
         player: "human",
         name: "name",
         typeTag: "Soldier",
@@ -124,7 +120,7 @@ describe("Encounter", () => {
       });
 
       players.neutral.units.mobs.push({
-        cell: enemyCell,
+        position: enemyPosition,
         player: "neutral",
         name: "name",
         typeTag: "Beast",
@@ -145,10 +141,10 @@ describe("Encounter", () => {
     it("unit shall always be killed by adversary", () => {
       vi.spyOn(iconTemplates, "getAIMob");
 
-      enemyCell = "icon10a";
+      enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
-        cell: enemyCell,
+        position: enemyPosition,
         player: "human",
         name: "name",
         typeTag: "Soldier",
@@ -157,7 +153,7 @@ describe("Encounter", () => {
       });
 
       players.ai.units.mobs.push({
-        cell: "icon00e",
+        position: { row: 0, column: 0 },
         player: "ai",
         name: "name",
         typeTag: "Soldier",
@@ -177,94 +173,44 @@ describe("Encounter", () => {
     });
   });
 
-  describe("when unit strength is equal to adversary strength", () => {
-    it("a random number shall be generated", () => {
-      vi.spyOn(Math, "random");
+  describe("when the difference of strength is lower than 2 points", () => {
+    it.each([
+      ["equal to", 1, 1, 0.6, "wins"],
+      ["equal to", 1, 1, 0.4, "loses"],
+      ["1 point higher than", 2, 1, 0.2, "wins"],
+      ["1 point higher than", 2, 1, 0.1, "loses"],
+      ["1 point lower than", 1, 2, 0.1, "wins"],
+      ["1 point lower than", 1, 2, 0.2, "loses"],
+    ])(
+      "strength %s adversary (%i vs %i): with a luck of %f, unit %s",
+      (_description, strength, enemyStrength, luck, result) => {
+        random.next.mockReturnValue(luck);
 
-      enemyCell = "icon10e";
+        players.human.units.mobs.push({
+          position: { row: 0, column: 0 },
+          player: "human",
+          name: "name",
+          typeTag: "Soldier",
+          factionTag: "Roman",
+          strength,
+        });
 
-      players.human.units.mobs.push({
-        cell: "icon00a",
-        player: "human",
-        name: "name",
-        typeTag: "Soldier",
-        factionTag: "Roman",
-        strength: 1,
-      });
+        players.ai.units.mobs.push({
+          position: { row: 1, column: 0 },
+          player: "ai",
+          name: "name",
+          typeTag: "Soldier",
+          factionTag: "Barbarian",
+          strength: enemyStrength,
+        });
 
-      players.ai.units.mobs.push({
-        cell: enemyCell,
-        player: "ai",
-        name: "name",
-        typeTag: "Soldier",
-        factionTag: "Barbarian",
-        strength: 1,
-      });
+        checkEncounters(players.human.units.mobs[0]);
 
-      checkEncounters(players.human.units.mobs[0]);
-
-      expect(Math.random).toHaveBeenCalled();
-    });
-  });
-
-  describe("when unit strength is exactly one point higher that adversary strength", () => {
-    it("a random number shall be generated", () => {
-      vi.spyOn(Math, "random");
-
-      enemyCell = "icon10e";
-
-      players.human.units.mobs.push({
-        cell: "icon00a",
-        player: "human",
-        name: "name",
-        typeTag: "Soldier",
-        factionTag: "Roman",
-        strength: 2,
-      });
-
-      players.ai.units.mobs.push({
-        cell: enemyCell,
-        player: "ai",
-        name: "name",
-        typeTag: "Soldier",
-        factionTag: "Barbarian",
-        strength: 1,
-      });
-
-      checkEncounters(players.human.units.mobs[0]);
-
-      expect(Math.random).toHaveBeenCalled();
-    });
-  });
-
-  describe("when unit strength is exactly one point lower that adversary strength", () => {
-    it("a random number shall be generated", () => {
-      vi.spyOn(Math, "random");
-
-      enemyCell = "icon10e";
-
-      players.human.units.mobs.push({
-        cell: "icon00a",
-        player: "human",
-        name: "name",
-        typeTag: "Soldier",
-        factionTag: "Roman",
-        strength: 1,
-      });
-
-      players.ai.units.mobs.push({
-        cell: enemyCell,
-        player: "ai",
-        name: "name",
-        typeTag: "Soldier",
-        factionTag: "Barbarian",
-        strength: 2,
-      });
-
-      checkEncounters(players.human.units.mobs[0]);
-
-      expect(Math.random).toHaveBeenCalled();
-    });
+        const isWinner = result === "wins";
+        expect(players.human.units.mobs.length).toBe(isWinner ? 1 : 0);
+        expect(players.ai.units.mobs.length).toBe(isWinner ? 0 : 1);
+      }
+    );
   });
 
   // changeIcon
@@ -273,7 +219,7 @@ describe("Encounter", () => {
       vi.spyOn(iconTemplates, "getHumanMob");
 
       players.human.units.mobs.push({
-        cell: "icon00a",
+        position: { row: 0, column: 0 },
         player: "human",
         name: "name",
         typeTag: "Soldier",
@@ -293,7 +239,7 @@ describe("Encounter", () => {
       vi.spyOn(iconTemplates, "getUsedHumanMob");
 
       players.human.units.mobs.push({
-        cell: "icon00a",
+        position: { row: 0, column: 0 },
         player: "human",
         name: "name",
         typeTag: "Soldier",
@@ -314,10 +260,10 @@ describe("Encounter", () => {
       vi.spyOn(boardPainter, "repaintTown");
       vi.spyOn(namesManager, "getRandomName");
 
-      enemyCell = "icon10E";
+      enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
-        cell: "icon00a",
+        position: { row: 0, column: 0 },
         player: "human",
         name: "name",
         typeTag: "Soldier",
@@ -327,7 +273,7 @@ describe("Encounter", () => {
       });
 
       players.ai.units.towns.push({
-        cell: enemyCell,
+        position: enemyPosition,
         player: "ai",
         name: "name",
         typeTag: "Town",
@@ -355,10 +301,10 @@ describe("Encounter", () => {
       vi.spyOn(boardPainter, "repaintTown");
       vi.spyOn(namesManager, "getRandomName");
 
-      enemyCell = "icon10N";
+      enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
-        cell: "icon00a",
+        position: { row: 0, column: 0 },
         player: "human",
         name: "name",
         typeTag: "Soldier",
@@ -368,7 +314,7 @@ describe("Encounter", () => {
       });
 
       players.neutral.units.towns.push({
-        cell: enemyCell,
+        position: enemyPosition,
         player: "neutral",
         name: "name",
         typeTag: "Town",
@@ -394,10 +340,10 @@ describe("Encounter", () => {
       vi.spyOn(boardPainter, "repaintTown");
       vi.spyOn(namesManager, "getRandomName");
 
-      enemyCell = "icon10A";
+      enemyPosition = { row: 1, column: 0 };
 
       players.ai.units.mobs.push({
-        cell: "icon00e",
+        position: { row: 0, column: 0 },
         player: "ai",
         name: "name",
         typeTag: "Soldier",
@@ -407,7 +353,7 @@ describe("Encounter", () => {
       });
 
       players.human.units.towns.push({
-        cell: enemyCell,
+        position: enemyPosition,
         player: "human",
         name: "name",
         typeTag: "Town",

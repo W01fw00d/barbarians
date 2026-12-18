@@ -1,4 +1,3 @@
-import getCoordinates from "../board/getCoordinates.js";
 import Faction from "./Faction.js";
 
 const STARTING_GOLD = 1;
@@ -29,30 +28,28 @@ Player.prototype.setGold = function (gold) {
 };
 
 // upgrade_auto is for AI turn use of this function. In other case, this is invoked by an event_handler
-Player.prototype.moveSoldier = function (unit, target) {
-  const initialCell = unit.cell.replace("icon", "").split("");
-  const finalCell = target.replace("cell", "").replace("#", "").split("");
-
-  const targetCell = getCoordinates(target);
-  const isTargetEmpty = targetCell !== null && this.board.isEmpty(targetCell);
-  let movement;
+Player.prototype.moveSoldier = function (unit, targetPosition) {
+  const initialPosition = unit.position;
   let result;
 
   //Check how many cells have it move as a total
-  movement =
-    Math.abs(initialCell[0] - finalCell[0]) +
-    Math.abs(finalCell[1] - initialCell[1]);
+  const getMovement = () =>
+    Math.abs(initialPosition.row - targetPosition.row) +
+    Math.abs(initialPosition.column - targetPosition.column);
 
-  if (isTargetEmpty && movement > 0 && movement <= unit.movements) {
-    // Move the soldier icon to the selected cell, and calculate movements left
-    this.board.removeUnit(unit);
-    unit.cell = "icon" + finalCell[0] + "" + finalCell[1] + initialCell[2];
-    this.board.addUnit(unit);
-    unit.movements -= movement;
+  // There's no target position when the player chooses something that isn't a cell
+  if (
+    targetPosition &&
+    this.board.isEmpty(targetPosition) &&
+    getMovement() <= unit.movements
+  ) {
+    // Move the soldier to the selected cell, and calculate movements left
+    unit.movements -= getMovement();
+    this.board.moveUnit(unit, targetPosition);
 
     result = unit;
 
-    this.boardPainter.clearCell(initialCell[0], initialCell[1]);
+    this.boardPainter.clearCell(initialPosition);
   } else {
     if (unit.player === "human") {
       this.browserUtils.showMessage("Invalid movement");
@@ -68,21 +65,16 @@ Player.prototype.moveSoldier = function (unit, target) {
 Player.prototype.upgradeMode = function (unit, upgrade) {
   const errorMessage = "You don't have enough 💰!";
 
-  let cell;
-
   const updateTownHtml = () => {
     document.getElementById("prod").innerHTML =
       `Producing [${unit.stats.quantity}] soldiers with [${unit.stats.quality}] strength each turn.`;
 
-    cell = unit.cell.replace("icon", "#cell");
-    cell = cell.substring(0, cell.length - 1);
     const factionTitleMap = {
       roman: () =>
         ` 👥 Quantity: [${unit.stats.quantity}], 💪 Quality: [${unit.stats.quality}]`,
     };
 
     this.boardPainter.repaintTown(
-      cell,
       unit,
       (factionTitleMap[unit.factionTag.toLowerCase()] || (() => ""))()
     );
@@ -126,10 +118,7 @@ Player.prototype.upgradeMode = function (unit, upgrade) {
       document.getElementById("improve_strength").innerHTML =
         `💪 Improve Strength (-${unit.strength} 💰)`;
 
-      cell = unit.cell.replace("icon", "#cell");
-      cell = cell.substring(0, cell.length - 1);
       this.boardPainter.repaintMob(
-        cell,
         unit,
         ` | 🦶 Moves: [${unit.movements}] | 💪 Strength: [${unit.strength}]`
       );
