@@ -8,27 +8,27 @@ context("Towns upgrades and unit generation", () => {
     start(16);
 
     cy.get("#board")
-      .find('img[src="./src/images/board/mob/roman/1.png"]')
+      .find('img[src="./src/browser/images/board/mob/roman/1.png"]')
       .should("have.length", 1);
     cy.get("#board")
-      .find('img[src="./src/images/board/mob/barbarian/1.png"]')
+      .find('img[src="./src/browser/images/board/mob/barbarian/1.png"]')
       .should("have.length", 1);
 
     endTurn();
 
     cy.get("#board")
-      .find('img[src="./src/images/board/mob/roman/1.png"]')
+      .find('img[src="./src/browser/images/board/mob/roman/1.png"]')
       .should("have.length", 2);
 
     cy.get("#board")
-      .find('img[src="./src/images/board/mob/barbarian/1.png"]')
+      .find('img[src="./src/browser/images/board/mob/barbarian/1.png"]')
       .then(({ length }) => {
         // AI randonmly chooses between improving quantity or quality, so 1 - 2 units can spawn in first turn.
         // Also, strength can be improved
         // We limited available space in this map to 1 to avoid this randomness.
         if (length === 1) {
           cy.get("#board")
-            .find('img[src="./src/images/board/mob/barbarian/2.png"]')
+            .find('img[src="./src/browser/images/board/mob/barbarian/2.png"]')
             .should("have.length", length);
         } else {
           cy.expect(length).to.equal(2);
@@ -40,7 +40,7 @@ context("Towns upgrades and unit generation", () => {
     start(16);
 
     cy.get("#board")
-      .find('img[src="./src/images/board/mob/roman/1.png"]')
+      .find('img[src="./src/browser/images/board/mob/roman/1.png"]')
       .should("have.length", 1);
 
     click("#icon11A");
@@ -57,7 +57,7 @@ context("Towns upgrades and unit generation", () => {
     endTurn();
 
     cy.get("#board")
-      .find('img[src="./src/images/board/mob/roman/1.png"]')
+      .find('img[src="./src/browser/images/board/mob/roman/1.png"]')
       .should("have.length", 3);
   });
 
@@ -68,7 +68,7 @@ context("Towns upgrades and unit generation", () => {
       start(17);
 
       cy.get("#board")
-        .find('img[src="./src/images/board/mob/roman/1.png"]')
+        .find('img[src="./src/browser/images/board/mob/roman/1.png"]')
         .should("have.length", 1);
 
       click("#icon11A");

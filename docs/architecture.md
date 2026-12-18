@@ -26,15 +26,15 @@ flowchart LR
 - **Events** (`core/game/events.js`) are what happened because of a command: a unit moved, a town was captured, the gold changed...
 - A whole turn is resolved immediately. The `Presenter` decides how long it takes to show it
 
-In `src/scripts`:
+In `src`:
 
 | Folder    | Content                                                                                             |
 | --------- | --------------------------------------------------------------------------------------------------- |
 | `core`    | Rules and state of the game. It can't use the browser, nor import anything from outside this folder |
-| `browser` | Input, painting, sound and messages                                                                 |
+| `browser` | Everything needed to display the game: input, painting, messages, stylesheets, images and sounds    |
 | `Game.js` | Creates all the modules and connects them                                                           |
 | `main.js` | Reads the url params and starts the game                                                            |
 
-`src/scripts/tests/architecture.test.js` checks that the core doesn't use the browser.
+`src/tests/architecture.test.js` checks that the core doesn't use the browser.
 
 To add something new to the game, change the rule in the core, return an event if there's something to show, and handle that event in the `Presenter`.

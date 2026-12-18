@@ -18,11 +18,11 @@ export const canSeeSoldierInfo = () =>
 export const isMobsCount = (faction, expected) =>
   cy
     .get("#board")
-    .find(`img[src="./src/images/board/mob/${faction}/1.png"]`)
+    .find(`img[src="./src/browser/images/board/mob/${faction}/1.png"]`)
     .should("have.length", expected);
 
 export const isBarbarianMobsCount = (expected) =>
   cy
     .get("#board")
-    .find(`img[src="./src/images/board/mob/barbarian/1.png"]`)
+    .find(`img[src="./src/browser/images/board/mob/barbarian/1.png"]`)
     .should("have.length", expected);

@@ -1,6 +1,6 @@
 import { getCellId, getIconId } from "./domIds.js";
 
-const IMAGES_PATH = "./src/images/board";
+const IMAGES_PATH = "./src/browser/images/board";
 
 // By the character that they have on the level designs (see MapDesign)
 const OBSTACLE_IMAGES = {
@@ -58,7 +58,7 @@ export default function BoardPainter(iconTemplates) {
     const icon = cell.querySelector("a img");
 
     icon.id = getIconId(unit);
-    icon.setAttribute("src", `./src/images/board/${image}.png`);
+    icon.setAttribute("src", `./src/browser/images/board/${image}.png`);
     cell
       .querySelector("a")
       .setAttribute("title", `[${unit.name}]${extraTitle}`);

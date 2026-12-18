@@ -8,39 +8,39 @@ context("Human Soldiers movements using drag and drop", () => {
 
     cy.get("#tooltip32a").drag("#cell30");
 
-    click('#icon30a[src="./src/images/board/mob/roman/grey/1.png"]');
+    click('#icon30a[src="./src/browser/images/board/mob/roman/grey/1.png"]');
     cy.get("#movement").should("contain", "Movements left: [0]");
     click("#cell32");
 
-    cy.get('#icon30a[src="./src/images/board/mob/roman/grey/1.png"]').should(
-      "exist"
-    );
+    cy.get(
+      '#icon30a[src="./src/browser/images/board/mob/roman/grey/1.png"]'
+    ).should("exist");
 
     endTurn();
 
     cy.get("#tooltip30a").drag("#cell32");
 
-    cy.get('#icon32a[src="./src/images/board/mob/roman/grey/1.png"]').should(
-      "exist"
-    );
+    cy.get(
+      '#icon32a[src="./src/browser/images/board/mob/roman/grey/1.png"]'
+    ).should("exist");
   });
 
   it("User drags a soldier 1 step and then move it 1 step again; after that, it cannot be moved anymore", () => {
     start();
 
     cy.get("#tooltip32a").drag("#cell31");
-    click('#icon31a[src="./src/images/board/mob/roman/1.png"]');
+    click('#icon31a[src="./src/browser/images/board/mob/roman/1.png"]');
     cy.get("#movement").should("contain", "Movements left: [1]");
 
     cy.get("#tooltip31a").drag("#cell30");
-    click('#icon30a[src="./src/images/board/mob/roman/grey/1.png"]');
+    click('#icon30a[src="./src/browser/images/board/mob/roman/grey/1.png"]');
     cy.get("#movement").should("contain", "Movements left: [0]");
 
     cy.get("#tooltip30a").drag("#cell31", { force: true });
     click("#modal-ok");
-    cy.get('#icon30a[src="./src/images/board/mob/roman/grey/1.png"]').should(
-      "exist"
-    );
+    cy.get(
+      '#icon30a[src="./src/browser/images/board/mob/roman/grey/1.png"]'
+    ).should("exist");
   });
 
   it("User cannot drag a soldier more than 2 steps", () => {
@@ -49,7 +49,7 @@ context("Human Soldiers movements using drag and drop", () => {
     cy.get("#tooltip32a").drag("#cell62", { force: true });
     click("#modal-ok");
 
-    cy.get('#icon32a[src="./src/images/board/mob/roman/1.png"]').should(
+    cy.get('#icon32a[src="./src/browser/images/board/mob/roman/1.png"]').should(
       "exist"
     );
     click("#icon32a");
@@ -62,7 +62,7 @@ context("Human Soldiers movements using drag and drop", () => {
     cy.get("#tooltip32a").drag("#cell33", { force: true });
     click("#modal-ok");
 
-    cy.get('#icon32a[src="./src/images/board/mob/roman/1.png"]').should(
+    cy.get('#icon32a[src="./src/browser/images/board/mob/roman/1.png"]').should(
       "exist"
     );
 

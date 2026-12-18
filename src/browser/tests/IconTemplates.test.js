@@ -27,7 +27,7 @@ describe("IconTemplates", () => {
         });
 
         expect(icon).toContain(`id="${id}"`);
-        expect(icon).toContain(`src="./src/images/board/${image}.png"`);
+        expect(icon).toContain(`src="./src/browser/images/board/${image}.png"`);
       }
     );
   });

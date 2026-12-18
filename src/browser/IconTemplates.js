@@ -10,7 +10,7 @@ IconTemplates.prototype.getBase = (unit, title, img, draggable = false) => {
     `class="icon-wrapper" ` +
     `href="#" ` +
     `title="${title}"${draggable ? ' draggable="true"' : ""}>` +
-    `<img class="icon" id="icon${id}" src="./src/images/board/${img}.png"/>` +
+    `<img class="icon" id="icon${id}" src="./src/browser/images/board/${img}.png"/>` +
     `</a>`
   );
 };

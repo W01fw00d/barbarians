@@ -3,8 +3,8 @@ import { dirname, join, resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // The game rules (core/) have to work without a browser, so only browser/ and the files that start the game can use it
-const SCRIPTS = resolve(import.meta.dirname, "..");
-const CORE = join(SCRIPTS, "core");
+const SRC = resolve(import.meta.dirname, "..");
+const CORE = join(SRC, "core");
 const BROWSER_GLOBALS =
   /(?<![\w.$])(document|window|navigator|location|localStorage|sessionStorage|speechSynthesis|SpeechSynthesisUtterance|alert|confirm|prompt|requestAnimationFrame)\b(?!\s*:)/g;
 
