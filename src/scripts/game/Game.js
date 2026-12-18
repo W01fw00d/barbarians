@@ -7,7 +7,6 @@ import BrowserUtils from "../browser/BrowserUtils.js";
 import DetailsPanelPainter from "../browser/DetailsPanelPainter.js";
 import Presenter from "../browser/Presenter.js";
 import { getCellId, getIconId, getPosition } from "../browser/domIds.js";
-import AnimationManager from "./AnimationManager.js";
 import Encounter from "./Encounter.js";
 import InfoLayer from "./InfoLayer.js";
 import Random from "./Random.js";
@@ -38,13 +37,13 @@ export default function Game(
   this.mapDesign = new MapDesign();
   this.namesManager = new NamesManager(this.random);
   this.soundManager = new SoundManager(muteNarration);
-  this.animationManager = new AnimationManager(enableAnimations);
   this.presenter = new Presenter(
     this.boardPainter,
     this.detailsPanelPainter,
     this.iconTemplates,
     this.soundManager,
-    this.browserUtils
+    this.browserUtils,
+    enableAnimations
   );
   this.board = new Board();
   this.boardManager = new BoardManager(
@@ -66,28 +65,20 @@ export default function Game(
   );
   this.turnManager = new TurnManager(
     this.encounter,
-    this.levelManager,
     this.namesManager,
     this.board,
-    this.boardPainter,
-    this.presenter,
-    this.animationManager,
     this.unitFactory
   );
 
   this.players = {
     human: new Human(this.board),
-    ai: new AI(
-      this.board,
-      this.boardPainter,
-      this.presenter,
-      this.animationManager,
-      this.random
-    ),
+    ai: new AI(this.board, this.random),
     neutral: new Neutral(),
   };
 
   this.currentMapLevel = startingMapLevel;
+  // While a turn is being shown, the state of the game is already the one at the end of the turn
+  this.isPlayingTurn = false;
 
   this.boardManager.generate(this.currentMapLevel, this.players);
 
@@ -218,6 +209,12 @@ Game.prototype.moveMode = function (unit) {
 Game.prototype.bindDrag = function () {
   document.querySelectorAll(".cell").forEach((node) => {
     const handleDrop = (event) => {
+      event.preventDefault();
+
+      if (this.isPlayingTurn) {
+        return;
+      }
+
       var data = event.dataTransfer.getData("Text");
 
       const checkEncounter = (unit) => {
@@ -251,8 +248,6 @@ Game.prototype.bindDrag = function () {
           this.browserUtils.showMessage("Invalid movement");
         }
       };
-
-      event.preventDefault();
 
       const draggedIcon = data.replace("tooltip", "icon");
 
@@ -347,6 +342,8 @@ Game.prototype.bindAll = function () {
 
   document.getElementById("end_turn").addEventListener("click", () => {
     const startHumanTurn = (newMapLevel) => {
+      this.isPlayingTurn = false;
+
       if (newMapLevel) {
         this.currentMapLevel = newMapLevel;
         this.boardManager.generate(this.currentMapLevel, this.players);
@@ -374,12 +371,16 @@ Game.prototype.bindAll = function () {
     document.getElementById("info").classList.add("hidden-div");
     this.resetOptionsButton();
 
-    this.turnManager.endTurn.call(
-      this.turnManager,
-      this.currentMapLevel,
-      this.players,
-      startHumanTurn
-    );
+    this.isPlayingTurn = true;
+    this.presenter
+      .play(this.turnManager.endTurn(this.players))
+      .then(() =>
+        this.levelManager.checkEndOfLevelCondition(
+          this.currentMapLevel,
+          this.players,
+          startHumanTurn
+        )
+      );
   });
 
   const enableNarrationCheckbox = document.getElementById("enable_narration");
@@ -398,7 +399,7 @@ Game.prototype.bindAll = function () {
   const enableAnimationsCheckbox = document.getElementById("enable_animations");
   enableAnimationsCheckbox &&
     enableAnimationsCheckbox.addEventListener("change", ({ currentTarget }) => {
-      this.animationManager.enableAnimations = currentTarget.checked;
+      this.presenter.enableAnimations = currentTarget.checked;
     });
 
   const enableModalsCheckbox = document.getElementById("enable_modals");

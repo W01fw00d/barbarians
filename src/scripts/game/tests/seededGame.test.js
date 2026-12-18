@@ -13,7 +13,7 @@ import Random from "../Random.js";
 import TurnManager from "../TurnManager.js";
 
 // Plays some turns where the human does nothing, and returns all the events and the final state of the players
-const play = async (seed, turns) => {
+const play = (seed, turns) => {
   const level = 1;
   const random = new Random(seed);
   const board = new Board();
@@ -22,33 +22,19 @@ const play = async (seed, turns) => {
     paintCell: vi.fn(),
     paintRow: vi.fn(),
   };
-  const events = [];
-  const presenter = { present: (newEvents) => events.push(...newEvents) };
-  const animationManager = {
-    enableAnimations: false,
-    sleepHalfStep: () => Promise.resolve(),
-    sleepOneStep: () => new Promise((resolve) => setTimeout(resolve, 0)),
-  };
-  const levelManager = {
-    checkEndOfLevelCondition: (_level, _players, callback) => callback(),
-  };
   const iconTemplates = new IconTemplates();
   const namesManager = new NamesManager(random);
   const unitFactory = new UnitFactory();
   const encounter = new Encounter(namesManager, board, random);
   const turnManager = new TurnManager(
     encounter,
-    levelManager,
     namesManager,
     board,
-    boardPainter,
-    presenter,
-    animationManager,
     unitFactory
   );
 
   const human = new Human(board);
-  const ai = new AI(board, boardPainter, presenter, animationManager, random);
+  const ai = new AI(board, random);
   const players = { human, ai, neutral: new Neutral() };
 
   new BoardManager(
@@ -61,11 +47,9 @@ const play = async (seed, turns) => {
     unitFactory
   ).generate(level, players);
 
-  for (let turn = 0; turn < turns; turn++) {
-    await new Promise((resolve) =>
-      turnManager.endTurn(level, players, resolve)
-    );
-  }
+  const events = Array.from({ length: turns }, () =>
+    turnManager.endTurn(players)
+  );
 
   return {
     events,
@@ -74,11 +58,11 @@ const play = async (seed, turns) => {
 };
 
 describe("A game with a seed", () => {
-  it("always has the same events and final state if the player does the same", async () => {
-    expect(await play(7, 5)).toEqual(await play(7, 5));
+  it("always has the same events and final state if the player does the same", () => {
+    expect(play(7, 5)).toEqual(play(7, 5));
   });
 
-  it("is different with other seed", async () => {
-    expect(await play(7, 5)).not.toEqual(await play(8, 5));
+  it("is different with other seed", () => {
+    expect(play(7, 5)).not.toEqual(play(8, 5));
   });
 });
