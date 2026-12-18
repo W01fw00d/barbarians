@@ -6,17 +6,17 @@ import Player from "../Player.js";
 
 describe("Player", () => {
   let currentMapLevel, browserUtils, levelManager, mapDesign, players;
-  let board, boardPainter, player;
+  let board, player;
 
   beforeEach(() => {
     currentMapLevel = 1;
     board = new Board();
-    boardPainter = { clearCell: vi.fn() };
     browserUtils = {
       navigateToDefaultMap: vi.fn(),
       showMessage: vi.fn(),
     };
-    player = new Player(board, boardPainter, browserUtils);
+    player = new Player(board);
+    player.name = "human";
     mapDesign = new MapDesign();
     const soundManager = {
       narrate: vi.fn(() => ({ read: vi.fn() })),
@@ -44,13 +44,11 @@ describe("Player", () => {
       board.addUnit(unit);
       const target = { row: 0, column: 2 };
 
-      const result = player.moveSoldier(unit, target);
+      const events = player.moveSoldier(unit, target);
 
-      expect(boardPainter.clearCell).toHaveBeenCalledWith({
-        row: 0,
-        column: 0,
-      });
-      expect(result).toBe(unit);
+      expect(events).toEqual([
+        { type: "UNIT_MOVED", unit, from: { row: 0, column: 0 } },
+      ]);
       expect(unit.movements).toBe(0);
       expect(board.isEmpty({ row: 0, column: 0 })).toBe(true);
       expect(board.getUnit({ row: 0, column: 2 })).toBe(unit);
@@ -73,11 +71,83 @@ describe("Player", () => {
       board.addUnit({ position: { row: 1, column: 0 }, player: "ai" });
       board.addObstacle({ row: 0, column: 1 });
 
-      expect(player.moveSoldier(unit, target)).toBe(null);
+      expect(player.moveSoldier(unit, target)).toEqual([
+        { type: "MOVE_REJECTED", player: "human" },
+      ]);
 
-      expect(browserUtils.showMessage).toHaveBeenCalledWith("Invalid movement");
       expect(unit.movements).toBe(2);
       expect(board.getUnit({ row: 0, column: 0 })).toBe(unit);
+    });
+  });
+
+  describe(".upgradeTown", () => {
+    let town;
+
+    beforeEach(() => {
+      town = {
+        player: "human",
+        stats: {
+          quantity: 1,
+          quality: 2,
+          quantityUpgradePrice: 1,
+          qualityUpgradePrice: 2,
+        },
+      };
+    });
+
+    it("improves the stat, doubles its price and spends the gold", () => {
+      player.gold = 5;
+
+      const events = player.upgradeTown(town, "quality");
+
+      expect(town.stats).toEqual({
+        quantity: 1,
+        quality: 3,
+        quantityUpgradePrice: 1,
+        qualityUpgradePrice: 4,
+      });
+      expect(player.gold).toBe(3);
+      expect(events).toEqual([
+        { type: "GOLD_CHANGED", player: "human", gold: 3 },
+        { type: "TOWN_UPGRADED", town },
+      ]);
+    });
+
+    it("changes nothing if there isn't enough gold", () => {
+      player.gold = 1;
+
+      const events = player.upgradeTown(town, "quality");
+
+      expect(town.stats.quality).toBe(2);
+      expect(player.gold).toBe(1);
+      expect(events).toEqual([{ type: "UPGRADE_REJECTED", player: "human" }]);
+    });
+  });
+
+  describe(".upgradeSoldier", () => {
+    it("doubles the strength and spends the gold", () => {
+      const unit = { player: "human", strength: 2 };
+      player.gold = 3;
+
+      const events = player.upgradeSoldier(unit);
+
+      expect(unit.strength).toBe(4);
+      expect(player.gold).toBe(1);
+      expect(events).toEqual([
+        { type: "GOLD_CHANGED", player: "human", gold: 1 },
+        { type: "SOLDIER_UPGRADED", unit },
+      ]);
+    });
+
+    it("changes nothing if there isn't enough gold", () => {
+      const unit = { player: "human", strength: 2 };
+      player.gold = 1;
+
+      const events = player.upgradeSoldier(unit);
+
+      expect(unit.strength).toBe(2);
+      expect(player.gold).toBe(1);
+      expect(events).toEqual([{ type: "UPGRADE_REJECTED", player: "human" }]);
     });
   });
 

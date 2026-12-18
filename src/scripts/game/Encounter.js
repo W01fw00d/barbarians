@@ -1,31 +1,25 @@
 import getNeighbours from "../board/getNeighbours.js";
+import { goldChanged, townCaptured, unitDied, unitUpdated } from "./events.js";
 
 //TODO EncounterManager
-export default function Encounter(
-  iconTemplates,
-  namesManager,
-  soundManager,
-  board,
-  boardPainter,
-  random
-) {
-  //TODO this class doesnt seem to be the correct place for this functionality
-  //TODO improving the strenght of a unit should remove its left movements
-  this.improveUnitStrength = function (unit, players) {
-    players.human.upgradeMode(unit, "improve_strength");
-  };
-
-  //TODO refactor this, currently is being used by this Encounter and by the destroy button too
-  this.destroyUnit = function (unit, players) {
+export default function Encounter(namesManager, board, random) {
+  const removeUnit = (unit, players) => {
     board.removeUnit(unit);
-    boardPainter.clearCell(unit.position);
 
     const units = players[unit.player].units.mobs;
     units.splice(units.indexOf(unit), 1);
   };
 
-  // Calculate the encounter result between a soldier and a soldier, or a soldier and a town; return true if unit wins.
+  // Used when the player decides to destroy their own soldier. Returns the events of what happened
+  this.destroyUnit = function (unit, players) {
+    removeUnit(unit, players);
+
+    return [unitDied(unit)];
+  };
+
+  // Calculate the encounter result between a soldier and a soldier, or a soldier and a town. Returns the events of what happened
   this.check = function (unit, players) {
+    const events = [];
     const { row, column } = unit.position;
     const neighbours = getNeighbours(row, column);
     const isEnemy = (neighbour) =>
@@ -43,20 +37,22 @@ export default function Encounter(
       if (isEnemy(adversary) && !isTown(adversary)) {
         combatResults = compareStrengths(unit, adversary);
 
-        this.destroyUnit(combatResults.loser, players);
-        soundManager.narrate().dead(combatResults.winner, combatResults.loser);
+        removeUnit(combatResults.loser, players);
+        events.push(unitDied(combatResults.loser, combatResults.winner));
 
         // Loot for killing soldiers
         if (
           combatResults.winner.player === "human" &&
           combatResults.loser.player === "ai"
         ) {
-          players.human.setGold(players.human.gold + 1);
+          players.human.gold++;
+          events.push(goldChanged(players.human));
         } else if (
           combatResults.winner.player === "ai" &&
           combatResults.loser.player === "human"
         ) {
-          players.ai.setGold(players.ai.gold + 1);
+          players.ai.gold++;
+          events.push(goldChanged(players.ai));
         }
 
         // If not dead yet, keep looking for fights
@@ -76,17 +72,11 @@ export default function Encounter(
           const previousOwner = players[conqueredUnit.player];
           combatResults.winner = unit;
 
-          const newName = namesManager.getRandomName("town", unit.player);
-          soundManager.narrate().conquered(unit, conqueredUnit, newName);
+          const previousTown = { ...conqueredUnit };
           conqueredUnit.player = unit.player;
           conqueredUnit.factionTag = unit.factionTag;
-          conqueredUnit.name = newName;
-
-          if (unit.player === "human") {
-            updateConqueredRomanTown(conqueredUnit);
-          } else if (unit.player === "ai") {
-            updateConqueredBarbarianTown(conqueredUnit);
-          }
+          conqueredUnit.name = namesManager.getRandomName("town", unit.player);
+          events.push(townCaptured(previousTown, conqueredUnit, unit));
 
           // Update units lists
           players[unit.player].units.towns.push(conqueredUnit);
@@ -96,8 +86,11 @@ export default function Encounter(
         }
       }
 
-      changeIcon(unit, combatResults.winner);
+      updateMovements(unit, combatResults.winner);
+      events.push(unitUpdated(unit));
     }
+
+    return events;
   };
 
   var isTown = (unit) => unit.typeTag === "Town";
@@ -148,42 +141,12 @@ export default function Encounter(
     return results;
   };
 
-  var updateConqueredRomanTown = function (conqueredUnit) {
-    //TODO only extraTitle setting is different from BarbarianTown function
-    const extraTitle = `. quantity: [${conqueredUnit.stats.quantity}]. quality: [${conqueredUnit.stats.quality}]`;
-    boardPainter.repaintTown(conqueredUnit, extraTitle);
-  };
-
-  var updateConqueredBarbarianTown = function (conqueredUnit) {
-    boardPainter.repaintTown(conqueredUnit, "");
-  };
-
-  var changeIcon = function (unit, winner) {
-    let html;
-
-    //    unit.movements = (result !== 'none') ? 0 : unit.movements - movement;
-
-    switch (unit.player) {
-      case "human":
-        if (unit.movements > 0 && winner !== unit) {
-          html = iconTemplates.getHumanMob(unit);
-        } else {
-          unit.movements = 0;
-          html = iconTemplates.getUsedHumanMob(unit);
-        }
-        break;
-
-      case "ai":
-        unit.movements = 1;
-
-        html = iconTemplates.getAIMob(unit);
-
-        break;
-
-      default:
-        html = "";
+  // Human soldiers can't keep moving in this turn after they fight or capture a town
+  var updateMovements = function (unit, winner) {
+    if (unit.player === "ai") {
+      unit.movements = 1;
+    } else if (winner === unit) {
+      unit.movements = 0;
     }
-
-    boardPainter.paint(unit.position, html);
   };
 }

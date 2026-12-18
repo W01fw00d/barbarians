@@ -8,12 +8,9 @@ export default function BoardManager(
   iconTemplates,
   unitFactory
 ) {
-  const STARTING_GOLD = 1;
-
   // Generates a map using the desing array as input
   this.generate = function (level, players) {
     const resetMapState = () => {
-      players.human.setGold(STARTING_GOLD);
       players.human.reset();
       players.ai.reset();
       players.neutral.reset();
@@ -21,6 +18,7 @@ export default function BoardManager(
 
     resetMapState();
     detailsPanelPainter.hide();
+    detailsPanelPainter.showGold(players.human.gold);
     board.reset();
     boardPainter.eraseMap();
 

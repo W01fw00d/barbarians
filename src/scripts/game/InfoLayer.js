@@ -1,7 +1,7 @@
 import { getIconId } from "../browser/domIds.js";
 
 //TODO refactor, change its name or even remove this class, its merely a mapping between Units and their Painter
-export default function InfoLayer(painter) {
+export default function InfoLayer(painter, presenter) {
   // Shows data about the icon and, depending of the type of icon, allows to move it (soldier) or improve it (town)
   this.checkUnitInfo = function (event, players) {
     const icon = event.target.id,
@@ -17,17 +17,8 @@ export default function InfoLayer(painter) {
       // Human roman town
       case "A":
         unit = findUnit(icon, players.human.units.towns);
-        //TODO Consider if we need to pass all this info to painter, or Define an object model for passing data for painting
-        //TODO maybe quantity and qualityUpgradePrice could be deduced from the current quantity and quality?
-        painter.showHumanTownPanel(
-          players,
-          unit,
-          unit.name,
-          unit.strength,
-          unit.stats.quantity,
-          unit.stats.quality,
-          unit.stats.quantityUpgradePrice,
-          unit.stats.qualityUpgradePrice
+        painter.showHumanTownPanel(unit.name, unit.stats, (stat) =>
+          presenter.present(players.human.upgradeTown(unit, stat))
         );
 
         break;

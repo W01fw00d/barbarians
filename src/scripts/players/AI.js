@@ -4,11 +4,14 @@ import Player from "./Player.js";
 export default function AI(
   board,
   boardPainter,
+  presenter,
   animationManager,
-  browserUtils,
   random
 ) {
-  Player.call(this, board, boardPainter, browserUtils);
+  Player.call(this, board);
+  // Only for highlighting units: everything else is shown through the presenter
+  this.boardPainter = boardPainter;
+  this.presenter = presenter;
   this.animationManager = animationManager;
   this.random = random;
 
@@ -47,11 +50,11 @@ AI.prototype.performTurn = function (endAITurn, checkEncounter) {
       const stats = town.stats;
 
       if (this.gold >= stats.qualityUpgradePrice && lazy !== 1) {
-        this.upgradeMode(town, "improve_quality");
+        this.presenter.present(this.upgradeTown(town, "quality"));
       }
 
       if (this.gold >= stats.quantityUpgradePrice && lazy !== 2) {
-        this.upgradeMode(town, "improve_quantity");
+        this.presenter.present(this.upgradeTown(town, "quantity"));
       }
     });
   };
@@ -75,7 +78,7 @@ AI.prototype.performTurn = function (endAITurn, checkEncounter) {
           this.boardPainter.selectUnit(currentSoldier);
 
         this.animationManager.sleepHalfStep().then(() => {
-          this.moveSoldierRandom(currentSoldier);
+          this.presenter.present(this.moveSoldierRandom(currentSoldier));
           checkEncounter(currentSoldier);
         });
       }
@@ -94,7 +97,7 @@ AI.prototype.performTurn = function (endAITurn, checkEncounter) {
   performNextMovement();
 };
 
-// Move enemy soldiers randomly
+// Move enemy soldiers randomly. Returns the events of what happened
 AI.prototype.moveSoldierRandom = function (unit) {
   let movements = unit.movements,
     equals = true,
@@ -105,7 +108,8 @@ AI.prototype.moveSoldierRandom = function (unit) {
     randomCell2,
     nIterations,
     cell_aux,
-    iterationLength;
+    iterationLength,
+    events = [];
 
   iterationLength = iteration.length;
 
@@ -140,10 +144,12 @@ AI.prototype.moveSoldierRandom = function (unit) {
     );
     randomCell = iteration[randomIndex];
 
-    this.moveSoldier(unit, randomCell);
+    events = this.moveSoldier(unit, randomCell);
 
     iteration.splice(randomIndex, 1);
   }
+
+  return events;
 };
 
 // WIP

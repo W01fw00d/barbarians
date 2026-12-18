@@ -5,6 +5,7 @@ import MapDesign from "../board/MapDesign.js";
 import BoardPainter from "../browser/BoardPainter.js";
 import BrowserUtils from "../browser/BrowserUtils.js";
 import DetailsPanelPainter from "../browser/DetailsPanelPainter.js";
+import Presenter from "../browser/Presenter.js";
 import { getCellId, getIconId, getPosition } from "../browser/domIds.js";
 import AnimationManager from "./AnimationManager.js";
 import Encounter from "./Encounter.js";
@@ -38,6 +39,13 @@ export default function Game(
   this.namesManager = new NamesManager(this.random);
   this.soundManager = new SoundManager(muteNarration);
   this.animationManager = new AnimationManager(enableAnimations);
+  this.presenter = new Presenter(
+    this.boardPainter,
+    this.detailsPanelPainter,
+    this.iconTemplates,
+    this.soundManager,
+    this.browserUtils
+  );
   this.board = new Board();
   this.boardManager = new BoardManager(
     this.board,
@@ -48,15 +56,8 @@ export default function Game(
     this.iconTemplates,
     this.unitFactory
   );
-  this.infoLayer = new InfoLayer(this.detailsPanelPainter);
-  this.encounter = new Encounter(
-    this.iconTemplates,
-    this.namesManager,
-    this.soundManager,
-    this.board,
-    this.boardPainter,
-    this.random
-  );
+  this.infoLayer = new InfoLayer(this.detailsPanelPainter, this.presenter);
+  this.encounter = new Encounter(this.namesManager, this.board, this.random);
   this.levelManager = new LevelManager(
     this.browserUtils,
     this.mapDesign,
@@ -67,20 +68,20 @@ export default function Game(
     this.encounter,
     this.levelManager,
     this.namesManager,
-    this.iconTemplates,
     this.board,
     this.boardPainter,
+    this.presenter,
     this.animationManager,
     this.unitFactory
   );
 
   this.players = {
-    human: new Human(this.board, this.boardPainter, this.browserUtils),
+    human: new Human(this.board),
     ai: new AI(
       this.board,
       this.boardPainter,
+      this.presenter,
       this.animationManager,
-      this.browserUtils,
       this.random
     ),
     neutral: new Neutral(),
@@ -136,6 +137,19 @@ Game.prototype.resetOptionsButton = function () {
   document.getElementById("options").className = "info hidden-div";
 };
 
+// Returns true if the soldier could be moved to the target (the id of an element)
+Game.prototype.moveSoldier = function (unit, target) {
+  const events = this.players.human.moveSoldier(unit, getPosition(target));
+  const isMoved = events.some(({ type }) => type === "UNIT_MOVED");
+
+  this.presenter.present(events);
+  if (isMoved) {
+    this.presenter.present(this.encounter.check(unit, this.players));
+  }
+
+  return isMoved;
+};
+
 Game.prototype.onCellClick = function (event, unit) {
   const target = event.target.id;
 
@@ -150,11 +164,7 @@ Game.prototype.onCellClick = function (event, unit) {
       this.moveMode.call(this, modeToActivate.unit);
     }
   } else if (unit.movements > 0 && getCellId(unit.position) !== target) {
-    const result = this.players.human.moveSoldier(unit, getPosition(target));
-
-    if (result) {
-      this.encounter.check(unit, this.players);
-
+    if (this.moveSoldier(unit, target)) {
       this.levelManager.checkEndOfLevelCondition(
         this.currentMapLevel,
         this.players,
@@ -183,7 +193,7 @@ Game.prototype.moveMode = function (unit) {
 
   document.getElementById("destroy").onclick = () => {
     if (confirm("Do you want to destroy current soldier?")) {
-      this.encounter.destroyUnit(unit, this.players);
+      this.presenter.present(this.encounter.destroyUnit(unit, this.players));
       this.levelManager.checkEndOfLevelCondition(
         this.currentMapLevel,
         this.players,
@@ -201,7 +211,7 @@ Game.prototype.moveMode = function (unit) {
   };
 
   document.getElementById("improve_strength").onclick = () => {
-    this.encounter.improveUnitStrength(unit, this.players);
+    this.presenter.present(this.players.human.upgradeSoldier(unit));
   };
 };
 
@@ -219,17 +229,7 @@ Game.prototype.bindDrag = function () {
           unit.movements > 0 &&
           getCellId(unit.position) !== target
         ) {
-          const dataElement = document.getElementById(data);
-          const result = this.players.human.moveSoldier(
-            unit,
-            getPosition(target)
-          );
-
-          if (result) {
-            event.target.appendChild(dataElement);
-
-            this.encounter.check(unit, this.players);
-
+          if (this.moveSoldier(unit, target)) {
             this.levelManager.checkEndOfLevelCondition(
               this.currentMapLevel,
               this.players,

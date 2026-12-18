@@ -1,72 +1,41 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import Board from "../../board/Board.js";
 import Encounter from "../Encounter.js";
 
-const createPlayer = () => ({
+const createPlayer = (name) => ({
+  name,
   gold: 0,
   units: { mobs: [], towns: [] },
-  setGold(gold) {
-    this.gold = gold;
-  },
 });
 
 describe("Encounter", () => {
-  let iconTemplates, namesManager, soundManager, encounter, board, boardPainter;
+  let namesManager, encounter, board;
   let players, enemyPosition, random;
 
-  // Places all the units on the board, and checks the encounters of the given one
+  // Places all the units on the board, and returns the events of the encounters of the given one
   const checkEncounters = (unit) => {
     Object.values(players).forEach(({ units }) =>
       [...units.mobs, ...units.towns].forEach((unit) => board.addUnit(unit))
     );
-    encounter.check(unit, players);
+    return encounter.check(unit, players);
   };
 
   beforeEach(() => {
-    iconTemplates = {
-      getAIMob: vi.fn(),
-      getHumanMob: vi.fn(),
-      getUsedHumanMob: vi.fn(),
-    };
     namesManager = { getRandomName: vi.fn(() => "Captured town") };
-    soundManager = {
-      narrate: vi.fn(() => ({ dead: vi.fn(), conquered: vi.fn() })),
-    };
     board = new Board();
-    boardPainter = {
-      clearCell: vi.fn(),
-      paint: vi.fn(),
-      repaintTown: vi.fn(),
-    };
-
     random = { next: vi.fn(() => 0) };
 
-    encounter = new Encounter(
-      iconTemplates,
-      namesManager,
-      soundManager,
-      board,
-      boardPainter,
-      random
-    );
+    encounter = new Encounter(namesManager, board, random);
 
     players = {
-      human: createPlayer(),
-      ai: createPlayer(),
-      neutral: createPlayer(),
+      human: createPlayer("human"),
+      ai: createPlayer("ai"),
+      neutral: createPlayer("neutral"),
     };
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe("when unit strength is at least 2 points higher than adversary", () => {
     it("unit shall always kill adversary and gain gold", () => {
-      vi.spyOn(iconTemplates, "getUsedHumanMob").mockReturnValue(
-        "Active Human Mob"
-      );
-
       enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
@@ -88,17 +57,22 @@ describe("Encounter", () => {
         strength: 1,
       });
 
-      checkEncounters(players.human.units.mobs[0]);
+      const events = checkEncounters(players.human.units.mobs[0]);
 
       expect(players.human.units.mobs.length).toBe(1);
       expect(players.ai.units.mobs.length).toBe(0);
 
-      expect(iconTemplates.getUsedHumanMob).toHaveBeenCalled();
-      expect(boardPainter.paint).toHaveBeenCalledWith(
-        { row: 0, column: 0 },
-        "Active Human Mob"
-      );
-      expect(boardPainter.clearCell).toHaveBeenCalledWith(enemyPosition);
+      const [soldier] = players.human.units.mobs;
+      expect(events).toMatchObject([
+        {
+          type: "UNIT_DIED",
+          unit: { player: "ai", position: enemyPosition },
+          killer: { player: "human" },
+        },
+        { type: "GOLD_CHANGED", player: "human", gold: 1 },
+        { type: "UNIT_UPDATED", unit: soldier },
+      ]);
+      expect(soldier.movements).toBe(0);
       expect(board.isEmpty({ row: 1, column: 0 })).toBe(true);
 
       expect(players.ai.gold).toBe(0);
@@ -106,8 +80,6 @@ describe("Encounter", () => {
     });
 
     it("unit shall always kill neutral adversary", () => {
-      vi.spyOn(iconTemplates, "getUsedHumanMob");
-
       enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
@@ -139,8 +111,6 @@ describe("Encounter", () => {
 
   describe("when unit strength is at least 2 points lower that adversary", () => {
     it("unit shall always be killed by adversary", () => {
-      vi.spyOn(iconTemplates, "getAIMob");
-
       enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
@@ -165,7 +135,6 @@ describe("Encounter", () => {
       expect(players.human.units.mobs.length).toBe(0);
       expect(players.ai.units.mobs.length).toBe(1);
 
-      expect(iconTemplates.getAIMob).toHaveBeenCalled();
       expect(board.isEmpty({ row: 1, column: 0 })).toBe(true);
 
       expect(players.ai.gold).toBe(1);
@@ -213,11 +182,8 @@ describe("Encounter", () => {
     );
   });
 
-  // changeIcon
-  describe("when human unit have movements left and haven´t fought", () => {
-    it("HumanMob template shall be used", () => {
-      vi.spyOn(iconTemplates, "getHumanMob");
-
+  describe("when there aren't any enemies nearby", () => {
+    it.each([2, 1, 0])("a soldier keeps its %i movements", (movements) => {
       players.human.units.mobs.push({
         position: { row: 0, column: 0 },
         player: "human",
@@ -225,41 +191,33 @@ describe("Encounter", () => {
         typeTag: "Soldier",
         factionTag: "Roman",
         strength: 1,
-        movements: 1,
+        movements,
       });
+      const [unit] = players.human.units.mobs;
 
-      checkEncounters(players.human.units.mobs[0]);
+      const events = checkEncounters(unit);
 
-      expect(iconTemplates.getHumanMob).toHaveBeenCalled();
+      expect(unit.movements).toBe(movements);
+      expect(events).toEqual([{ type: "UNIT_UPDATED", unit }]);
     });
   });
 
-  describe("when human unit have NO movements left", () => {
-    it("UsedHumanMob template shall be used", () => {
-      vi.spyOn(iconTemplates, "getUsedHumanMob");
+  describe("when the player destroys their own soldier", () => {
+    it("is removed, and nobody is its killer", () => {
+      const unit = { position: { row: 0, column: 0 }, player: "human" };
+      players.human.units.mobs.push(unit);
+      board.addUnit(unit);
 
-      players.human.units.mobs.push({
-        position: { row: 0, column: 0 },
-        player: "human",
-        name: "name",
-        typeTag: "Soldier",
-        factionTag: "Roman",
-        strength: 1,
-        movements: 0,
-      });
+      const events = encounter.destroyUnit(unit, players);
 
-      checkEncounters(players.human.units.mobs[0]);
-
-      expect(iconTemplates.getUsedHumanMob).toHaveBeenCalled();
+      expect(players.human.units.mobs).toEqual([]);
+      expect(board.isEmpty(unit.position)).toBe(true);
+      expect(events).toEqual([{ type: "UNIT_DIED", unit, killer: null }]);
     });
   });
 
   describe("When human unit is nearby AI town", () => {
     it("AI Town will become human town", () => {
-      vi.spyOn(iconTemplates, "getUsedHumanMob");
-      vi.spyOn(boardPainter, "repaintTown");
-      vi.spyOn(namesManager, "getRandomName");
-
       enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
@@ -284,23 +242,26 @@ describe("Encounter", () => {
         },
       });
 
-      checkEncounters(players.human.units.mobs[0]);
+      const events = checkEncounters(players.human.units.mobs[0]);
 
       expect(players.ai.units.towns.length).toBe(0);
       expect(players.human.units.towns.length).toBe(1);
+      expect(players.human.units.mobs[0].movements).toBe(0);
 
-      expect(boardPainter.repaintTown).toHaveBeenCalled();
-
-      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
+      expect(events).toMatchObject([
+        {
+          type: "TOWN_CAPTURED",
+          previousTown: { player: "ai", name: "name" },
+          town: { player: "human", name: "Captured town" },
+          conqueror: { player: "human" },
+        },
+        { type: "UNIT_UPDATED" },
+      ]);
     });
   });
 
   describe("When human unit is nearby a Neutral town", () => {
     it("Neutral Town will become human town", () => {
-      vi.spyOn(iconTemplates, "getUsedHumanMob");
-      vi.spyOn(boardPainter, "repaintTown");
-      vi.spyOn(namesManager, "getRandomName");
-
       enemyPosition = { row: 1, column: 0 };
 
       players.human.units.mobs.push({
@@ -325,21 +286,26 @@ describe("Encounter", () => {
         },
       });
 
-      checkEncounters(players.human.units.mobs[0]);
+      const events = checkEncounters(players.human.units.mobs[0]);
 
       expect(players.neutral.units.towns.length).toBe(0);
       expect(players.human.units.towns.length).toBe(1);
+      expect(players.human.units.mobs[0].movements).toBe(0);
 
-      expect(boardPainter.repaintTown).toHaveBeenCalled();
-      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
+      expect(events).toMatchObject([
+        {
+          type: "TOWN_CAPTURED",
+          previousTown: { player: "neutral", name: "name" },
+          town: { player: "human", name: "Captured town" },
+          conqueror: { player: "human" },
+        },
+        { type: "UNIT_UPDATED" },
+      ]);
     });
   });
 
   describe("When AI unit is nearby Human town", () => {
     it("Human Town will become AI town", () => {
-      vi.spyOn(boardPainter, "repaintTown");
-      vi.spyOn(namesManager, "getRandomName");
-
       enemyPosition = { row: 1, column: 0 };
 
       players.ai.units.mobs.push({
@@ -364,13 +330,20 @@ describe("Encounter", () => {
         },
       });
 
-      checkEncounters(players.ai.units.mobs[0]);
+      const events = checkEncounters(players.ai.units.mobs[0]);
 
       expect(players.ai.units.towns.length).toBe(1);
       expect(players.human.units.towns.length).toBe(0);
 
-      expect(boardPainter.repaintTown).toHaveBeenCalled();
-      // TODO: test/bugfix: when a city is captured, all unit remaining movement points should be set to 0
+      expect(events).toMatchObject([
+        {
+          type: "TOWN_CAPTURED",
+          previousTown: { player: "human", name: "name" },
+          town: { player: "ai", name: "Captured town" },
+          conqueror: { player: "ai" },
+        },
+        { type: "UNIT_UPDATED" },
+      ]);
     });
   });
 });

@@ -7,25 +7,20 @@ const flushAsyncCallbacks = () =>
   new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("TurnManager", () => {
+  const getEvents = (type) =>
+    presenter.present.mock.calls
+      .flatMap(([events]) => events)
+      .filter((event) => event.type === type);
   let currentMapLevel, encounter, levelManager, namesManager;
-  let iconTemplates,
-    board,
-    boardPainter,
-    animationManager,
-    turnManager,
-    players;
+  let board, presenter, animationManager, turnManager, players;
 
   beforeEach(() => {
     currentMapLevel = 1;
-    encounter = { check: vi.fn() };
+    encounter = { check: vi.fn(() => []) };
     levelManager = { checkEndOfLevelCondition: vi.fn() };
     namesManager = { getRandomName: vi.fn(() => "Mock Name") };
-    iconTemplates = {
-      getHumanMob: vi.fn(() => "Human Mob"),
-      getAIMob: vi.fn(() => "AI Mob"),
-    };
     board = new Board();
-    boardPainter = { paint: vi.fn() };
+    presenter = { present: vi.fn() };
     animationManager = {
       enableAnimations: false,
       sleepHalfStep: vi.fn(() => Promise.resolve()),
@@ -35,9 +30,9 @@ describe("TurnManager", () => {
       encounter,
       levelManager,
       namesManager,
-      iconTemplates,
       board,
-      boardPainter,
+      {},
+      presenter,
       animationManager,
       new UnitFactory()
     );
@@ -45,7 +40,6 @@ describe("TurnManager", () => {
     const human = {
       name: "human",
       gold: 1,
-      setGold: vi.fn(),
       units: { mobs: [], towns: [] },
     };
     const ai = {
@@ -76,11 +70,16 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
       await flushAsyncCallbacks();
 
-      expect(iconTemplates.getHumanMob).toHaveBeenCalled();
-      expect(boardPainter.paint).toHaveBeenCalledWith(
-        { row: 2, column: 0 },
-        "Human Mob"
-      );
+      expect(getEvents("UNIT_SPAWNED")).toEqual([
+        { type: "UNIT_SPAWNED", unit: players.human.units.mobs[0] },
+      ]);
+      expect(players.human.units.mobs[0]).toMatchObject({
+        player: "human",
+        name: "Mock Name",
+        position: { row: 2, column: 0 },
+        movements: 2,
+        strength: 1,
+      });
       expect(encounter.check).toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(1);
     });
@@ -107,7 +106,7 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
       await flushAsyncCallbacks();
 
-      expect(iconTemplates.getHumanMob).not.toHaveBeenCalled();
+      expect(getEvents("UNIT_SPAWNED")).toEqual([]);
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
@@ -132,7 +131,7 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
       await flushAsyncCallbacks();
 
-      expect(iconTemplates.getHumanMob).not.toHaveBeenCalled();
+      expect(getEvents("UNIT_SPAWNED")).toEqual([]);
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
@@ -157,7 +156,7 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
       await flushAsyncCallbacks();
 
-      expect(iconTemplates.getHumanMob).not.toHaveBeenCalled();
+      expect(getEvents("UNIT_SPAWNED")).toEqual([]);
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
@@ -182,7 +181,7 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
       await flushAsyncCallbacks();
 
-      expect(iconTemplates.getHumanMob).not.toHaveBeenCalled();
+      expect(getEvents("UNIT_SPAWNED")).toEqual([]);
       expect(encounter.check).not.toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(0);
     });
@@ -203,7 +202,7 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
       await flushAsyncCallbacks();
 
-      expect(iconTemplates.getHumanMob).toHaveBeenCalled();
+      expect(getEvents("UNIT_SPAWNED").length).toBe(1);
       expect(encounter.check).toHaveBeenCalled();
       expect(players.human.units.mobs.length).toBe(1);
     });
@@ -224,7 +223,7 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
       await flushAsyncCallbacks();
 
-      expect(iconTemplates.getAIMob).toHaveBeenCalled();
+      expect(getEvents("UNIT_SPAWNED").length).toBe(1);
       expect(encounter.check).toHaveBeenCalled();
       expect(players.ai.units.mobs.length).toBe(1);
     });
@@ -279,7 +278,11 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
 
       expect(players.ai.gold).toBe(4);
-      expect(players.human.setGold).toHaveBeenCalledWith(4);
+      expect(players.human.gold).toBe(4);
+      expect(getEvents("GOLD_CHANGED")).toEqual([
+        { type: "GOLD_CHANGED", player: "human", gold: 4 },
+        { type: "GOLD_CHANGED", player: "ai", gold: 4 },
+      ]);
     });
 
     it("The End of Level Condition is checked", () => {
@@ -289,7 +292,7 @@ describe("TurnManager", () => {
     });
   });
   describe("When turn is finished and a Human Soldier exists", () => {
-    it("They recover all their movements and are painted as active", () => {
+    it("They recover all their movements and an event is sent", () => {
       const totalMovements = 3;
       const name = "name";
       const strength = 1;
@@ -307,16 +310,12 @@ describe("TurnManager", () => {
       turnManager.endTurn(currentMapLevel, players);
 
       expect(players.human.units.mobs[0].movements).toBe(totalMovements);
-      expect(iconTemplates.getHumanMob).toHaveBeenCalledWith(
-        players.human.units.mobs[0]
-      );
-      expect(boardPainter.paint).toHaveBeenCalledWith(
-        { row: 0, column: 0 },
-        "Human Mob"
-      );
+      expect(getEvents("UNIT_UPDATED")).toEqual([
+        { type: "UNIT_UPDATED", unit: players.human.units.mobs[0] },
+      ]);
     });
 
-    it("They aren't painted if they are killed on their last encounter", () => {
+    it("There's no event if they are killed on their last encounter", () => {
       const mob = {
         position: { row: 0, column: 0 },
         movements: 1,
@@ -324,11 +323,14 @@ describe("TurnManager", () => {
       };
       players.human.units.mobs.push(mob);
       board.addUnit(mob);
-      encounter.check.mockImplementation(() => board.removeUnit(mob));
+      encounter.check.mockImplementation(() => {
+        board.removeUnit(mob);
+        return [];
+      });
 
       turnManager.endTurn(currentMapLevel, players);
 
-      expect(boardPainter.paint).not.toHaveBeenCalled();
+      expect(getEvents("UNIT_UPDATED")).toEqual([]);
     });
   });
 
