@@ -368,10 +368,10 @@ describe("TurnManager", () => {
       expect(encounter.check).toHaveBeenCalledWith(unit, players);
       expect(events.map(({ type }) => type)).toEqual([
         "AI_TURN_STARTED",
-        "UNIT_ACTIVATED",
+        "UNIT_ACTION_STARTED",
         "UNIT_MOVED",
         "UNIT_UPDATED",
-        "UNIT_DEACTIVATED",
+        "UNIT_ACTION_ENDED",
         "GOLD_CHANGED",
         "GOLD_CHANGED",
       ]);

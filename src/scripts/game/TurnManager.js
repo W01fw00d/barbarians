@@ -2,8 +2,8 @@ import getNeighbours from "../board/getNeighbours.js";
 import {
   aiTurnStarted,
   goldChanged,
-  unitActivated,
-  unitDeactivated,
+  unitActionStarted,
+  unitActionEnded,
   unitSpawned,
   unitUpdated,
 } from "./events.js";
@@ -47,9 +47,9 @@ export default function TurnManager(
     // The new soldiers can capture other towns, which are added to this list and also produce soldiers in this turn
     for (const town of player.units.towns) {
       events.push(
-        unitActivated(town),
+        unitActionStarted(town),
         ...produceSoldiers(town, player, players),
-        unitDeactivated(town)
+        unitActionEnded(town)
       );
     }
 
@@ -61,12 +61,12 @@ export default function TurnManager(
 
     for (const { unit, to } of players.ai.chooseMoves()) {
       events.push(
-        unitActivated(unit),
+        unitActionStarted(unit),
         ...(to ? players.ai.moveSoldier(unit, to) : []),
         ...encounter.check(unit, players)
       );
       unit.movements = unit.totalMovements;
-      events.push(unitDeactivated(unit));
+      events.push(unitActionEnded(unit));
     }
 
     return events;

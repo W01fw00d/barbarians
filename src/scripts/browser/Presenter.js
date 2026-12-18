@@ -6,10 +6,10 @@ const getDelay = ({ type, unit }) => {
     case "AI_TURN_STARTED":
       return ONE_SECOND * 2;
 
-    case "UNIT_ACTIVATED":
+    case "UNIT_ACTION_STARTED":
       return ONE_SECOND;
 
-    case "UNIT_DEACTIVATED":
+    case "UNIT_ACTION_ENDED":
       return unit.typeTag === "Town" ? 0 : ONE_SECOND;
 
     default:
@@ -119,13 +119,13 @@ export default function Presenter(
 
     AI_TURN_STARTED: () => {},
 
-    UNIT_ACTIVATED: ({ unit }) => {
+    UNIT_ACTION_STARTED: ({ unit }) => {
       if (this.enableAnimations) {
         boardPainter.selectUnit(unit);
       }
     },
 
-    UNIT_DEACTIVATED: ({ unit }) => boardPainter.unselectUnit(unit),
+    UNIT_ACTION_ENDED: ({ unit }) => boardPainter.unselectUnit(unit),
   };
 
   // Shows the events immediately

@@ -193,13 +193,13 @@ describe("Presenter", () => {
       const onEnd = vi.fn();
       presenter
         .play([
-          { type: "UNIT_ACTIVATED", unit: town },
+          { type: "UNIT_ACTION_STARTED", unit: town },
           gold(1),
-          { type: "UNIT_DEACTIVATED", unit: town },
+          { type: "UNIT_ACTION_ENDED", unit: town },
           { type: "AI_TURN_STARTED" },
-          { type: "UNIT_ACTIVATED", unit: soldier },
+          { type: "UNIT_ACTION_STARTED", unit: soldier },
           gold(2),
-          { type: "UNIT_DEACTIVATED", unit: soldier },
+          { type: "UNIT_ACTION_ENDED", unit: soldier },
           gold(3),
         ])
         .then(onEnd);
@@ -230,9 +230,9 @@ describe("Presenter", () => {
 
       await presenter.play([
         { type: "AI_TURN_STARTED" },
-        { type: "UNIT_ACTIVATED", unit: soldier },
+        { type: "UNIT_ACTION_STARTED", unit: soldier },
         gold(1),
-        { type: "UNIT_DEACTIVATED", unit: soldier },
+        { type: "UNIT_ACTION_ENDED", unit: soldier },
       ]);
 
       expect(getShownGold()).toEqual([1]);
