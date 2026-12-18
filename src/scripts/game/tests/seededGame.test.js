@@ -1,11 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import Board from "../../board/Board.js";
-import BoardManager from "../../board/BoardManager.js";
+import LevelLoader from "../../board/LevelLoader.js";
 import MapDesign from "../../board/MapDesign.js";
 import AI from "../../players/AI.js";
 import Human from "../../players/Human.js";
 import Neutral from "../../players/Neutral.js";
-import IconTemplates from "../../units/IconTemplates.js";
 import NamesManager from "../../units/NamesManager.js";
 import UnitFactory from "../../units/UnitFactory.js";
 import Encounter from "../Encounter.js";
@@ -17,12 +16,6 @@ const play = (seed, turns) => {
   const level = 1;
   const random = new Random(seed);
   const board = new Board();
-  const boardPainter = {
-    eraseMap: vi.fn(),
-    paintCell: vi.fn(),
-    paintRow: vi.fn(),
-  };
-  const iconTemplates = new IconTemplates();
   const namesManager = new NamesManager(random);
   const unitFactory = new UnitFactory();
   const encounter = new Encounter(namesManager, board, random);
@@ -37,19 +30,18 @@ const play = (seed, turns) => {
   const ai = new AI(board, random);
   const players = { human, ai, neutral: new Neutral() };
 
-  new BoardManager(
+  const levelLoader = new LevelLoader(
     board,
-    boardPainter,
-    { hide: vi.fn(), showGold: vi.fn() },
     new MapDesign(),
     namesManager,
-    iconTemplates,
     unitFactory
-  ).generate(level, players);
-
-  const events = Array.from({ length: turns }, () =>
-    turnManager.endTurn(players)
   );
+  const levelEvents = levelLoader.load(level, players);
+
+  const events = [
+    levelEvents,
+    ...Array.from({ length: turns }, () => turnManager.endTurn(players)),
+  ];
 
   return {
     events,

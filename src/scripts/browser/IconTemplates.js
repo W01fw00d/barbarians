@@ -1,6 +1,5 @@
-import { getUnitDomId } from "../browser/domIds.js";
+import { getUnitDomId } from "./domIds.js";
 
-//TODO all this should probably go into browser/
 export default function IconTemplates() {}
 
 IconTemplates.prototype.getBase = (unit, title, img, draggable = false) => {
@@ -71,4 +70,24 @@ IconTemplates.prototype.getHumanTown = function (unit) {
 
 IconTemplates.prototype.getAITown = function (unit) {
   return this.getBase(unit, `[${unit.name}]`, "town/barbarian/2");
+};
+
+IconTemplates.prototype.getIcon = function (unit) {
+  const isTown = unit.typeTag === "Town";
+
+  switch (unit.player) {
+    case "human":
+      if (isTown) {
+        return this.getHumanTown(unit);
+      }
+      return unit.movements > 0
+        ? this.getHumanMob(unit)
+        : this.getUsedHumanMob(unit);
+
+    case "ai":
+      return isTown ? this.getAITown(unit) : this.getAIMob(unit);
+
+    default:
+      return isTown ? this.getNeutralTown(unit) : this.getNeutralMob(unit);
+  }
 };

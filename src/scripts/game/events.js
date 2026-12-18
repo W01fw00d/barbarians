@@ -69,4 +69,12 @@ export const unitActionEnded = (unit) => ({
   unit: structuredClone(unit),
 });
 
+// The design has the obstacles, and the units are the ones at the start of the level
+export const levelStarted = (design, units, gold) => ({
+  type: "LEVEL_STARTED",
+  design,
+  units: structuredClone(units),
+  gold,
+});
+
 export const aiTurnStarted = () => ({ type: "AI_TURN_STARTED" });

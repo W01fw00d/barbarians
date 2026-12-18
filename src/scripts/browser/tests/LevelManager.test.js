@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import LevelManager from "../LevelManager.js";
-import MapDesign from "../MapDesign.js";
-import { createPlayersFixture } from "./fixtures/players.js";
+import MapDesign from "../../board/MapDesign.js";
+import { createPlayersFixture } from "../../board/tests/fixtures/players.js";
 
 describe("LevelManager", () => {
   let currentMapLevel, browserUtils, levelManager, mapDesign, players;

@@ -1,3 +1,6 @@
+import getDefeatedPlayer from "../game/getDefeatedPlayer.js";
+
+// Tells the story of the campaign, and what happens at the end of each level
 export default function LevelManager(
   browserUtils,
   mapDesign,
@@ -59,15 +62,14 @@ export default function LevelManager(
       victory_message_spa = "¡Victoria! La zona vuelve a ser segura.",
       defeat_message_eng = "The Barbarians are everywhere! Rome will fall...",
       defeat_message_spa = "¡Los Bárbaros están por todos lados! Roma caerá...",
-      deadFaction = getDeadFaction(players);
+      defeatedPlayer = getDefeatedPlayer(players);
 
-    // Player have to destroy all barbarians soldiers and towns. AI wins just by killing all roman soldiers.
-    if (deadFaction === "human") {
+    if (defeatedPlayer === "human") {
       browserUtils.showMessage(
         defeat_message_eng,
         () => callback && callback(currentMapLevel)
       );
-    } else if (deadFaction === "ai") {
+    } else if (defeatedPlayer === "ai") {
       browserUtils.showMessage(victory_message_eng, () => {
         currentMapLevel++;
         showNextMapMsg(currentMapLevel);
@@ -77,22 +79,6 @@ export default function LevelManager(
       //TODO this is a code smell, this function is lying about currentMapLevel
       callback && callback(null);
     }
-  };
-
-  var getDeadFaction = function (players) {
-    let deadFaction;
-
-    const humanMobsAlive = players.human.units.mobs.length,
-      humanTownsAlive = players.human.units.towns.length,
-      aiMobsAlive = players.ai.units.mobs.length;
-
-    if (!humanMobsAlive || !humanTownsAlive) {
-      deadFaction = "human";
-    } else if (!aiMobsAlive) {
-      deadFaction = "ai";
-    }
-
-    return deadFaction;
   };
 
   // Advance to the next level. If it's last level, show victory message and end game. Uses cookie for storing current level.

@@ -24,7 +24,8 @@ describe("Presenter", () => {
   beforeEach(() => {
     boardPainter = {
       clearCell: vi.fn(),
-      paint: vi.fn(),
+      paintLevel: vi.fn(),
+      paintUnit: vi.fn(),
       repaintMob: vi.fn(),
       repaintTown: vi.fn(),
       selectUnit: vi.fn(),
@@ -35,45 +36,40 @@ describe("Presenter", () => {
       updateStrength: vi.fn(),
       updateTownStats: vi.fn(),
     };
-    const iconTemplates = {
-      getAIMob: () => "AI",
-      getHumanMob: () => "Human",
-      getNeutralMob: () => "Neutral",
-      getUsedHumanMob: () => "Used Human",
-    };
     narration = { dead: vi.fn(), conquered: vi.fn() };
     browserUtils = { showMessage: vi.fn() };
 
     presenter = new Presenter(
       boardPainter,
       detailsPanelPainter,
-      iconTemplates,
       { narrate: () => narration },
       browserUtils,
       true
     );
   });
 
-  describe.each(["UNIT_SPAWNED", "UNIT_UPDATED"])("%s", (type) => {
-    it.each([
-      ["human", 1, "Human"],
-      ["human", 0, "Used Human"],
-      ["ai", 1, "AI"],
-      ["neutral", 0, "Neutral"],
-    ])("paints a %s unit with %i movements", (player, movements, icon) => {
-      presenter.present([{ type, unit: createSoldier(player, movements) }]);
+  it("LEVEL_STARTED paints the board and shows the gold", () => {
+    const design = ["xa"];
+    const units = [createSoldier("human")];
+    presenter.present([{ type: "LEVEL_STARTED", design, units, gold: 1 }]);
 
-      expect(boardPainter.paint).toHaveBeenCalledWith(position, icon);
-    });
+    expect(boardPainter.paintLevel).toHaveBeenCalledWith(design, units);
+    expect(detailsPanelPainter.showGold).toHaveBeenCalledWith(1);
+  });
+
+  it.each(["UNIT_SPAWNED", "UNIT_UPDATED"])("%s paints the unit", (type) => {
+    const unit = createSoldier("human");
+    presenter.present([{ type, unit }]);
+
+    expect(boardPainter.paintUnit).toHaveBeenCalledWith(unit);
   });
 
   it("UNIT_MOVED clears the previous cell and paints the new one", () => {
-    presenter.present([
-      { type: "UNIT_MOVED", unit: createSoldier("human"), from },
-    ]);
+    const unit = createSoldier("human");
+    presenter.present([{ type: "UNIT_MOVED", unit, from }]);
 
     expect(boardPainter.clearCell).toHaveBeenCalledWith(from);
-    expect(boardPainter.paint).toHaveBeenCalledWith(position, "Human");
+    expect(boardPainter.paintUnit).toHaveBeenCalledWith(unit);
   });
 
   it("UNIT_DIED clears the cell and narrates who the killer was", () => {

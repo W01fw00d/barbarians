@@ -1,5 +1,8 @@
 // TODO: ON DEVELOPMENT (WIP)
 
+const replaceAt = (string, index, character) =>
+  string.slice(0, index) + character + string.slice(index + 1);
+
 // Randomly generates a map using arguments (shall sum 64)
 function randomMapGenerator(x, A, E, N, a, e, n) {
   var planes = [
@@ -36,7 +39,7 @@ function randomMapGenerator(x, A, E, N, a, e, n) {
           planes[plan_random].num > 0 &&
           comprobarIncompatibilidad(i, j, planes[plan_random].type, blueprint)
         ) {
-          blueprint[i] = blueprint[i].replaceAt(j, planes[plan_random].type);
+          blueprint[i] = replaceAt(blueprint[i], j, planes[plan_random].type);
           planes[plan_random].num--;
           total--;
         }

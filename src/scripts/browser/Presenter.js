@@ -24,32 +24,20 @@ const sleep = (milliseconds) =>
 export default function Presenter(
   boardPainter,
   detailsPanelPainter,
-  iconTemplates,
   soundManager,
   browserUtils,
   enableAnimations
 ) {
   this.enableAnimations = enableAnimations;
 
-  const getIcon = (unit) => {
-    switch (unit.player) {
-      case "human":
-        return unit.movements > 0
-          ? iconTemplates.getHumanMob(unit)
-          : iconTemplates.getUsedHumanMob(unit);
-
-      case "ai":
-        return iconTemplates.getAIMob(unit);
-
-      default:
-        return iconTemplates.getNeutralMob(unit);
-    }
-  };
-
-  const paintUnit = ({ unit }) =>
-    boardPainter.paint(unit.position, getIcon(unit));
+  const paintUnit = ({ unit }) => boardPainter.paintUnit(unit);
 
   const handlers = {
+    LEVEL_STARTED: ({ design, units, gold }) => {
+      boardPainter.paintLevel(design, units);
+      detailsPanelPainter.showGold(gold);
+    },
+
     UNIT_SPAWNED: paintUnit,
     UNIT_UPDATED: paintUnit,
 
