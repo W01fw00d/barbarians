@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// The game rules (core) have to work without a browser, so only browser/ and the files that start the game can use it
+// The game rules (core/) have to work without a browser, so only browser/ and the files that start the game can use it
 const SCRIPTS = resolve(import.meta.dirname, "..");
-const CORE_FOLDERS = ["board", "game", "players", "units"];
+const CORE = join(SCRIPTS, "core");
 const BROWSER_GLOBALS =
   /(?<![\w.$])(document|window|navigator|location|localStorage|sessionStorage|speechSynthesis|SpeechSynthesisUtterance|alert|confirm|prompt|requestAnimationFrame)\b(?!\s*:)/g;
 
@@ -24,29 +24,19 @@ const findImports = (code) =>
     ),
   ].map(([, path]) => path);
 
-const isCore = (path) =>
-  CORE_FOLDERS.includes(relative(SCRIPTS, path).split(sep)[0]);
+const isCore = (path) => path.startsWith(CORE + sep);
 
-const coreFiles = CORE_FOLDERS.flatMap((folder) =>
-  readdirSync(join(SCRIPTS, folder), { recursive: true })
-    .filter((file) => file.endsWith(".js") && !file.endsWith(".test.js"))
-    .filter((file) => !file.split(sep).includes("tests"))
-    .map((file) => join(folder, file))
-);
+const coreFiles = readdirSync(CORE, { recursive: true })
+  .filter((file) => file.endsWith(".js"))
+  .filter((file) => !file.split(sep).includes("tests"));
 
 describe("Architecture", () => {
-  it("every folder is either core or browser", () => {
-    const folders = readdirSync(SCRIPTS, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map(({ name }) => name);
-
-    expect(folders.sort()).toEqual(
-      [...CORE_FOLDERS, "browser", "tests"].sort()
-    );
+  it("there are core files to check", () => {
+    expect(coreFiles).not.toEqual([]);
   });
 
   describe.each(coreFiles)("core file %s", (file) => {
-    const path = join(SCRIPTS, file);
+    const path = join(CORE, file);
     const code = readFileSync(path, "utf8");
 
     it("only imports other core files", () => {

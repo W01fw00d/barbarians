@@ -1,6 +1,6 @@
-import Board from "./board/Board.js";
-import LevelLoader from "./board/LevelLoader.js";
-import MapDesign from "./board/MapDesign.js";
+import Board from "./core/board/Board.js";
+import LevelLoader from "./core/board/LevelLoader.js";
+import MapDesign from "./core/board/MapDesign.js";
 import BoardPainter from "./browser/BoardPainter.js";
 import BrowserUtils from "./browser/BrowserUtils.js";
 import DetailsPanelPainter from "./browser/DetailsPanelPainter.js";
@@ -12,15 +12,15 @@ import OptionsPanel from "./browser/OptionsPanel.js";
 import Presenter from "./browser/Presenter.js";
 import SoundManager from "./browser/SoundManager.js";
 import TopBar from "./browser/TopBar.js";
-import CommandRunner from "./game/CommandRunner.js";
-import Encounter from "./game/Encounter.js";
-import Random from "./game/Random.js";
-import TurnManager from "./game/TurnManager.js";
-import AI from "./players/AI.js";
-import Human from "./players/Human.js";
-import Neutral from "./players/Neutral.js";
-import NamesManager from "./units/NamesManager.js";
-import UnitFactory from "./units/UnitFactory.js";
+import CommandRunner from "./core/game/CommandRunner.js";
+import Encounter from "./core/game/Encounter.js";
+import Random from "./core/game/Random.js";
+import TurnManager from "./core/game/TurnManager.js";
+import AI from "./core/players/AI.js";
+import Human from "./core/players/Human.js";
+import Neutral from "./core/players/Neutral.js";
+import NamesManager from "./core/units/NamesManager.js";
+import UnitFactory from "./core/units/UnitFactory.js";
 
 // Creates all the modules and connects them. It's the only place that knows both the game rules and the browser
 export default function Game(

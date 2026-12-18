@@ -1,4 +1,4 @@
-import getDefeatedPlayer from "../game/getDefeatedPlayer.js";
+import getDefeatedPlayer from "../core/game/getDefeatedPlayer.js";
 
 // Tells the story of the campaign, and what happens at the end of each level
 export default function LevelManager(

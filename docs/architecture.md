@@ -22,18 +22,18 @@ flowchart LR
   Controller -- events --> Presenter --> Painters
 ```
 
-- **Commands** (`game/commands.js`) are what the player can do: move, upgrade, destroy a unit, end the turn or reset the level
-- **Events** (`game/events.js`) are what happened because of a command: a unit moved, a town was captured, the gold changed...
+- **Commands** (`core/game/commands.js`) are what the player can do: move, upgrade, destroy a unit, end the turn or reset the level
+- **Events** (`core/game/events.js`) are what happened because of a command: a unit moved, a town was captured, the gold changed...
 - A whole turn is resolved immediately. The `Presenter` decides how long it takes to show it
 
 In `src/scripts`:
 
-| Folder                                 | Content                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------ |
-| `board`, `game`, `players` and `units` | Core. It can't use the browser, nor import anything from outside these folders |
-| `browser`                              | Input, painting, sound and messages                                            |
-| `Game.js`                              | Creates all the modules and connects them                                      |
-| `main.js`                              | Reads the url params and starts the game                                       |
+| Folder    | Content                                                                                             |
+| --------- | --------------------------------------------------------------------------------------------------- |
+| `core`    | Rules and state of the game. It can't use the browser, nor import anything from outside this folder |
+| `browser` | Input, painting, sound and messages                                                                 |
+| `Game.js` | Creates all the modules and connects them                                                           |
+| `main.js` | Reads the url params and starts the game                                                            |
 
 `src/scripts/tests/architecture.test.js` checks that the core doesn't use the browser.
 

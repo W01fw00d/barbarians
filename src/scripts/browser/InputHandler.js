@@ -4,7 +4,7 @@ import {
   move,
   resetLevel,
   upgrade,
-} from "../game/commands.js";
+} from "../core/game/commands.js";
 import { getCellId, getPosition } from "./domIds.js";
 
 // Translates what the player does on the browser into commands, or into changes of the selection.

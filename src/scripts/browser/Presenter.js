@@ -20,7 +20,7 @@ const getDelay = ({ type, unit }) => {
 const sleep = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-// Shows on the browser the events returned by the game rules (see game/events.js)
+// Shows on the browser the events returned by the game rules (see core/game/events.js)
 export default function Presenter(
   boardPainter,
   detailsPanelPainter,
