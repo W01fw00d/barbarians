@@ -57,6 +57,49 @@ describe("Player", () => {
     });
   });
 
+  describe(".getSoldierRange", () => {
+    const toKeys = (positions) =>
+      positions.map(({ row, column }) => `${row}${column}`);
+    const getRange = (movements) => {
+      const unit = {
+        position: { row: 0, column: 0 },
+        player: "human",
+        movements,
+      };
+      board.addUnit(unit);
+      const { moves, attacks } = player.getSoldierRange(unit);
+
+      return { moves: toKeys(moves), attacks: toKeys(attacks) };
+    };
+
+    it("has the cells that it can reach, and the ones next to them", () => {
+      expect(getRange(2)).toEqual({
+        moves: ["01", "02", "10", "11", "20"],
+        attacks: ["03", "12", "21", "30"],
+      });
+    });
+
+    it("uses the movements left", () => {
+      expect(getRange(1)).toEqual({
+        moves: ["01", "10"],
+        attacks: ["02", "11", "20"],
+      });
+      expect(getRange(0)).toEqual({ moves: [], attacks: [] });
+    });
+
+    it("enemies can be attacked, but not obstacles or units of the player", () => {
+      board.addUnit({ position: { row: 0, column: 1 }, player: "ai" });
+      board.addUnit({ position: { row: 1, column: 1 }, player: "neutral" });
+      board.addUnit({ position: { row: 2, column: 1 }, player: "human" });
+      board.addObstacle({ row: 0, column: 3 });
+
+      expect(getRange(2)).toEqual({
+        moves: ["02", "10", "20"],
+        attacks: ["01", "11", "12", "30"],
+      });
+    });
+  });
+
   describe(".upgradeTown", () => {
     let town;
 

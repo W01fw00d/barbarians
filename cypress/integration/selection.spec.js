@@ -104,6 +104,53 @@ context("Selection of units", () => {
     isNothingSelected();
   });
 
+  it("Shows where the selected soldier can move and attack", () => {
+    const isRange = (className, expected) =>
+      cy.get("#board").should(($board) => {
+        const ids = [...$board[0].querySelectorAll(`.${className}`)].map(
+          ({ id }) => id.replace("cell", "")
+        );
+        expect(ids).to.deep.equal(expected);
+      });
+    const isNoRange = () => {
+      isRange("move-range", []);
+      isRange("attack-range", []);
+    };
+
+    start();
+    isNoRange();
+
+    click("#icon32a");
+    isRange("move-range", [
+      "12",
+      "21",
+      "22",
+      "23",
+      "30",
+      "31",
+      "41",
+      "42",
+      "43",
+      "52",
+    ]);
+    isRange("attack-range", ["02", "13", "24", "40", "53", "62"]);
+
+    click("#icon45e");
+    isNoRange();
+
+    click("#icon32a");
+    click("#close");
+    isNoRange();
+
+    click("#icon32a");
+    click("#cell30");
+    isNoRange();
+
+    // It has no movements left
+    click("#icon30a");
+    isNoRange();
+  });
+
   it("Nothing is selected after moving, opening the options, ending the turn or resetting the map", () => {
     start();
 
