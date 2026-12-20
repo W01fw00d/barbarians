@@ -21,14 +21,14 @@ python -m http.server
 and then open the address it prints (for example `http://localhost:3000` or
 `http://localhost:8000`).
 
-## Features details:
+## Feature details:
 
-- Hover a unit to display a tooltip with extra information
+- Hover over a unit to display a tooltip with extra information
 - Select a soldier, Roman or Barbarian, to see where it can move to (blue cells), and which units and towns it could attack or conquer after moving (red cells)
 - Soldiers can walk through their own units and towns, but not through obstacles or any other unit or town
-- You can drag and drop a Roman soldier to move it, or just select it and then click where do you want to move it
+- You can drag and drop a Roman soldier to move it, or just select it and then click where you want to move it
 
-# Url Params (cheat codes):
+# URL Params (cheat codes):
 
 - Choose the map/level: `index.html?level=2`
   (1 - 10 are used for the main campaign, 0 and 11 - XX are used for testing)

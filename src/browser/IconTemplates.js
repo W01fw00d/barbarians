@@ -51,7 +51,7 @@ IconTemplates.prototype.getUsedHumanMob = function (unit) {
 };
 
 IconTemplates.prototype.getNeutralMob = function (unit) {
-  return this.getBase(unit, "Hungry wolfs", "mob/nature/wolves");
+  return this.getBase(unit, "Hungry wolves", "mob/nature/wolves");
 };
 
 IconTemplates.prototype.getNeutralTown = function (unit) {

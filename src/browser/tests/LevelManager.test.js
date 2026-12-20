@@ -155,7 +155,7 @@ describe("LevelManager", () => {
 
     it("shows the completion message and resets the game", () => {
       const completionMessage =
-        "Congratulations, you completed the game! Those Barbarians won't be a threat for our beloved Rome anymore... right?";
+        "Congratulations, you completed the game! Those Barbarians won't be a threat to our beloved Rome anymore... right?";
       const lastMapLevel = mapDesign.blueprints.length - 1;
       const callback = vi.fn();
 

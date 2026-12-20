@@ -116,7 +116,7 @@ context("Different ways to finish a map or the whole game", () => {
       cy.get("#modal-content").should(
         "contain",
         "Congratulations, you completed the game!" +
-          " Those Barbarians won't be a threat for our beloved Rome anymore... right?"
+          " Those Barbarians won't be a threat to our beloved Rome anymore... right?"
       );
       click("#modal-ok");
 
