@@ -133,7 +133,7 @@ context("Selection of units", () => {
       "43",
       "52",
     ]);
-    isRange("attack-range", ["02", "13", "24", "40", "53", "62"]);
+    isRange("attack-range", []);
 
     click("#icon45e");
     isNoRange();
@@ -149,6 +149,11 @@ context("Selection of units", () => {
     // It has no movements left
     click("#icon30a");
     isNoRange();
+
+    // Two barbarians and a free town
+    start(12);
+    click("#icon54a");
+    isRange("attack-range", ["33", "34", "65"]);
   });
 
   it("Nothing is selected after moving, opening the options, ending the turn or resetting the map", () => {

@@ -41,8 +41,8 @@ Player.prototype.canMoveTo = function (unit, position) {
   );
 };
 
-// Returns the cells where the soldier can move to, and the other ones that it could attack after moving.
-// The cells to attack can be empty, but not have an obstacle or a unit of the same player
+// Returns the cells where the soldier can move to, and the ones with a unit or a town that it could
+// attack or conquer after moving
 Player.prototype.getSoldierRange = function (unit) {
   const cells = getAllCells();
   const moves = cells.filter((cell) => this.canMoveTo(unit, cell));
@@ -50,17 +50,14 @@ Player.prototype.getSoldierRange = function (unit) {
   const canBeAttacked = (cell) => {
     const target = this.board.getUnit(cell);
 
-    return target ? target.player !== unit.player : this.board.isEmpty(cell);
+    return Boolean(target) && target.player !== unit.player;
   };
   const isNextToMove = (cell) =>
     moves.some((move) => getDistance(move, cell) === 1);
 
   return {
     moves,
-    attacks: cells.filter(
-      (cell) =>
-        !moves.includes(cell) && canBeAttacked(cell) && isNextToMove(cell)
-    ),
+    attacks: cells.filter((cell) => canBeAttacked(cell) && isNextToMove(cell)),
   };
 };
 

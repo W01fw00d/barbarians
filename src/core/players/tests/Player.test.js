@@ -72,17 +72,20 @@ describe("Player", () => {
       return { moves: toKeys(moves), attacks: toKeys(attacks) };
     };
 
-    it("has the cells that it can reach, and the ones next to them", () => {
+    it("has the empty cells that it can reach, and nothing to attack without enemies", () => {
       expect(getRange(2)).toEqual({
         moves: ["01", "02", "10", "11", "20"],
-        attacks: ["03", "12", "21", "30"],
+        attacks: [],
       });
     });
 
     it("uses the movements left", () => {
+      board.addUnit({ position: { row: 0, column: 2 }, player: "ai" });
+      board.addUnit({ position: { row: 0, column: 3 }, player: "ai" });
+
       expect(getRange(1)).toEqual({
         moves: ["01", "10"],
-        attacks: ["02", "11", "20"],
+        attacks: ["02"],
       });
       expect(getRange(0)).toEqual({ moves: [], attacks: [] });
     });
@@ -95,7 +98,7 @@ describe("Player", () => {
 
       expect(getRange(2)).toEqual({
         moves: ["02", "10", "20"],
-        attacks: ["01", "11", "12", "30"],
+        attacks: ["01", "11"],
       });
     });
   });
