@@ -81,5 +81,5 @@ export default function Game(
   );
 
   gameController.startLevel(startingMapLevel);
-  new InputHandler(gameController, board);
+  new InputHandler(gameController, board, players.human);
 }

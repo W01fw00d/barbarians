@@ -5,11 +5,11 @@ import {
   resetLevel,
   upgrade,
 } from "../core/game/commands.js";
-import { getCellId, getPosition } from "./domIds.js";
+import { getPosition } from "./domIds.js";
 
 // Translates what the player does on the browser into commands, or into changes of the selection.
 // The listeners are only added once, as the elements they are added to are never replaced
-export default function InputHandler(game, board) {
+export default function InputHandler(game, board, human) {
   const getElement = (id) => document.getElementById(id);
   const onClick = (id, callback) =>
     getElement(id).addEventListener("click", callback);
@@ -17,7 +17,8 @@ export default function InputHandler(game, board) {
   // Elements like the mountains are inside of a cell, so they count as that cell
   const getCell = (event) => event.target.closest(".cell");
 
-  const canMove = (unit) => unit?.player === "human" && unit.movements > 0;
+  const isHumanSoldier = (unit) =>
+    unit?.player === "human" && unit.typeTag === "Soldier";
 
   onClick("board", (event) => {
     const cell = getCell(event);
@@ -29,10 +30,16 @@ export default function InputHandler(game, board) {
     const { selectedUnit } = game;
 
     if (event.target.classList.contains("icon")) {
-      game.selectUnit(board.getUnit(position));
+      const unit = board.getUnit(position);
+
+      if (unit === selectedUnit) {
+        game.clearSelection();
+      } else {
+        game.selectUnit(unit);
+      }
     } else if (
-      canMove(selectedUnit) &&
-      getCellId(selectedUnit.position) !== cell.id
+      isHumanSoldier(selectedUnit) &&
+      human.canMoveTo(selectedUnit, position)
     ) {
       game.dispatch(move(selectedUnit, position));
     }
@@ -63,7 +70,7 @@ export default function InputHandler(game, board) {
     const draggedPosition = getPosition(draggedId.replace("tooltip", "icon"));
     const unit = draggedPosition && board.getUnit(draggedPosition);
 
-    if (unit?.player === "human" && unit.typeTag === "Soldier") {
+    if (isHumanSoldier(unit)) {
       game.dispatch(move(unit, getPosition(cell.id)));
     }
   });
