@@ -195,6 +195,11 @@ context("Selection of units", () => {
     click("#icon33e");
     isRange("move-range", ["23", "32", "43"]);
     isRange("attack-range", ["22", "53"]);
+
+    // Surrounded by mountains
+    start(16);
+    click("#icon70a");
+    isNoRange();
   });
 
   it("Nothing is selected after moving, opening the options, ending the turn or resetting the map", () => {

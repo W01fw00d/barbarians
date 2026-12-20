@@ -69,7 +69,7 @@ describe("Player", () => {
       board.addUnit(unit);
       const { moves, attacks } = player.getSoldierRange(unit);
 
-      return { moves: toKeys(moves), attacks: toKeys(attacks) };
+      return { moves: toKeys(moves).sort(), attacks: toKeys(attacks) };
     };
 
     it("has the empty cells that it can reach, and nothing to attack without enemies", () => {
@@ -97,9 +97,65 @@ describe("Player", () => {
       board.addObstacle({ row: 0, column: 3 });
 
       expect(getRange(2)).toEqual({
-        moves: ["02", "10", "20"],
-        attacks: ["01", "11"],
+        moves: ["10", "20"],
+        attacks: ["11"],
       });
+    });
+
+    it("can go through units of the player", () => {
+      board.addUnit({ position: { row: 0, column: 1 }, player: "human" });
+      board.addObstacle({ row: 1, column: 0 });
+
+      expect(getRange(2).moves).toEqual(["02", "11"]);
+    });
+
+    it("goes around what blocks the way if there are enough movements", () => {
+      board.addObstacle({ row: 0, column: 1 });
+      board.addObstacle({ row: 1, column: 1 });
+      board.addObstacle({ row: 2, column: 1 });
+
+      expect(getRange(6).moves).not.toContain("01");
+      expect(getRange(6).moves).toContain("32");
+      expect(getRange(6).moves).not.toContain("02");
+    });
+  });
+
+  describe("When something is in the way of the soldier", () => {
+    const target = { row: 0, column: 2 };
+    let unit;
+
+    beforeEach(() => {
+      unit = {
+        position: { row: 0, column: 0 },
+        player: "human",
+        movements: 2,
+      };
+      board.addUnit(unit);
+    });
+
+    it.each([
+      ["an obstacle", () => board.addObstacle({ row: 0, column: 1 })],
+      ...["ai", "neutral"].map((player) => [
+        `a unit of ${player}`,
+        () => board.addUnit({ position: { row: 0, column: 1 }, player }),
+      ]),
+    ])("it can't go through %s", (_description, block) => {
+      block();
+
+      expect(player.moveSoldier(unit, target)).toEqual([
+        { type: "MOVE_REJECTED", player: "human" },
+      ]);
+      expect(unit.position).toEqual({ row: 0, column: 0 });
+    });
+
+    it("it uses the movements of the whole way around", () => {
+      board.addObstacle({ row: 0, column: 1 });
+      unit.movements = 5;
+
+      player.moveSoldier(unit, target);
+
+      expect(unit.position).toEqual(target);
+      expect(unit.movements).toBe(1);
     });
   });
 

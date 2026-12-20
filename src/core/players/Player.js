@@ -6,7 +6,11 @@ import {
   unitMoved,
   upgradeRejected,
 } from "../game/events.js";
-import { getAllCells } from "../board/boardUtils.js";
+import {
+  getAllCells,
+  getNeighbours,
+  isSamePosition,
+} from "../board/boardUtils.js";
 import Faction from "./Faction.js";
 
 const STARTING_GOLD = 1;
@@ -30,22 +34,39 @@ Player.prototype.reset = function () {
   this.gold = STARTING_GOLD;
 };
 
-// How many movements it takes to go from one cell to another. The obstacles in the middle don't matter
-const getDistance = (from, to) =>
-  Math.abs(from.row - to.row) + Math.abs(from.column - to.column);
+// Returns the empty cells that the unit can reach with its movements left, and how many of them it needs for each one.
+// It walks cell by cell: it can cross units of its own player, but not obstacles or other units
+Player.prototype.getMoves = function (unit) {
+  const canCross = (position) =>
+    this.board.isEmpty(position) ||
+    this.board.getUnit(position)?.player === unit.player;
 
-Player.prototype.canMoveTo = function (unit, position) {
-  return (
-    this.board.isEmpty(position) &&
-    getDistance(unit.position, position) <= unit.movements
+  const visited = [{ position: unit.position, cost: 0 }];
+  const isVisited = (cell) =>
+    visited.some(({ position }) => isSamePosition(position, cell));
+
+  // The list grows while it's being walked, so the closest cells are always visited first
+  for (const { position, cost } of visited) {
+    if (cost < unit.movements) {
+      getNeighbours(position.row, position.column)
+        .filter((cell) => canCross(cell) && !isVisited(cell))
+        .forEach((cell) => visited.push({ position: cell, cost: cost + 1 }));
+    }
+  }
+
+  return visited.filter(({ position }) => this.board.isEmpty(position));
+};
+
+Player.prototype.canMoveTo = function (unit, target) {
+  return this.getMoves(unit).some(({ position }) =>
+    isSamePosition(position, target)
   );
 };
 
 // Returns the cells where the soldier can move to, and the ones with a unit or a town that it could
 // attack or conquer after moving
 Player.prototype.getSoldierRange = function (unit) {
-  const cells = getAllCells();
-  const moves = cells.filter((cell) => this.canMoveTo(unit, cell));
+  const moves = this.getMoves(unit).map(({ position }) => position);
 
   const canBeAttacked = (cell) => {
     const target = this.board.getUnit(cell);
@@ -53,25 +74,34 @@ Player.prototype.getSoldierRange = function (unit) {
     return Boolean(target) && target.player !== unit.player;
   };
   const isNextToMove = (cell) =>
-    moves.some((move) => getDistance(move, cell) === 1);
+    getNeighbours(cell.row, cell.column).some((neighbour) =>
+      moves.some((move) => isSamePosition(move, neighbour))
+    );
 
   return {
     moves,
-    attacks: cells.filter((cell) => canBeAttacked(cell) && isNextToMove(cell)),
+    attacks: getAllCells().filter(
+      (cell) => canBeAttacked(cell) && isNextToMove(cell)
+    ),
   };
 };
 
 // Returns the events of what happened
 Player.prototype.moveSoldier = function (unit, targetPosition) {
   const initialPosition = unit.position;
-
   // There's no target position when the player chooses something that isn't a cell
-  if (!targetPosition || !this.canMoveTo(unit, targetPosition)) {
+  const move =
+    targetPosition &&
+    this.getMoves(unit).find(({ position }) =>
+      isSamePosition(position, targetPosition)
+    );
+
+  if (!move) {
     return [moveRejected(this.name)];
   }
 
   // Move the soldier to the selected cell, and calculate movements left
-  unit.movements -= getDistance(initialPosition, targetPosition);
+  unit.movements -= move.cost;
   this.board.moveUnit(unit, targetPosition);
 
   return [unitMoved(unit, initialPosition)];
