@@ -35,8 +35,8 @@ export default function GameController(
     optionsPanel.close();
     this.selectedUnit = unit;
     boardPainter.highlightUnit(unit);
-    if (unit.player === "human" && unit.typeTag === "Soldier") {
-      boardPainter.highlightRange(players.human.getSoldierRange(unit));
+    if (unit.typeTag === "Soldier") {
+      boardPainter.highlightRange(players[unit.player].getSoldierRange(unit));
     }
     detailsPanelPainter.showUnit(unit);
   };

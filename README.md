@@ -24,7 +24,7 @@ and then open the address it prints (for example `http://localhost:3000` or
 ## Features details:
 
 - Hover a unit to display a tooltip with extra information
-- Select a Roman soldier to see where it can move to (blue cells), and which units and towns it could attack or conquer after moving (red cells)
+- Select a soldier, Roman or Barbarian, to see where it can move to (blue cells), and which units and towns it could attack or conquer after moving (red cells)
 - You can drag and drop a Roman soldier to move it, or just select it and then click where do you want to move it
 
 # Url Params (cheat codes):

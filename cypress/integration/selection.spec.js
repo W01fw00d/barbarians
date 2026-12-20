@@ -163,8 +163,16 @@ context("Selection of units", () => {
     ]);
     isRange("attack-range", []);
 
+    // Barbarians only have 1 movement
     click("#icon45e");
-    isNoRange();
+    isRange("move-range", ["35", "46", "55"]);
+    isRange("attack-range", []);
+
+    // Towns and wolves don't move
+    ["#icon11A", "#icon03n"].forEach((icon) => {
+      click(icon);
+      isNoRange();
+    });
 
     click("#icon32a");
     click("#close");
@@ -182,6 +190,11 @@ context("Selection of units", () => {
     start(12);
     click("#icon54a");
     isRange("attack-range", ["33", "34", "65"]);
+
+    // A free town and a roman
+    click("#icon33e");
+    isRange("move-range", ["23", "32", "43"]);
+    isRange("attack-range", ["22", "53"]);
   });
 
   it("Nothing is selected after moving, opening the options, ending the turn or resetting the map", () => {
