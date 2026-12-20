@@ -19,15 +19,19 @@ import "./commands";
 // Replace browser speech synthesis with a silent mock in E2E tests.
 Cypress.on("window:before:load", (win) => {
   let speaking = false;
+  // Everything that has been narrated. The game reuses the same utterance, so only its text is kept
+  const spokenTexts = [];
 
   Object.defineProperty(win, "speechSynthesis", {
     configurable: true,
     value: {
+      spokenTexts,
       get speaking() {
         return speaking;
       },
-      speak() {
+      speak({ text }) {
         speaking = true;
+        spokenTexts.push(text);
       },
       cancel() {
         speaking = false;

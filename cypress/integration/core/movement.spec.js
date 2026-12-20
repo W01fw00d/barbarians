@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { start, click, endTurn, isMobsCount } from "../../utils/ui.js";
+import { start, click, endTurn } from "../../utils/ui.js";
 
 context("Units movements", () => {
   it("User moves soldier 2 steps and cannot move anymore; then next turn user moves it 2 steps again", () => {
@@ -70,19 +70,40 @@ context("Units movements", () => {
     cy.get("#movement").should("contain", "Movements left: [2]");
   });
 
-  it.skip("AI soldiers cannot move out-of-bounds", () => {
-    //TODO bug : sometimes, map doesn't finish when it should
-    // it seems that, when all barbarians soldiers are dead, if there's still a wolf or a barbarian town, game doesn't finish til next turn
-    // another theory is that some barbarian soldiers are generated out-of-bounds, and not displayed? needs debugging and implement restrictions on soldier generation
-    // Reproduced: sometimes soldiers move out of bounds, probably "inside" the mountains; or a soldier is generated inside other soldier
-    start(3);
+  // A soldier on top of other unit would hide it, and one on a mountain would replace it, so there would be
+  // fewer of them than expected. The game would fail if a soldier was out of the board
+  [
+    {
+      place: "surrounded by mountains",
+      level: 3,
+      mountains: 25,
+      barbarians: [6, 9, 13],
+    },
+    {
+      place: "next to the limits of the board",
+      level: 22,
+      mountains: 0,
+      barbarians: [15, 16, 19],
+    },
+  ].forEach(({ place, level, mountains, barbarians }) => {
+    it(`AI soldiers cannot move out-of-bounds when they are ${place}`, () => {
+      const [initialBarbarians, ...barbariansByTurn] = barbarians;
+      const checkBoard = (expectedBarbarians) => {
+        cy.get('#board img[src*="/mob/barbarian/"]').should(
+          "have.length",
+          expectedBarbarians
+        );
+        cy.get('#board img[id^="obstacle"]').should("have.length", mountains);
+      };
 
-    isMobsCount("barbarian", 6);
+      // With other seeds, the AI may create a different number of barbarians
+      start(level, 4);
+      checkBoard(initialBarbarians);
 
-    endTurn();
-
-    cy.get("#board")
-      .find('img[src="./src/browser/images/board/mob/barbarian/8.png"]')
-      .should("have.length.at.least", 7); // AI randomly upgrades quantity, resulting in +2 barbarians instead of +1
+      barbariansByTurn.forEach((expectedBarbarians) => {
+        endTurn();
+        checkBoard(expectedBarbarians);
+      });
+    });
   });
 });

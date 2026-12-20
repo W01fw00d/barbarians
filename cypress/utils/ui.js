@@ -6,8 +6,17 @@ export const start = (level, seed) => {
       level ? `?level=${level}&` : `?`
     }muteNarration&disableAnimations${seed === undefined ? `` : `&seed=${seed}`}`
   );
+
+  // The browser sends the close event a bit after hiding the modal, and the game reads the message of the level then.
+  // Without waiting for it, a test that enables the narration could hear that message
+  let isModalClosed = false;
+  cy.get("#modal").then(([modal]) =>
+    modal.addEventListener("close", () => (isModalClosed = true))
+  );
   click("#modal-ok");
-  cy.get("#modal").should("not.have.attr", "open");
+  cy.get("#modal")
+    .should("not.have.attr", "open")
+    .and(() => expect(isModalClosed).to.be.true);
 };
 
 export const endTurn = () => cy.get("#end_turn").click();
