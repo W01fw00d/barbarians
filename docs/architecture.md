@@ -33,7 +33,7 @@ In `src`:
 | `core`    | Rules and state of the game. It can't use the browser, nor import anything from outside this folder |
 | `browser` | Everything needed to display the game: input, painting, messages, stylesheets, images and sounds    |
 | `Game.js` | Creates all the modules and connects them                                                           |
-| `main.js` | Reads the url params and starts the game                                                            |
+| `main.js` | Reads the URL params and starts the game                                                            |
 
 `src/tests/architecture.test.js` checks that the core doesn't use the browser.
 

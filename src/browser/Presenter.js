@@ -67,7 +67,7 @@ export default function Presenter(
       boardPainter.repaintTown(
         town,
         town.player === "human"
-          ? `. quantity: [${quantity}]. quality: [${quality}]`
+          ? `. Quantity: [${quantity}]. Quality: [${quality}]`
           : ""
       );
     },

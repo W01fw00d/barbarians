@@ -92,7 +92,7 @@ describe("Presenter", () => {
   });
 
   it.each([
-    ["human", ". quantity: [2]. quality: [3]"],
+    ["human", ". Quantity: [2]. Quality: [3]"],
     ["ai", ""],
   ])("TOWN_CAPTURED by %s repaints and narrates it", (player, title) => {
     const previousTown = { ...createTown("neutral"), name: "old name" };

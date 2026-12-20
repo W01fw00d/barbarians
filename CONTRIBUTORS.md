@@ -22,4 +22,4 @@
 
 [@W01fw00d](https://github.com/W01fw00d)
 
-Thanks everyone! 😉
+Thanks, everyone! 😉

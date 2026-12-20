@@ -87,7 +87,7 @@ export default function InputHandler(game, board, human) {
   );
 
   onClick("destroy", () => {
-    if (confirm("Do you want to destroy current soldier?")) {
+    if (confirm("Do you want to destroy the current soldier?")) {
       game.dispatch(destroyUnit(game.selectedUnit));
     }
   });
