@@ -11,7 +11,7 @@ export const getAllCells = () =>
   }));
 
 // Returns the cells next to the given one (bottom, right, top, left), skipping those outside of the board
-export default function getNeighbours(row, column) {
+export function getNeighbours(row, column) {
   return [
     { row: row + 1, column },
     { row, column: column + 1 },

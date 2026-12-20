@@ -6,7 +6,7 @@ import {
   unitMoved,
   upgradeRejected,
 } from "../game/events.js";
-import { getAllCells } from "../board/getNeighbours.js";
+import { getAllCells } from "../board/boardUtils.js";
 import Faction from "./Faction.js";
 
 const STARTING_GOLD = 1;

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Board from "../../board/Board.js";
-import getNeighbours from "../../board/getNeighbours.js";
+import { getNeighbours } from "../../board/boardUtils.js";
 import Random from "../../game/Random.js";
 import AI from "../AI.js";
 

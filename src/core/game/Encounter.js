@@ -1,4 +1,4 @@
-import getNeighbours from "../board/getNeighbours.js";
+import { getNeighbours } from "../board/boardUtils.js";
 import { goldChanged, townCaptured, unitDied, unitUpdated } from "./events.js";
 
 //TODO EncounterManager
