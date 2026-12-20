@@ -124,21 +124,28 @@ context("Narrator", () => {
     });
   });
 
-  it.skip("Barbarian captures roman town", () => {
-    // TODO bug and test: seems that it isnt possible for a barbarian to capture a roman town
-    // (as it gets captured back by the new roman recruit at beginning of next turn),
-    // because of how AI turn order works different from player
+  it("Barbarian captures roman town", () => {
     start(26);
     enableNarration();
 
     cy.window().then(({ speechSynthesis }) => {
       expect(speechSynthesis.speaking).to.be.false;
     });
-    endTurn().then(() => {
-      cy.window().then(({ speechSynthesis }) => {
-        expect(speechSynthesis.speaking).to.be.true;
-      });
+    cy.get("#icon34A").should("exist");
+    endTurn();
+
+    // The new roman recruit recovers the town at the end of the same turn, so both captures are narrated
+    cy.window().should(({ speechSynthesis }) => {
+      expect(speechSynthesis.speaking).to.be.true;
+      expect(speechSynthesis.spokenTexts).to.have.length(2);
+      expect(speechSynthesis.spokenTexts[0]).to.contain(
+        "our town, was captured by those damn barbarians."
+      );
+      expect(speechSynthesis.spokenTexts[1]).to.contain(
+        "We captured a barbarian town"
+      );
     });
+    cy.get("#icon34A").should("exist");
   });
 
   it("Barbarian captures free town", () => {
