@@ -35,6 +35,9 @@ export default function GameController(
     optionsPanel.close();
     this.selectedUnit = unit;
     boardPainter.highlightUnit(unit);
+    if (unit.typeTag === "Soldier") {
+      boardPainter.highlightRange(players[unit.player].getSoldierRange(unit));
+    }
     detailsPanelPainter.showUnit(unit);
   };
 
@@ -77,6 +80,8 @@ export default function GameController(
   // Goes to the next level, or repeats this one, if it has ended. Then the player can continue
   const finishAction = () => {
     isInputBlocked = true;
+    // The range is outdated, and the message at the end of a level could keep it visible
+    boardPainter.clearHighlight();
 
     levelManager.checkEndOfLevelCondition(
       currentLevel,

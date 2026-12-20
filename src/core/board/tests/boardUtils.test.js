@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import getNeighbours from "../getNeighbours.js";
+import { getNeighbours } from "../boardUtils.js";
 
 describe("getNeighbours", () => {
   const getCells = (row, column) =>

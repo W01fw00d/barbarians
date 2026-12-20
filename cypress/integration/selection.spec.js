@@ -53,17 +53,29 @@ context("Selection of units", () => {
     cy.get("#icon31a").should("not.exist");
   });
 
-  it("Player can try an invalid movement twice, and then a valid one", () => {
+  it("Nothing happens when clicking outside of the range of the selected soldier", () => {
+    const isStillSelected = (icon) => {
+      cy.get("#modal").should("not.have.attr", "open");
+      isSelected(icon);
+    };
+
     start();
 
     click("#icon32a");
-    click("#cell62");
-    click("#modal-ok");
-    click("#cell62");
-    click("#modal-ok");
-    click("#cell31");
+    // Too far, and an obstacle
+    ["#cell62", "#cell33"].forEach((cell) => {
+      click(cell);
+      isStillSelected("icon32a");
+      cy.get("#board .move-range").should("have.length", 10);
+    });
 
-    cy.get("#icon31a").should("exist");
+    click("#cell30");
+    cy.get("#icon30a").should("exist");
+
+    // It has no movements left
+    click("#icon30a");
+    click("#cell31");
+    isStillSelected("icon30a");
   });
 
   it("The actions affect the soldier on the details panel, even if it has no movements left", () => {
@@ -102,6 +114,92 @@ context("Selection of units", () => {
 
     click("#close");
     isNothingSelected();
+  });
+
+  it("Clicking on the selected unit deselects it", () => {
+    start();
+
+    ["icon32a", "icon11A", "icon45e", "icon03n"].forEach((icon) => {
+      click(`#${icon}`);
+      isSelected(icon);
+      click(`#${icon}`);
+      isNothingSelected();
+      cy.get("#board .move-range").should("not.exist");
+    });
+
+    // It can be selected again
+    click("#icon32a");
+    isSelected("icon32a");
+  });
+
+  it("Shows where the selected soldier can move and attack", () => {
+    const isRange = (className, expected) =>
+      cy.get("#board").should(($board) => {
+        const ids = [...$board[0].querySelectorAll(`.${className}`)].map(
+          ({ id }) => id.replace("cell", "")
+        );
+        expect(ids).to.deep.equal(expected);
+      });
+    const isNoRange = () => {
+      isRange("move-range", []);
+      isRange("attack-range", []);
+    };
+
+    start();
+    isNoRange();
+
+    click("#icon32a");
+    isRange("move-range", [
+      "12",
+      "21",
+      "22",
+      "23",
+      "30",
+      "31",
+      "41",
+      "42",
+      "43",
+      "52",
+    ]);
+    isRange("attack-range", []);
+
+    // Barbarians only have 1 movement
+    click("#icon45e");
+    isRange("move-range", ["35", "46", "55"]);
+    isRange("attack-range", []);
+
+    // Towns and wolves don't move
+    ["#icon11A", "#icon03n"].forEach((icon) => {
+      click(icon);
+      isNoRange();
+    });
+
+    click("#icon32a");
+    click("#close");
+    isNoRange();
+
+    click("#icon32a");
+    click("#cell30");
+    isNoRange();
+
+    // It has no movements left
+    click("#icon30a");
+    isNoRange();
+
+    // Two barbarians and a free town
+    start(12);
+    click("#icon54a");
+    isRange("attack-range", ["33", "34", "65"]);
+
+    // A free town and a roman
+    click("#icon33e");
+    isRange("move-range", ["23", "32", "43"]);
+    isRange("attack-range", ["22", "53"]);
+
+    // Surrounded by mountains
+    start(16);
+    click("#icon70a");
+    isNoRange();
   });
 
   it("Nothing is selected after moving, opening the options, ending the turn or resetting the map", () => {

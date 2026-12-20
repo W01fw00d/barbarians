@@ -97,12 +97,28 @@ export default function BoardPainter(iconTemplates) {
       .classList.add("selected-cell", unit.factionTag.toLowerCase());
   };
 
+  // Shows where the highlighted soldier can move to, and what it could attack from there
+  this.highlightRange = ({ moves, attacks }) => {
+    const addClass = (positions, className) =>
+      positions.forEach((position) =>
+        document.getElementById(getCellId(position)).classList.add(className)
+      );
+
+    addClass(moves, "move-range");
+    addClass(attacks, "attack-range");
+  };
+
   // It doesn't need the unit, as it could have moved, died or changed its faction after it was highlighted
   this.clearHighlight = () => {
     document
       .querySelectorAll("#board .selected-cell")
       .forEach(({ classList }) =>
         classList.remove("selected-cell", "roman", "barbarian", "nature")
+      );
+    document
+      .querySelectorAll("#board .move-range, #board .attack-range")
+      .forEach(({ classList }) =>
+        classList.remove("move-range", "attack-range")
       );
   };
 }

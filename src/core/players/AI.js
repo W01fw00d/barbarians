@@ -1,4 +1,4 @@
-import getNeighbours from "../board/getNeighbours.js";
+import { getNeighbours } from "../board/boardUtils.js";
 import Player from "./Player.js";
 
 export default function AI(board, random) {
