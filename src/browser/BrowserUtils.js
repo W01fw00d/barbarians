@@ -5,6 +5,12 @@ export default function BrowserUtils(showModals) {
     window.location.href = "./index.html";
   };
 
+  this.redirectToFirstMap = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("level");
+    window.location.replace(url);
+  };
+
   this.enableModals = () => {
     this.showModals = true;
   };

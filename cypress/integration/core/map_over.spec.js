@@ -11,6 +11,25 @@ import {
 import { barbariansMapOneFirstTurn } from "../../utils/barbarians.js";
 
 context("Different ways to finish a map or the whole game", () => {
+  it("Warns about a missing map and returns to map 1 with the other options", () => {
+    cy.visit("index.html?level=999&muteNarration&seed=5");
+
+    cy.get("#modal-content").should("contain", "That map doesn't exist");
+    click("#modal-ok");
+
+    cy.location("search").should("eq", "?muteNarration=&seed=5");
+    cy.get("#modal-content").should("contain", "Welcome, Roman General!");
+    cy.get("#icon32a").should("exist");
+  });
+
+  it("Skips the warning when modals are disabled, even for a nonnumeric level", () => {
+    cy.visit("index.html?level=constructor&disableModals");
+
+    cy.location("search").should("eq", "?disableModals=");
+    cy.get("#modal").should("not.have.attr", "open");
+    cy.get("#icon32a").should("exist");
+  });
+
   it("When user clicks reset map, units and golds gets reset", () => {
     start();
 
