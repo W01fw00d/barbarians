@@ -30,10 +30,19 @@ export default function Game(
   enableModals,
   seed
 ) {
+  const browserUtils = new BrowserUtils(enableModals);
+  const mapDesign = new MapDesign();
+  if (!/^\d+$/.test(startingMapLevel) || !mapDesign.blueprints[startingMapLevel]) {
+    browserUtils.showMessage(
+      "That map doesn't exist. Starting on map 1.",
+      browserUtils.redirectToFirstMap
+    );
+    return;
+  }
+
   // Game rules
   const random = new Random(seed);
   const board = new Board();
-  const mapDesign = new MapDesign();
   const namesManager = new NamesManager(random);
   const unitFactory = new UnitFactory();
   const players = {
@@ -57,7 +66,6 @@ export default function Game(
   const commandRunner = new CommandRunner(players, encounter, turnManager);
 
   // Browser
-  const browserUtils = new BrowserUtils(enableModals);
   const soundManager = new SoundManager(muteNarration);
   const boardPainter = new BoardPainter(new IconTemplates());
   const detailsPanelPainter = new DetailsPanelPainter();
